@@ -20,7 +20,7 @@ export function CustomerReviewsSection() {
   const initialData = getHomepageReviews();
   const [reviews, setReviews] = useState<CustomerReview[]>(initialData.reviews);
   const [hasGenuineReviews, setHasGenuineReviews] = useState(initialData.hasGenuineReviews);
-  const [isDevelopmentPreview, setIsDevelopmentPreview] = useState(initialData.isDevelopmentPreview);
+  const [isIllustrative, setIsIllustrative] = useState(initialData.isIllustrative);
   const [activeMobileIndex, setActiveMobileIndex] = useState(0);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
@@ -47,7 +47,8 @@ export function CustomerReviewsSection() {
           if (data.reviews.length > 0) {
             setReviews(data.reviews);
             setHasGenuineReviews(true);
-            setIsDevelopmentPreview(false);
+            setIsIllustrative(false);
+            setActiveMobileIndex(0);
           }
         }
       } catch (err) {
@@ -167,12 +168,12 @@ export function CustomerReviewsSection() {
             Real stories. Real celebrations. Real experiences.
           </p>
 
-          {/* Development / Preview Transparency Notice */}
-          {isDevelopmentPreview && (
+          {/* Illustrative Reviews Disclosure (Visible on Both Mobile & Desktop) */}
+          {isIllustrative && !hasGenuineReviews && (
             <div className="pt-1">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-medium text-[#78716C] bg-white/80 border border-[#E0D8CB] px-3.5 py-1 rounded-full shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C5A36A]" />
-                <span>Development Preview • Illustrative customer stories for local review</span>
+              <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-sans font-medium text-[#78716C] bg-white/80 border border-[#E0D8CB] px-3.5 py-1 rounded-full shadow-2xs text-center">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C5A36A] shrink-0" />
+                <span>Illustrative Customer Stories • Sample Reviews, Not Verified Testimonials</span>
               </span>
             </div>
           )}

@@ -8,13 +8,13 @@ import { CustomerReview } from "@/types/review";
 export const GENUINE_CUSTOMER_REVIEWS: CustomerReview[] = [];
 
 /**
- * Illustrative Sample Reviews (Development & Local Preview Only)
- * Strictly for layout design, typography verification, and responsive styling.
+ * Illustrative Sample Reviews
+ * Shown as an illustrative showcase on both localhost and production until genuine
+ * approved customer reviews are available from moderation.
  * Note:
  * - isSample is strictly true.
  * - isVerifiedPurchase is strictly false (no fake verified claims).
  * - Uses local sample portrait photos from /images/reviews/.
- * - Kept strictly for development/preview environments.
  */
 export const SAMPLE_ILLUSTRATIVE_REVIEWS: CustomerReview[] = [
   {
@@ -104,38 +104,26 @@ export const SAMPLE_ILLUSTRATIVE_REVIEWS: CustomerReview[] = [
 ];
 
 /**
- * Helper to fetch active reviews:
- * In production: returns genuine approved reviews (or empty array if none exist).
- * In development / preview: displays the illustrative sample reviews for visual testing.
+ * Helper to fetch active homepage reviews:
+ * Returns genuine approved reviews when configured, otherwise falls back to
+ * the six illustrative sample reviews across both development and production.
  */
 export function getHomepageReviews(): {
   reviews: CustomerReview[];
   hasGenuineReviews: boolean;
-  isDevelopmentPreview: boolean;
+  isIllustrative: boolean;
 } {
-  const isProduction = process.env.NODE_ENV === "production";
-
   if (GENUINE_CUSTOMER_REVIEWS.length > 0) {
     return {
       reviews: GENUINE_CUSTOMER_REVIEWS.slice(0, 6),
       hasGenuineReviews: true,
-      isDevelopmentPreview: false,
+      isIllustrative: false,
     };
   }
 
-  // In production with no genuine reviews yet, do not expose sample testimonials
-  if (isProduction) {
-    return {
-      reviews: [],
-      hasGenuineReviews: false,
-      isDevelopmentPreview: false,
-    };
-  }
-
-  // In development / local testing: serve illustrative sample reviews
   return {
     reviews: SAMPLE_ILLUSTRATIVE_REVIEWS,
     hasGenuineReviews: false,
-    isDevelopmentPreview: true,
+    isIllustrative: true,
   };
 }
