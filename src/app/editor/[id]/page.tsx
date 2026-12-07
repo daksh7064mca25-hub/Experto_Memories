@@ -160,7 +160,7 @@ export default function CustomerVisualEditorPage({ params }: Props) {
         setLoadError(null);
         const res = await fetch(`/api/projects/${id}`, { credentials: "include" });
         if (res.status === 401) {
-          router.push(`/customer/login?redirect=/editor/${id}`);
+          router.push(`/customer/login?redirect=/editor/${id}&reason=session_expired`);
           return;
         }
         const data = await res.json();

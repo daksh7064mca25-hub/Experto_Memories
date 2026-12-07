@@ -13,9 +13,31 @@ import { z } from "zod";
 
 export async function GET(req: Request) {
   try {
+    const cookieHeader = req.headers.get("cookie") || "";
+    const hasCustomerCookie = new RegExp(`(?:^|;\\s*)${AUTH_CUSTOMER_COOKIE_NAME}=([^;]+)`).test(
+      cookieHeader
+    );
     const session = await getCustomerSession(req);
     if (!session) {
-      return NextResponse.json({ authenticated: false, customer: null });
+      const res = NextResponse.json(
+        {
+          authenticated: false,
+          customer: null,
+          sessionExpired: hasCustomerCookie,
+        },
+        {
+          headers: {
+            "Cache-Control": "private, no-cache, no-store, must-revalidate",
+          },
+        }
+      );
+      if (hasCustomerCookie) {
+        res.cookies.set(AUTH_CUSTOMER_COOKIE_NAME, "", {
+          ...getCustomerAuthCookieOptions(req),
+          maxAge: 0,
+        });
+      }
+      return res;
     }
 
     return NextResponse.json(

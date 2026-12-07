@@ -207,7 +207,8 @@ function CustomerDashboardContent() {
       const meRes = await fetch("/api/auth/customer/me", { credentials: "include" });
       const meData = await meRes.json();
       if (!meData.customer) {
-        router.push("/customer/login?redirect=/dashboard");
+        const reasonSuffix = meData.sessionExpired ? "&reason=session_expired" : "";
+        router.push(`/customer/login?redirect=/dashboard${reasonSuffix}`);
         return;
       }
       setCustomer(meData.customer);

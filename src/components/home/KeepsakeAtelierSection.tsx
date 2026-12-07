@@ -14,8 +14,8 @@ export function KeepsakeAtelierSection() {
     () => false
   );
 
-  const togglePanel = (index: number) => {
-    setActivePanel((prev) => (prev === index ? null : index));
+  const handleTouchStart = (index: number) => {
+    setActivePanel(index);
   };
 
   return (
@@ -46,15 +46,19 @@ export function KeepsakeAtelierSection() {
         {/* =========================================================================
             PANEL 1: DIGITAL GIFTS — WAX-SEALED CREAM ENVELOPE & SLIDING LETTER
         ========================================================================= */}
-        <div
-          className={`group relative rounded-3xl bg-[#FCFAF7] border transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer select-none min-h-[440px] sm:min-h-[460px] ${
+        <Link
+          href="/gifts"
+          aria-label="Explore Love and Relationship Gifts"
+          className={`group relative rounded-3xl bg-[#FCFAF7] border transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer select-none min-h-[440px] sm:min-h-[460px] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#541D2B] ${
             activePanel === 1
               ? "border-[#541D2B]/40 shadow-[0_20px_45px_-15px_rgba(84,29,43,0.14)] -translate-y-1.5"
               : "border-[#EAE3D9] hover:border-[#541D2B]/35 shadow-[0_4px_20px_rgba(33,23,21,0.03)] hover:shadow-[0_20px_45px_-15px_rgba(84,29,43,0.12)] hover:-translate-y-1"
           }`}
           onMouseEnter={() => !isTouch && setActivePanel(1)}
           onMouseLeave={() => !isTouch && setActivePanel(null)}
-          onClick={() => togglePanel(1)}
+          onTouchStart={() => handleTouchStart(1)}
+          onFocus={() => setActivePanel(1)}
+          onBlur={() => setActivePanel(null)}
         >
           {/* Subtle Atelier Lighting & Hairline Inset */}
           <div className="absolute inset-0 bg-radial from-rose-50/20 via-transparent to-transparent pointer-events-none" />
@@ -75,7 +79,7 @@ export function KeepsakeAtelierSection() {
               {activePanel === 1
                 ? "Letter Revealed"
                 : isTouch
-                ? "Tap to Open"
+                ? "Tap to Explore"
                 : "Hover to Open"}
             </span>
           </div>
@@ -216,37 +220,37 @@ export function KeepsakeAtelierSection() {
               </span>
             </div>
 
-            <div className="pt-3 border-t border-[#EAE3D9] flex items-center justify-between">
-              <Link
-                href="/gifts"
-                className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-[#541D2B] group-hover:text-[#3B111D] transition-colors"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <span>Explore Relationship Gifts</span>
+            <div className="pt-3 border-t border-[#EAE3D9] flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#541D2B]/10 text-[#541D2B] group-hover:bg-[#541D2B] group-hover:text-[#FAF7F2] text-xs font-serif font-bold transition-all min-h-[44px] w-full sm:w-auto">
+                <span>Explore Love &amp; Relationship Gifts</span>
                 <ArrowRight
-                  size={13}
-                  className="transition-transform group-hover:translate-x-1"
+                  size={14}
+                  className="shrink-0 transition-transform group-hover:translate-x-1"
                 />
-              </Link>
-              <span className="text-[10px] font-mono text-[#A8A29E]">
+              </span>
+              <span className="text-[10px] font-mono text-[#A8A29E] ml-auto sm:ml-0">
                 3 Categories
               </span>
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* =========================================================================
             PANEL 2: WEDDING INVITATIONS — UNFOLDING IVORY & GOLD FOLIO
         ========================================================================= */}
-        <div
-          className={`group relative rounded-3xl bg-[#FCFAF7] border transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer select-none min-h-[440px] sm:min-h-[460px] ${
+        <Link
+          href="/weddings"
+          aria-label="Explore Wedding Invitations"
+          className={`group relative rounded-3xl bg-[#FCFAF7] border transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer select-none min-h-[440px] sm:min-h-[460px] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
             activePanel === 2
               ? "border-[#D4AF37]/60 shadow-[0_20px_45px_-15px_rgba(212,175,55,0.18)] -translate-y-1.5"
               : "border-[#EAE3D9] hover:border-[#D4AF37]/50 shadow-[0_4px_20px_rgba(33,23,21,0.03)] hover:shadow-[0_20px_45px_-15px_rgba(212,175,55,0.14)] hover:-translate-y-1"
           }`}
           onMouseEnter={() => !isTouch && setActivePanel(2)}
           onMouseLeave={() => !isTouch && setActivePanel(null)}
-          onClick={() => togglePanel(2)}
+          onTouchStart={() => handleTouchStart(2)}
+          onFocus={() => setActivePanel(2)}
+          onBlur={() => setActivePanel(null)}
         >
           {/* Subtle Atelier Lighting & Hairline Inset */}
           <div className="absolute inset-0 bg-radial from-amber-50/20 via-transparent to-transparent pointer-events-none" />
@@ -267,7 +271,7 @@ export function KeepsakeAtelierSection() {
               {activePanel === 2
                 ? "Folio Unfolded"
                 : isTouch
-                ? "Tap to Unfold"
+                ? "Tap to Explore"
                 : "Hover to Unfold"}
             </span>
           </div>
@@ -433,37 +437,37 @@ export function KeepsakeAtelierSection() {
               </span>
             </div>
 
-            <div className="pt-3 border-t border-[#EAE3D9] flex items-center justify-between">
-              <Link
-                href="/weddings"
-                className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-[#8E641D] group-hover:text-[#5A3F10] transition-colors"
-                onClick={(e) => e.stopPropagation()}
-              >
+            <div className="pt-3 border-t border-[#EAE3D9] flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#D4AF37]/15 text-[#7A5414] group-hover:bg-[#8E641D] group-hover:text-[#FAF7F2] text-xs font-serif font-bold transition-all min-h-[44px] w-full sm:w-auto">
                 <span>Explore Wedding Invitations</span>
                 <ArrowRight
-                  size={13}
-                  className="transition-transform group-hover:translate-x-1"
+                  size={14}
+                  className="shrink-0 transition-transform group-hover:translate-x-1"
                 />
-              </Link>
-              <span className="text-[10px] font-mono text-[#A8A29E]">
+              </span>
+              <span className="text-[10px] font-mono text-[#A8A29E] ml-auto sm:ml-0">
                 7 Collections
               </span>
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* =========================================================================
             PANEL 3: BIRTHDAY WONDERLANDS — ATELIER CAKE & IGNITED CANDLE
         ========================================================================= */}
-        <div
-          className={`group relative rounded-3xl bg-[#FCFAF7] border transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer select-none min-h-[440px] sm:min-h-[460px] ${
+        <Link
+          href="/birthdays"
+          aria-label="Explore Birthday Gifts"
+          className={`group relative rounded-3xl bg-[#FCFAF7] border transition-all duration-500 flex flex-col justify-between overflow-hidden cursor-pointer select-none min-h-[440px] sm:min-h-[460px] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] ${
             activePanel === 3
               ? "border-[#D97706]/50 shadow-[0_20px_45px_-15px_rgba(217,119,6,0.15)] -translate-y-1.5"
               : "border-[#EAE3D9] hover:border-[#D97706]/40 shadow-[0_4px_20px_rgba(33,23,21,0.03)] hover:shadow-[0_20px_45px_-15px_rgba(217,119,6,0.12)] hover:-translate-y-1"
           }`}
           onMouseEnter={() => !isTouch && setActivePanel(3)}
           onMouseLeave={() => !isTouch && setActivePanel(null)}
-          onClick={() => togglePanel(3)}
+          onTouchStart={() => handleTouchStart(3)}
+          onFocus={() => setActivePanel(3)}
+          onBlur={() => setActivePanel(null)}
         >
           {/* Subtle Atelier Lighting & Hairline Inset */}
           <div className="absolute inset-0 bg-radial from-amber-50/25 via-transparent to-transparent pointer-events-none" />
@@ -484,7 +488,7 @@ export function KeepsakeAtelierSection() {
               {activePanel === 3
                 ? "Candle Ignited"
                 : isTouch
-                ? "Tap to Light"
+                ? "Tap to Explore"
                 : "Hover to Light"}
             </span>
           </div>
@@ -624,24 +628,20 @@ export function KeepsakeAtelierSection() {
               </span>
             </div>
 
-            <div className="pt-3 border-t border-[#EAE3D9] flex items-center justify-between">
-              <Link
-                href="/birthdays"
-                className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-[#D97706] group-hover:text-[#B45309] transition-colors"
-                onClick={(e) => e.stopPropagation()}
-              >
+            <div className="pt-3 border-t border-[#EAE3D9] flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 text-amber-900 group-hover:bg-[#D97706] group-hover:text-white text-xs font-serif font-bold transition-all min-h-[44px] w-full sm:w-auto">
                 <span>Explore Birthday Gifts</span>
                 <ArrowRight
-                  size={13}
-                  className="transition-transform group-hover:translate-x-1"
+                  size={14}
+                  className="shrink-0 transition-transform group-hover:translate-x-1"
                 />
-              </Link>
-              <span className="text-[10px] font-mono text-[#A8A29E]">
+              </span>
+              <span className="text-[10px] font-mono text-[#A8A29E] ml-auto sm:ml-0">
                 Birthday Experiences
               </span>
             </div>
           </div>
-        </div>
+        </Link>
       </div>
     </div>
   );

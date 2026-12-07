@@ -79,12 +79,14 @@ export async function verifyAdminToken(token: string): Promise<AdminPayload | nu
   }
 }
 
+export const CUSTOMER_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
 export async function signCustomerToken(payload: CustomerPayload): Promise<string> {
   const secretKey = getJwtSecretKey();
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("30d")
+    .setExpirationTime("7d")
     .sign(secretKey);
 }
 
@@ -92,7 +94,12 @@ export async function verifyCustomerToken(token: string): Promise<CustomerPayloa
   try {
     const secretKey = getJwtSecretKey();
     const { payload } = await jwtVerify(token, secretKey);
-    if ((payload as any).role === "customer") {
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    if (
+      (payload as any).role === "customer" &&
+      typeof payload.iat === "number" &&
+      nowSeconds - payload.iat <= CUSTOMER_SESSION_MAX_AGE_SECONDS
+    ) {
       return payload as unknown as CustomerPayload;
     }
     return null;
@@ -261,7 +268,7 @@ export function getCustomerAuthCookieOptions(req?: Request) {
     httpOnly: true,
     secure: isSecureCookie(req),
     sameSite: "lax" as const,
-    maxAge: 60 * 60 * 24 * 30, // 30 days
+    maxAge: CUSTOMER_SESSION_MAX_AGE_SECONDS, // 7 days
     path: "/",
   };
 }

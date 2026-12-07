@@ -25,6 +25,7 @@ function CustomerAuthContent() {
     rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
       ? rawRedirect
       : "/dashboard";
+  const isSessionExpired = searchParams.get("reason") === "session_expired";
 
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
@@ -127,6 +128,13 @@ function CustomerAuthContent() {
         {/* Right: Auth Card */}
         <div className="md:w-1/2 w-full max-w-md">
           <div className="bg-white rounded-3xl p-7 sm:p-9 border border-stone-200/90 shadow-xl shadow-stone-200/50">
+            {/* Session Expired Notice */}
+            {isSessionExpired && !errorMsg && (
+              <div className="mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+                Your session has expired for your security. Please sign in again to continue.
+              </div>
+            )}
+
             {/* Mode Switcher */}
             <div className="flex rounded-2xl bg-stone-100 p-1 mb-6">
               <button
