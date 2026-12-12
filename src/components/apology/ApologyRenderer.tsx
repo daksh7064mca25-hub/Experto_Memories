@@ -171,7 +171,12 @@ export function ApologyRenderer({ project, previewMode = false }: Props) {
       {/* Main Story Container */}
       <main className="relative z-10 w-full max-w-5xl mx-auto pb-16">
         {activeSections.map((sec) => (
-          <div key={sec.id} className="w-full">
+          <div
+            key={sec.id}
+            data-section-id={sec.id}
+            data-section-type={sec.type}
+            className="w-full"
+          >
             {renderSection(sec)}
           </div>
         ))}

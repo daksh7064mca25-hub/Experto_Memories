@@ -31,7 +31,10 @@ import {
   Loader2,
   ShieldCheck,
   RotateCcw,
+  Pencil,
+  X,
 } from "lucide-react";
+import { resolveTapTarget, focusMatchingControl, EditableFieldHint } from "@/lib/editor-tap-target";
 import { WebsiteProjectData, WebsiteSectionData, ThemeId } from "@/types/website";
 import { THEMES } from "@/config/themes";
 import { ANNIVERSARY_THEMES, getThemeConfig } from "@/config/anniversary-themes";
@@ -124,7 +127,14 @@ export default function CustomerVisualEditorPage({ params }: Props) {
   >("sections");
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "unsaved" | "error">("saved");
   const [copiedUrl, setCopiedUrl] = useState(false);
-  const [mobileViewMode, setMobileViewMode] = useState<"preview" | "customize">("preview");
+  const [mobileMode, setMobileMode] = useState<"edit" | "preview">("edit");
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [mobileSheetCollapsed, setMobileSheetCollapsed] = useState(false);
+  const [mobileTapInfo, setMobileTapInfo] = useState<{
+    fieldHint: EditableFieldHint;
+    fieldLabel: string;
+    sectionTitle: string;
+  } | null>(null);
   const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isOpeningPreviewActive, setIsOpeningPreviewActive] = useState(false);
@@ -133,6 +143,81 @@ export default function CustomerVisualEditorPage({ params }: Props) {
 
   const saveTimerRef = useRef<NodeJS.Timeout | null>(null);
   const canvasScrollRef = useRef<HTMLDivElement | null>(null);
+  const highlightedElRef = useRef<HTMLElement | null>(null);
+  const mobileSheetBodyRef = useRef<HTMLDivElement | null>(null);
+
+  const clearTapHighlight = () => {
+    if (highlightedElRef.current) {
+      highlightedElRef.current.removeAttribute("data-editor-selected");
+      highlightedElRef.current = null;
+    }
+  };
+
+  // Clear highlight when leaving edit mode or closing sheet
+  useEffect(() => {
+    if (mobileMode === "preview" || !mobileSheetOpen) {
+      clearTapHighlight();
+    }
+  }, [mobileMode, mobileSheetOpen]);
+
+  // Focus matching control when bottom sheet opens for a tapped element
+  useEffect(() => {
+    if (!mobileSheetOpen || mobileSheetCollapsed || !mobileTapInfo || !mobileSheetBodyRef.current) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (mobileSheetBodyRef.current) {
+        focusMatchingControl(mobileSheetBodyRef.current, mobileTapInfo.fieldHint);
+      }
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [mobileSheetOpen, mobileSheetCollapsed, mobileTapInfo, selectedSectionId]);
+
+  const handleMobilePreviewTapCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (typeof window === "undefined" || window.innerWidth >= 1024 || mobileMode !== "edit" || !project) {
+      return;
+    }
+    const previewRoot = canvasScrollRef.current;
+    const rawTarget = e.target as HTMLElement | null;
+    if (!previewRoot || !rawTarget) return;
+
+    const resolution = resolveTapTarget(rawTarget, previewRoot, project.sections);
+    e.preventDefault();
+    e.stopPropagation();
+
+    clearTapHighlight();
+    if (resolution.highlightElement) {
+      resolution.highlightElement.setAttribute("data-editor-selected", "true");
+      highlightedElRef.current = resolution.highlightElement;
+    }
+
+    if (resolution.section) {
+      const displayTitle =
+        resolution.section.title?.trim() ||
+        resolution.section.type
+          .replace(/^wedding_|^birthday_|^love_|^anniversary_|^apology_/, "")
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+      setSelectedSectionId(resolution.section.id);
+      setMobileTapInfo({
+        fieldHint: resolution.fieldHint,
+        fieldLabel: resolution.fieldLabel,
+        sectionTitle: displayTitle,
+      });
+      setMobileSheetCollapsed(false);
+      setMobileSheetOpen(true);
+    } else if (resolution.openProjectTab) {
+      setSelectedSectionId(null);
+      setActiveEditorTab(resolution.openProjectTab);
+      setMobileTapInfo({
+        fieldHint: resolution.fieldHint,
+        fieldLabel: resolution.fieldLabel,
+        sectionTitle: "Theme & Background",
+      });
+      setMobileSheetCollapsed(false);
+      setMobileSheetOpen(true);
+    }
+  };
 
   // Protection against accidental navigation while changes are unsaved or saving
   useEffect(() => {
@@ -432,6 +517,57 @@ export default function CustomerVisualEditorPage({ params }: Props) {
   const selectedSection =
     project.sections.find((s) => s.id === selectedSectionId) || null;
 
+  const renderSectionControls = (sec: WebsiteSectionData) => {
+    if (project.occasionType === "wedding") {
+      return (
+        <WeddingSectionControls
+          project={project}
+          selectedSection={sec}
+          onUpdateProject={handleUpdateProject}
+          onUpdateSectionConfig={handleUpdateSectionConfig}
+        />
+      );
+    }
+    if (project.occasionType === "birthday") {
+      return (
+        <BirthdaySectionControls
+          project={project}
+          selectedSection={sec}
+          onUpdateProject={handleUpdateProject}
+          onUpdateSectionConfig={handleUpdateSectionConfig}
+        />
+      );
+    }
+    if (project.occasionType === "love") {
+      return (
+        <LoveSectionControls
+          project={project}
+          selectedSection={sec}
+          onUpdateProject={handleUpdateProject}
+          onUpdateSectionConfig={handleUpdateSectionConfig}
+        />
+      );
+    }
+    if (project.occasionType === "anniversary") {
+      return (
+        <AnniversarySectionControls
+          project={project}
+          selectedSection={sec}
+          onUpdateProject={handleUpdateProject}
+          onUpdateSectionConfig={handleUpdateSectionConfig}
+        />
+      );
+    }
+    return (
+      <SectionControls
+        project={project}
+        selectedSection={sec}
+        onUpdateProject={handleUpdateProject}
+        onUpdateSectionConfig={handleUpdateSectionConfig}
+      />
+    );
+  };
+
   return (
     <div className="h-screen w-full flex flex-col bg-stone-100 overflow-hidden font-sans select-none">
       {/* 1. TOP BAR */}
@@ -615,47 +751,79 @@ export default function CustomerVisualEditorPage({ params }: Props) {
         </div>
       </header>
 
-      {/* Mobile & Small Screen Segmented Switcher (<1024px) */}
-      <div className="lg:hidden h-12 bg-white border-b border-stone-200 px-3 flex items-center justify-between shrink-0 select-none">
-        <div className="flex w-full p-1 bg-stone-100 rounded-xl gap-1">
+      {/* Mobile & Tablet Top Control Bar (<1024px) */}
+      <div className="lg:hidden h-12 bg-white border-b border-stone-200 px-2.5 sm:px-3 flex items-center justify-between gap-2 shrink-0 select-none z-30">
+        {/* Edit / Preview Segmented Control */}
+        <div className="flex p-0.5 bg-stone-100 rounded-xl gap-0.5 shrink-0">
           <button
             type="button"
-            onClick={() => setMobileViewMode("preview")}
-            className={`flex-1 py-1.5 rounded-lg font-serif font-semibold text-xs flex items-center justify-center gap-1.5 transition-all min-h-[36px] ${
-              mobileViewMode === "preview"
+            onClick={() => setMobileMode("edit")}
+            className={`px-3 py-1.5 rounded-lg font-serif font-semibold text-xs flex items-center justify-center gap-1.5 transition-all min-h-[36px] ${
+              mobileMode === "edit"
                 ? "bg-white text-rose-600 shadow-xs"
                 : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            <Eye size={14} />
-            <span>Preview Gift</span>
+            <Pencil size={13} />
+            <span>Edit</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setMobileViewMode("customize")}
-            className={`flex-1 py-1.5 rounded-lg font-serif font-semibold text-xs flex items-center justify-center gap-1.5 transition-all min-h-[36px] ${
-              mobileViewMode === "customize"
+            onClick={() => {
+              setMobileMode("preview");
+              setMobileSheetOpen(false);
+            }}
+            className={`px-3 py-1.5 rounded-lg font-serif font-semibold text-xs flex items-center justify-center gap-1.5 transition-all min-h-[36px] ${
+              mobileMode === "preview"
                 ? "bg-white text-rose-600 shadow-xs"
                 : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            <Sliders size={14} />
-            <span>Customize Story</span>
+            <Eye size={13} />
+            <span>Preview</span>
           </button>
+        </div>
+
+        {/* Save Status & Quick Customize Trigger */}
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="text-[10px] font-mono shrink-0">
+            {saveStatus === "saving" && <span className="text-amber-600">Saving…</span>}
+            {saveStatus === "saved" && <span className="text-emerald-700">Saved ✓</span>}
+            {saveStatus === "unsaved" && <span className="text-stone-500">Unsaved</span>}
+            {saveStatus === "error" && (
+              <button
+                type="button"
+                onClick={handleManualSave}
+                className="text-rose-600 font-bold underline"
+              >
+                Save Failed
+              </button>
+            )}
+          </span>
+
+          {mobileMode === "edit" && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileTapInfo(null);
+                setMobileSheetCollapsed(false);
+                setMobileSheetOpen(true);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-serif font-bold min-h-[36px] shrink-0"
+              aria-label="Open sections and settings sheet"
+            >
+              <Sliders size={13} />
+              <span>Sections</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* 2. MAIN BODY (SPLIT VIEW) */}
+      {/* 2. MAIN BODY (SPLIT VIEW ON DESKTOP, LIVE PREVIEW FIRST ON MOBILE) */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* LEFT SIDEBAR: WORKSPACE TABS */}
-        <aside
-          className={`w-80 bg-white border-r border-stone-200 flex flex-col shrink-0 z-20 transition-all duration-300 ${
-            mobileViewMode === "customize" && !selectedSectionId
-              ? "absolute inset-0 w-full z-20 flex"
-              : "hidden lg:flex"
-          }`}
-        >
+        {/* LEFT SIDEBAR: WORKSPACE TABS (Desktop >= 1024px) */}
+        <aside className="hidden lg:flex w-80 bg-white border-r border-stone-200 flex-col shrink-0 z-20 transition-all duration-300">
           {/* Top Quick-Switch Tabs */}
           <div className="p-2 border-b border-stone-200 bg-stone-50/70 flex items-center justify-around gap-1 text-[11px] font-serif">
             <button
@@ -756,7 +924,6 @@ export default function CustomerVisualEditorPage({ params }: Props) {
                       data-section-id={sec.id}
                       onClick={() => {
                         setSelectedSectionId(sec.id);
-                        if (window.innerWidth < 1024) setMobileViewMode("customize");
                         scrollSectionIntoView(sec.id);
                       }}
                       className={`group relative p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
@@ -1202,10 +1369,12 @@ export default function CustomerVisualEditorPage({ params }: Props) {
           )}
         </aside>
 
-        {/* CENTER: LIVE WEBSITE PREVIEW */}
+        {/* CENTER: LIVE WEBSITE PREVIEW (Primary workspace on mobile & center on desktop) */}
         <main
           className={`flex-1 bg-stone-100 overflow-y-auto flex items-start justify-center p-2 sm:p-6 lg:p-8 ${
-            mobileViewMode === "customize" ? "hidden lg:flex" : "flex"
+            mobileMode === "edit" && mobileSheetOpen && !mobileSheetCollapsed
+              ? "pb-[58dvh] lg:pb-8"
+              : "pb-16 lg:pb-8"
           }`}
         >
           <div
@@ -1215,6 +1384,14 @@ export default function CustomerVisualEditorPage({ params }: Props) {
                 : "w-full min-h-[900px] max-w-5xl"
             }`}
           >
+            {/* Mobile Edit Mode Helper Banner */}
+            {mobileMode === "edit" && !mobileSheetOpen && (
+              <div className="lg:hidden px-3 py-1.5 bg-rose-50/95 border-b border-rose-100 text-[11px] font-serif text-rose-900 flex items-center justify-center gap-1.5 text-center">
+                <Pencil size={11} className="text-rose-600 shrink-0" />
+                <span>Tap any heading, message, photo, or date below to edit</span>
+              </div>
+            )}
+
             {/* Mock Device Bezel (Mobile Viewport Only) */}
             {viewport === "mobile" && (
               <div className="h-6 bg-stone-900 flex items-center justify-center shrink-0">
@@ -1223,7 +1400,13 @@ export default function CustomerVisualEditorPage({ params }: Props) {
             )}
 
             {/* Embedded Live Renderer with previewMode=true */}
-            <div ref={canvasScrollRef} className="flex-1 w-full bg-[#FAF5F0] overflow-y-auto relative">
+            <div
+              ref={canvasScrollRef}
+              onClickCapture={handleMobilePreviewTapCapture}
+              className={`flex-1 w-full bg-[#FAF5F0] overflow-y-auto relative ${
+                mobileMode === "edit" ? "lg:cursor-default cursor-pointer" : ""
+              }`}
+            >
               <CanvasErrorBoundary>
                 {project.occasionType === "wedding" ? (
                   <WeddingRenderer project={project} previewMode={true} />
@@ -1241,14 +1424,8 @@ export default function CustomerVisualEditorPage({ params }: Props) {
           </div>
         </main>
 
-        {/* RIGHT SIDEBAR: SELECTED SECTION CONTROLS */}
-        <aside
-          className={`w-96 bg-white border-l border-stone-200 flex flex-col shrink-0 z-20 transition-all duration-300 ${
-            mobileViewMode === "customize" && selectedSectionId
-              ? "absolute inset-0 w-full z-20 flex"
-              : "hidden lg:flex"
-          }`}
-        >
+        {/* RIGHT SIDEBAR: SELECTED SECTION CONTROLS (Desktop >= 1024px) */}
+        <aside className="hidden lg:flex w-96 bg-white border-l border-stone-200 flex-col shrink-0 z-20 transition-all duration-300">
           {selectedSection ? (
             <div className="h-full flex flex-col">
               <div className="p-4 border-b border-stone-100 flex items-center justify-between">
@@ -1280,42 +1457,7 @@ export default function CustomerVisualEditorPage({ params }: Props) {
               </div>
 
               <div className="flex-1 overflow-y-auto p-4">
-                {project.occasionType === "wedding" ? (
-                  <WeddingSectionControls
-                    project={project}
-                    selectedSection={selectedSection}
-                    onUpdateProject={handleUpdateProject}
-                    onUpdateSectionConfig={handleUpdateSectionConfig}
-                  />
-                ) : project.occasionType === "birthday" ? (
-                  <BirthdaySectionControls
-                    project={project}
-                    selectedSection={selectedSection}
-                    onUpdateProject={handleUpdateProject}
-                    onUpdateSectionConfig={handleUpdateSectionConfig}
-                  />
-                ) : project.occasionType === "love" ? (
-                  <LoveSectionControls
-                    project={project}
-                    selectedSection={selectedSection}
-                    onUpdateProject={handleUpdateProject}
-                    onUpdateSectionConfig={handleUpdateSectionConfig}
-                  />
-                ) : project.occasionType === "anniversary" ? (
-                  <AnniversarySectionControls
-                    project={project}
-                    selectedSection={selectedSection}
-                    onUpdateProject={handleUpdateProject}
-                    onUpdateSectionConfig={handleUpdateSectionConfig}
-                  />
-                ) : (
-                  <SectionControls
-                    project={project}
-                    selectedSection={selectedSection}
-                    onUpdateProject={handleUpdateProject}
-                    onUpdateSectionConfig={handleUpdateSectionConfig}
-                  />
-                )}
+                {renderSectionControls(selectedSection)}
               </div>
             </div>
           ) : (
@@ -1329,6 +1471,327 @@ export default function CustomerVisualEditorPage({ params }: Props) {
           )}
         </aside>
       </div>
+
+      {/* MOBILE FLOATING RETURN-TO-EDIT PILL (Preview Mode Only) */}
+      {mobileMode === "preview" && (
+        <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pb-[env(safe-area-inset-bottom)]">
+          <button
+            type="button"
+            onClick={() => setMobileMode("edit")}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-900/95 text-white text-xs font-serif font-bold shadow-xl border border-stone-700/80 backdrop-blur-md active:scale-95 transition-transform min-h-[44px]"
+          >
+            <Pencil size={14} className="text-rose-300" />
+            <span>Back to Edit</span>
+          </button>
+        </div>
+      )}
+
+      {/* MOBILE BOTTOM EDITING SHEET (<1024px, Edit Mode Only) */}
+      {mobileMode === "edit" && mobileSheetOpen && (
+        <section
+          id="mobile-editor-sheet"
+          aria-label="Mobile Editor Controls"
+          className={`lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white rounded-t-3xl border-t border-stone-200 shadow-[0_-12px_40px_rgba(0,0,0,0.16)] flex flex-col pb-[env(safe-area-inset-bottom)] transition-all duration-200 ${
+            mobileSheetCollapsed ? "max-h-[60px]" : "max-h-[56dvh]"
+          }`}
+        >
+          {/* Sheet Header */}
+          <div className="px-3.5 py-2.5 border-b border-stone-100 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              {selectedSection && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedSectionId(null);
+                    setMobileTapInfo(null);
+                    clearTapHighlight();
+                  }}
+                  className="p-2 rounded-xl text-stone-600 hover:bg-stone-100 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0"
+                  aria-label="Back to sections and settings"
+                  title="All Sections & Settings"
+                >
+                  <ArrowLeft size={16} />
+                </button>
+              )}
+              <div className="min-w-0">
+                <p className="text-xs font-serif font-bold text-stone-900 truncate">
+                  {selectedSection
+                    ? mobileTapInfo
+                      ? `Editing ${mobileTapInfo.fieldLabel}`
+                      : selectedSection.title || "Edit Section"
+                    : "Customize Gift"}
+                </p>
+                <p className="text-[10px] font-mono text-stone-400 truncate">
+                  {selectedSection
+                    ? mobileTapInfo?.sectionTitle || selectedSection.type
+                    : "Sections, Names, Theme & Music"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setMobileSheetCollapsed((prev) => !prev)}
+                className="p-2 rounded-xl text-stone-500 hover:bg-stone-100 min-w-[40px] min-h-[40px] flex items-center justify-center"
+                aria-label={mobileSheetCollapsed ? "Expand editing panel" : "Collapse editing panel"}
+                title={mobileSheetCollapsed ? "Expand" : "Collapse"}
+              >
+                {mobileSheetCollapsed ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileSheetOpen(false);
+                  setMobileSheetCollapsed(false);
+                  clearTapHighlight();
+                }}
+                className="px-3.5 py-1.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-serif font-bold min-h-[40px] inline-flex items-center gap-1 shadow-xs"
+              >
+                <Check size={13} />
+                <span>Done</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Sheet Scrollable Body */}
+          {!mobileSheetCollapsed && (
+            <div
+              ref={mobileSheetBodyRef}
+              className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4"
+            >
+              {selectedSection ? (
+                renderSectionControls(selectedSection)
+              ) : (
+                <div className="space-y-4">
+                  {/* Quick Tab Switcher */}
+                  <div className="grid grid-cols-5 gap-1 p-1 bg-stone-100 rounded-xl text-[10px] font-serif">
+                    {(
+                      [
+                        { id: "sections", label: "Sections", icon: <Layers size={13} /> },
+                        { id: "details", label: "Names", icon: <User size={13} /> },
+                        { id: "theme", label: "Theme", icon: <Palette size={13} /> },
+                        { id: "music", label: "Music", icon: <Music size={13} /> },
+                        { id: "privacy", label: "Privacy", icon: <Lock size={13} /> },
+                      ] as const
+                    ).map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setActiveEditorTab(t.id)}
+                        className={`py-2 px-1 rounded-lg flex flex-col items-center gap-0.5 min-h-[44px] justify-center ${
+                          activeEditorTab === t.id
+                            ? "bg-white text-rose-600 shadow-xs font-bold"
+                            : "text-stone-600"
+                        }`}
+                      >
+                        {t.icon}
+                        <span>{t.label}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  {activeEditorTab === "sections" && (
+                    <div className="space-y-2">
+                      {project.sections.map((sec, idx) => {
+                        const displayTitle =
+                          sec.title?.trim() ||
+                          sec.type
+                            .replace(/^wedding_|^birthday_|^love_|^anniversary_|^apology_/, "")
+                            .replace(/_/g, " ")
+                            .replace(/\b\w/g, (c) => c.toUpperCase());
+                        return (
+                          <div
+                            key={sec.id}
+                            onClick={() => {
+                              setSelectedSectionId(sec.id);
+                              setMobileTapInfo(null);
+                              scrollSectionIntoView(sec.id);
+                            }}
+                            className="p-3 rounded-2xl border border-stone-200 bg-white flex items-center justify-between gap-2 min-h-[48px] cursor-pointer active:bg-rose-50/60"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="w-6 h-6 rounded-full bg-stone-100 text-stone-600 text-[11px] font-mono flex items-center justify-center shrink-0">
+                                {idx + 1}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-xs font-serif font-semibold text-stone-900 truncate">
+                                  {displayTitle}
+                                </p>
+                                <p className="text-[10px] font-mono text-stone-400 truncate">
+                                  {sec.type}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => toggleSectionVisibility(sec.id, e)}
+                              className={`p-2 rounded-lg min-w-[40px] min-h-[40px] flex items-center justify-center ${
+                                sec.enabled ? "text-stone-500" : "text-rose-500"
+                              }`}
+                              aria-label={sec.enabled ? "Hide section" : "Show section"}
+                            >
+                              {sec.enabled ? <Eye size={15} /> : <EyeOff size={15} />}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {activeEditorTab === "details" && (
+                    <div className="space-y-3 text-xs">
+                      <div>
+                        <label className="block text-stone-700 font-semibold mb-1">Gift Recipient Name</label>
+                        <input
+                          type="text"
+                          value={project.recipientName}
+                          onChange={(e) => handleUpdateProject({ recipientName: e.target.value })}
+                          className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-stone-700 font-semibold mb-1">Sender Name</label>
+                        <input
+                          type="text"
+                          value={project.senderName}
+                          onChange={(e) => handleUpdateProject({ senderName: e.target.value })}
+                          className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-stone-700 font-semibold mb-1">Website Title</label>
+                        <input
+                          type="text"
+                          value={project.title}
+                          onChange={(e) => handleUpdateProject({ title: e.target.value })}
+                          className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {activeEditorTab === "theme" && (
+                    <div className="space-y-2 text-xs">
+                      {(project.occasionType === "wedding"
+                        ? [
+                            { id: "royal-crimson", name: "Royal Crimson & Gold 👑", color: "#7a1c2d" },
+                            { id: "marigold-sindoor", name: "Marigold & Sindoor 🌼", color: "#d97706" },
+                            { id: "shahi-emerald", name: "Shahi Emerald 💎", color: "#065f46" },
+                            { id: "coastal-azure", name: "Coastal Azure 🌊", color: "#0284c7" },
+                          ]
+                        : project.occasionType === "birthday"
+                        ? [
+                            { id: "golden-champagne", name: "Golden Champagne 🥂", color: "#f59e0b" },
+                            { id: "blush-wonderland", name: "Blush Wonderland 🎀", color: "#ec4899" },
+                            { id: "peachy-celebration", name: "Peachy Celebration 🍑", color: "#f97316" },
+                            { id: "midnight-sparkle", name: "Midnight Sparkle 🎆", color: "#3b0764" },
+                          ]
+                        : project.occasionType === "love"
+                        ? [
+                            { id: "burgundy-velvet", name: "Burgundy Velvet 🍷", color: "#722f37" },
+                            { id: "rose-blush", name: "Rose Blush 🌹", color: "#f43f5e" },
+                            { id: "midnight-starlight", name: "Midnight Starlight ✨", color: "#111326" },
+                            { id: "champagne-romance", name: "Champagne Romance 🥂", color: "#d97706" },
+                          ]
+                        : project.occasionType === "anniversary"
+                        ? [
+                            { id: "pink-paradise", name: "Pink Paradise 🎀", color: "#ec4899" },
+                            { id: "golden-forever", name: "Golden Forever ✨", color: "#f59e0b" },
+                            { id: "our-universe", name: "Our Universe 🌌", color: "#4f46e5" },
+                            { id: "sunset-love", name: "Sunset Love 🌅", color: "#f97316" },
+                          ]
+                        : [
+                            { id: "cotton-candy", name: "Cotton Candy", color: "#ffb6c1" },
+                            { id: "lavender-dreams", name: "Lavender Dreams", color: "#e6e6fa" },
+                            { id: "peachy-love", name: "Peachy Love", color: "#ffd1b3" },
+                            { id: "midnight-hearts", name: "Midnight Hearts", color: "#2b1055" },
+                          ]
+                      ).map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => handleUpdateProject({ theme: t.id as ThemeId })}
+                          className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between min-h-[48px] ${
+                            project.theme === t.id
+                              ? "bg-rose-50/80 border-rose-400 font-bold"
+                              : "bg-white border-stone-200"
+                          }`}
+                        >
+                          <span className="flex items-center gap-3">
+                            <span className="w-5 h-5 rounded-full shrink-0" style={{ backgroundColor: t.color }} />
+                            <span className="font-serif text-xs">{t.name}</span>
+                          </span>
+                          {project.theme === t.id && <Check size={15} className="text-rose-600" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeEditorTab === "music" && (
+                    <div className="space-y-3 text-xs">
+                      <label className="flex items-center justify-between p-3 rounded-2xl bg-stone-50 border border-stone-200 min-h-[48px]">
+                        <span className="font-serif font-semibold text-stone-800">Enable Background Audio</span>
+                        <input
+                          type="checkbox"
+                          checked={project.audioSettings?.enabled ?? true}
+                          onChange={(e) =>
+                            handleUpdateProject({
+                              audioSettings: { ...project.audioSettings, enabled: e.target.checked },
+                            })
+                          }
+                          className="w-4 h-4 text-rose-500 rounded"
+                        />
+                      </label>
+                      <MediaUploader
+                        label="Upload Custom Song (MP3 / WAV)"
+                        currentUrl={project.audioSettings?.backgroundMusicUrl || ""}
+                        onUploadSuccess={(url) =>
+                          handleUpdateProject({
+                            audioSettings: {
+                              ...project.audioSettings,
+                              backgroundMusicUrl: url,
+                              enabled: true,
+                            },
+                          })
+                        }
+                        accept="audio/*"
+                        projectSlug={project.slug}
+                      />
+                    </div>
+                  )}
+
+                  {activeEditorTab === "privacy" && (
+                    <div className="space-y-3 text-xs">
+                      <label className="flex items-center justify-between p-3 rounded-2xl bg-stone-50 border border-stone-200 min-h-[48px]">
+                        <span className="font-serif font-semibold text-stone-800">Password Protection</span>
+                        <input
+                          type="checkbox"
+                          checked={project.isPasswordProtected || false}
+                          onChange={(e) => handleUpdateProject({ isPasswordProtected: e.target.checked })}
+                          className="w-4 h-4 text-rose-500 rounded"
+                        />
+                      </label>
+                      {project.isPasswordProtected && (
+                        <div>
+                          <label className="block text-stone-700 font-semibold mb-1">Secret Passphrase</label>
+                          <input
+                            type="password"
+                            placeholder="Enter new secret password..."
+                            onChange={(e) => handleUpdateProject({ password: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-xs font-mono"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* 3. PUBLISH & PRICING MODAL */}
       {isPricingModalOpen && (

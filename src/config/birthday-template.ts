@@ -366,7 +366,7 @@ export function createRelationshipBirthdayProject(
           },
           {
             id: "photo-2",
-            url: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80",
+            url: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80",
             caption: "Graduation day win — we screamed louder than anyone else! 🎓",
             date: "Milestone Day",
             rotation: 2.5,

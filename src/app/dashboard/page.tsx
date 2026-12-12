@@ -110,6 +110,25 @@ function CustomerDashboardContent() {
   // Navigation & Drawer State
   const [activeTab, setActiveTab] = useState<DashboardTab>("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Lock background scroll & close mobile drawer on Escape
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
   const [websiteFilter, setWebsiteFilter] = useState<"all" | "drafts" | "published" | "domains" | "weddings" | "gifts" | "birthdays">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [exploreFilter, setExploreFilter] = useState<string>("all");
@@ -507,15 +526,15 @@ function CustomerDashboardContent() {
       <header className="bg-white/95 backdrop-blur-md border-b border-[#EFE7DE] sticky top-0 z-40 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
           {/* Left: Brand Logo & Title */}
-          <Link href="/dashboard" className="flex items-center gap-3 group shrink-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#9C2D41] via-[#D94B70] to-[#E58097] text-white flex items-center justify-center shadow-md shadow-[#9C2D41]/20 group-hover:scale-105 transition-transform duration-300">
+          <Link href="/dashboard" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-[#9C2D41] via-[#D94B70] to-[#E58097] text-white flex items-center justify-center shadow-md shadow-[#9C2D41]/20 group-hover:scale-105 transition-transform duration-300 shrink-0">
               <Heart size={18} className="fill-current" />
             </div>
-            <div>
-              <span className="font-serif font-bold text-xl text-[#211715] tracking-tight block leading-tight">
+            <div className="min-w-0">
+              <span className="font-serif font-bold text-lg sm:text-xl text-[#211715] tracking-tight block leading-tight truncate">
                 ExpertoMemories
               </span>
-              <span className="text-[10px] font-mono tracking-widest text-[#C5A36A] font-bold uppercase block">
+              <span className="text-[9px] sm:text-[10px] font-mono tracking-widest text-[#C5A36A] font-bold uppercase block truncate">
                 KEEPSAKE ATELIER
               </span>
             </div>
@@ -649,19 +668,32 @@ function CustomerDashboardContent() {
             {/* Mobile Hamburger Button */}
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 rounded-2xl bg-[#FAF5EB] border border-[#EADBCE] text-[#211715] hover:bg-[#F4EFEB] transition-colors cursor-pointer"
-              aria-label="Toggle navigation drawer"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="xl:hidden min-w-[44px] min-h-[44px] p-2 rounded-2xl bg-[#FAF5EB] border border-[#EADBCE] text-[#211715] hover:bg-[#F4EFEB] transition-colors cursor-pointer flex items-center justify-center"
+              aria-label={mobileMenuOpen ? "Close navigation drawer" : "Open navigation drawer"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="dashboard-mobile-drawer"
             >
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Slide-Out Drawer Overlay */}
-        {mobileMenuOpen && (
-          <div className="xl:hidden fixed inset-0 top-20 z-50 bg-black/40 backdrop-blur-xs flex flex-col justify-start">
-            <div className="bg-white border-b border-[#EFE7DE] shadow-2xl p-5 space-y-4 animate-fade-in max-h-[85vh] overflow-y-auto">
+      {/* Mobile Slide-Out Drawer Overlay (Rendered outside backdrop-blur header so fixed positioning uses the viewport, not the 80px header) */}
+      {mobileMenuOpen && (
+        <div
+          id="dashboard-mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Dashboard Mobile Navigation"
+          onClick={() => setMobileMenuOpen(false)}
+          className="xl:hidden fixed inset-0 top-20 z-50 bg-black/40 backdrop-blur-xs flex flex-col justify-start"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white border-b border-[#EFE7DE] shadow-2xl p-5 space-y-4 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain"
+          >
               {/* Profile Card in Drawer */}
               <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#FAF7F2] border border-[#EFE7DE]">
                 <div className="w-10 h-10 rounded-full bg-[#FAF5EB] border border-[#EADBCE] text-[#8E641D] font-serif font-bold text-sm flex items-center justify-center">
@@ -790,8 +822,11 @@ function CustomerDashboardContent() {
               <div className="pt-2 border-t border-[#EFE7DE]">
                 <button
                   type="button"
-                  onClick={handleLogout}
-                  className="w-full py-3 rounded-xl text-xs font-serif font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="w-full py-3 rounded-xl text-xs font-serif font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 flex items-center justify-center gap-2 transition-colors cursor-pointer min-h-[44px]"
                 >
                   <LogOut size={14} />
                   <span>Sign Out of Account</span>
@@ -800,7 +835,6 @@ function CustomerDashboardContent() {
             </div>
           </div>
         )}
-      </header>
 
       {/* ========================================================================= */}
       {/* 2. MAIN CREATIVE WORKSPACE */}

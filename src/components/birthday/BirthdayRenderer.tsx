@@ -143,7 +143,12 @@ export function BirthdayRenderer({ project, previewMode = false }: Props) {
       {/* Main Container */}
       <main className="relative z-10 w-full max-w-4xl mx-auto pb-20">
         {activeSections.map((sec) => (
-          <div key={sec.id} className="w-full">
+          <div
+            key={sec.id}
+            data-section-id={sec.id}
+            data-section-type={sec.type}
+            className="w-full"
+          >
             {renderSection(sec)}
           </div>
         ))}

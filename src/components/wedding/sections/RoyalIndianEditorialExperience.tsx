@@ -351,9 +351,11 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
 
   const eventsList = configuredEvents.length > 0 ? configuredEvents : defaultEvents;
 
-  // Register GSAP ScrollTrigger Animations
+  // Register GSAP ScrollTrigger Animations (Skipped in Editor Preview & reduced motion to prevent blank sections)
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || previewMode) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
     gsap.registerPlugin(ScrollTrigger);
 
     const sections = [
@@ -364,23 +366,29 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
       venueRef.current,
       rsvpRef.current,
       finaleRef.current,
-    ].filter(Boolean);
+    ].filter((el): el is HTMLElement => Boolean(el));
 
     const triggers: ScrollTrigger[] = [];
 
     sections.forEach((section) => {
-      if (!section) return;
+      // Only animate sections currently below the fold; sections already in/above viewport stay visible
+      const rect = section.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        gsap.set(section, { opacity: 1, y: 0 });
+        return;
+      }
+
       const anim = gsap.fromTo(
         section,
-        { opacity: 0, y: 35 },
+        { opacity: 0, y: 28 },
         {
           opacity: 1,
           y: 0,
-          duration: 1.0,
+          duration: 0.75,
           ease: "power2.out",
           scrollTrigger: {
             trigger: section,
-            start: "top 85%",
+            start: "top 92%",
             toggleActions: "play none none none",
             once: true,
           },
@@ -389,10 +397,20 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
       if (anim.scrollTrigger) triggers.push(anim.scrollTrigger);
     });
 
+    const refreshTimer = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 300);
+
     return () => {
+      clearTimeout(refreshTimer);
       triggers.forEach((t) => t.kill());
+      // Ensure no section remains hidden if unmounted/re-run
+      sections.forEach((section) => {
+        section.style.opacity = "";
+        section.style.transform = "";
+      });
     };
-  }, []);
+  }, [previewMode]);
 
   const heroBackground =
     openingSec?.config?.heroBackgroundImageUrl ||

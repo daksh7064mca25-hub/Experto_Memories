@@ -21,9 +21,15 @@ export function LoveMusicPlayer({
 }: Props) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(() => typeof window !== "undefined" && window.innerWidth < 640);
+  const [isMinimized, setIsMinimized] = useState(false);
   const [progress, setProgress] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
+      queueMicrotask(() => setIsMinimized(true));
+    }
+  }, []);
 
   const audioUrl =
     customAudioUrl ||
