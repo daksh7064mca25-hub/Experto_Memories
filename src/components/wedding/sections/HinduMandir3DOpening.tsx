@@ -333,7 +333,7 @@ export const HinduMandir3DOpening: React.FC<Props> = ({
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -360,7 +360,7 @@ export const HinduMandir3DOpening: React.FC<Props> = ({
     const sunLight = new THREE.DirectionalLight(0xfff3db, 2.8);
     sunLight.position.set(12, 16, 14);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.mapSize.set(width < 640 ? 512 : 1024, width < 640 ? 512 : 1024);
     sunLight.shadow.camera.near = 5;
     sunLight.shadow.camera.far = 40;
     sunLight.shadow.camera.left = -6;
@@ -875,7 +875,7 @@ export const HinduMandir3DOpening: React.FC<Props> = ({
       camera.updateProjectionMatrix();
 
       renderer.setSize(nw, nh);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2));
     };
 
     window.addEventListener("resize", handleResize);
@@ -994,7 +994,7 @@ export const HinduMandir3DOpening: React.FC<Props> = ({
           ref={videoRef}
           playsInline
           muted
-          preload="auto"
+          preload="metadata"
           src={config.transitionVideoUrl}
           onCanPlay={() => setHasVideoTransition(true)}
           className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-0 z-45 transition-opacity"

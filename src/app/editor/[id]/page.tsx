@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, use } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter, useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -33,24 +34,73 @@ import {
   RotateCcw,
   Pencil,
   X,
+  Undo2,
 } from "lucide-react";
 import { resolveTapTarget, focusMatchingControl, EditableFieldHint } from "@/lib/editor-tap-target";
 import { WebsiteProjectData, WebsiteSectionData, ThemeId } from "@/types/website";
+import { cleanSectionTitle, getSequentialVisibleIndex } from "@/config/anniversary-template";
 import { THEMES } from "@/config/themes";
 import { ANNIVERSARY_THEMES, getThemeConfig } from "@/config/anniversary-themes";
 import { LOVE_THEMES } from "@/config/love-themes";
-import { ApologyRenderer } from "@/components/apology/ApologyRenderer";
-import { AnniversaryRenderer } from "@/components/anniversary/AnniversaryRenderer";
-import { BirthdayRenderer } from "@/components/birthday/BirthdayRenderer";
-import { LoveRenderer } from "@/components/love/LoveRenderer";
-import { WeddingRenderer } from "@/components/wedding/WeddingRenderer";
-import { SectionControls } from "@/components/studio/editor/SectionControls";
-import { AnniversarySectionControls } from "@/components/studio/editor/AnniversarySectionControls";
-import { BirthdaySectionControls } from "@/components/studio/editor/BirthdaySectionControls";
-import { LoveSectionControls } from "@/components/studio/editor/LoveSectionControls";
-import { WeddingSectionControls } from "@/components/studio/editor/WeddingSectionControls";
-import { PublishPricingModal } from "@/components/commerce/PublishPricingModal";
 import { MediaUploader } from "@/components/studio/editor/MediaUploader";
+
+const RendererLoader = () => (
+  <div className="min-h-[60vh] flex items-center justify-center bg-[#FAF5F0] text-stone-500 font-serif text-xs">
+    Loading Preview Studio...
+  </div>
+);
+
+const ControlsLoader = () => (
+  <div className="p-6 text-center text-xs font-serif text-stone-400">
+    Loading controls...
+  </div>
+);
+
+const ApologyRenderer = dynamic(
+  () => import("@/components/apology/ApologyRenderer").then((m) => m.ApologyRenderer),
+  { loading: RendererLoader }
+);
+const AnniversaryRenderer = dynamic(
+  () => import("@/components/anniversary/AnniversaryRenderer").then((m) => m.AnniversaryRenderer),
+  { loading: RendererLoader }
+);
+const BirthdayRenderer = dynamic(
+  () => import("@/components/birthday/BirthdayRenderer").then((m) => m.BirthdayRenderer),
+  { loading: RendererLoader }
+);
+const LoveRenderer = dynamic(
+  () => import("@/components/love/LoveRenderer").then((m) => m.LoveRenderer),
+  { loading: RendererLoader }
+);
+const WeddingRenderer = dynamic(
+  () => import("@/components/wedding/WeddingRenderer").then((m) => m.WeddingRenderer),
+  { loading: RendererLoader }
+);
+
+const SectionControls = dynamic(
+  () => import("@/components/studio/editor/SectionControls").then((m) => m.SectionControls),
+  { loading: ControlsLoader }
+);
+const AnniversarySectionControls = dynamic(
+  () => import("@/components/studio/editor/AnniversarySectionControls").then((m) => m.AnniversarySectionControls),
+  { loading: ControlsLoader }
+);
+const BirthdaySectionControls = dynamic(
+  () => import("@/components/studio/editor/BirthdaySectionControls").then((m) => m.BirthdaySectionControls),
+  { loading: ControlsLoader }
+);
+const LoveSectionControls = dynamic(
+  () => import("@/components/studio/editor/LoveSectionControls").then((m) => m.LoveSectionControls),
+  { loading: ControlsLoader }
+);
+const WeddingSectionControls = dynamic(
+  () => import("@/components/studio/editor/WeddingSectionControls").then((m) => m.WeddingSectionControls),
+  { loading: ControlsLoader }
+);
+const PublishPricingModal = dynamic(
+  () => import("@/components/commerce/PublishPricingModal").then((m) => m.PublishPricingModal),
+  { ssr: false }
+);
 
 class CanvasErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -145,6 +195,11 @@ export default function CustomerVisualEditorPage({ params }: Props) {
   const canvasScrollRef = useRef<HTMLDivElement | null>(null);
   const highlightedElRef = useRef<HTMLElement | null>(null);
   const mobileSheetBodyRef = useRef<HTMLDivElement | null>(null);
+  const projectRef = useRef<WebsiteProjectData | null>(null);
+  const undoStackRef = useRef<WebsiteProjectData[]>([]);
+  const lastUndoGroupRef = useRef<string | null>(null);
+  const undoGroupTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [undoCount, setUndoCount] = useState(0);
 
   const clearTapHighlight = () => {
     if (highlightedElRef.current) {
@@ -253,6 +308,11 @@ export default function CustomerVisualEditorPage({ params }: Props) {
           setLoadError(data.error || "Could not load this website project.");
           return;
         }
+        projectRef.current = data.project;
+        undoStackRef.current = [];
+        lastUndoGroupRef.current = null;
+        if (undoGroupTimerRef.current) clearTimeout(undoGroupTimerRef.current);
+        setUndoCount(0);
         setProject(data.project);
         if (data.project.sections && data.project.sections.length > 0) {
           setSelectedSectionId((prev) => prev || data.project.sections[0].id);
@@ -335,94 +395,159 @@ export default function CustomerVisualEditorPage({ params }: Props) {
     }
   };
 
-  const handleUpdateProject = (updates: Partial<WebsiteProjectData>) => {
-    if (!project) return;
-    const next = { ...project, ...updates };
+  const commitProjectChange = (
+    mutator: (curr: WebsiteProjectData) => WebsiteProjectData,
+    undoGroupKey?: string | ((curr: WebsiteProjectData, next: WebsiteProjectData) => string | undefined)
+  ) => {
+    const current = projectRef.current;
+    if (!current) return;
+
+    const next = mutator(current);
+    if (next === current) return;
+
+    const resolvedKey =
+      typeof undoGroupKey === "function" ? undoGroupKey(current, next) : undoGroupKey;
+
+    const shouldGroup =
+      Boolean(resolvedKey) && lastUndoGroupRef.current === resolvedKey;
+
+    if (!shouldGroup) {
+      const snapshot: WebsiteProjectData = JSON.parse(JSON.stringify(current));
+      const nextStack = [...undoStackRef.current.slice(-24), snapshot];
+      undoStackRef.current = nextStack;
+      setUndoCount(nextStack.length);
+    }
+
+    if (undoGroupTimerRef.current) clearTimeout(undoGroupTimerRef.current);
+    if (resolvedKey) {
+      lastUndoGroupRef.current = resolvedKey;
+      undoGroupTimerRef.current = setTimeout(() => {
+        lastUndoGroupRef.current = null;
+      }, 600);
+    } else {
+      lastUndoGroupRef.current = null;
+    }
+
+    projectRef.current = next;
     setProject(next);
     triggerAutosave(next);
+  };
+
+  const handleUndo = () => {
+    if (undoStackRef.current.length === 0) return;
+    const nextStack = [...undoStackRef.current];
+    const previous = nextStack.pop();
+    if (!previous) return;
+    undoStackRef.current = nextStack;
+    setUndoCount(nextStack.length);
+    lastUndoGroupRef.current = null;
+    projectRef.current = previous;
+    setProject(previous);
+    triggerAutosave(previous);
+  };
+
+  const handleUpdateProject = (updates: Partial<WebsiteProjectData>) => {
+    const groupKey = `proj:${Object.keys(updates).sort().join(",")}`;
+    commitProjectChange((curr) => ({ ...curr, ...updates }), groupKey);
   };
 
   const handleUpdateSection = (updatedSec: WebsiteSectionData) => {
-    if (!project) return;
-    const updatedSections = project.sections.map((s) =>
-      s.id === updatedSec.id ? updatedSec : s
-    );
-    const next = { ...project, sections: updatedSections };
-    setProject(next);
-    triggerAutosave(next);
+    commitProjectChange((curr) => {
+      const updatedSections = curr.sections.map((s) =>
+        s.id === updatedSec.id ? updatedSec : s
+      );
+      return { ...curr, sections: updatedSections };
+    }, `sec-obj:${updatedSec.id}`);
   };
 
   const handleUpdateSectionConfig = (sectionId: string, newConfig: Record<string, any>) => {
-    if (!project) return;
-    const updatedSections = project.sections.map((s) =>
-      s.id === sectionId ? { ...s, config: { ...s.config, ...newConfig } } : s
+    commitProjectChange(
+      (curr) => {
+        const updatedSections = curr.sections.map((s) =>
+          s.id === sectionId ? { ...s, config: { ...s.config, ...newConfig } } : s
+        );
+        const next: WebsiteProjectData = { ...curr, sections: updatedSections };
+        if (Object.prototype.hasOwnProperty.call(newConfig, "relationshipStartDate")) {
+          next.relationshipStartDate = newConfig.relationshipStartDate;
+        }
+        return next;
+      },
+      (curr, next) => {
+        const prevCfg = (curr.sections.find((s) => s.id === sectionId)?.config || {}) as Record<string, unknown>;
+        const nextCfg = (next.sections.find((s) => s.id === sectionId)?.config || {}) as Record<string, unknown>;
+        const changedKeys = Object.keys(nextCfg).filter((k) => {
+          const prevVal = prevCfg[k];
+          const nextVal = nextCfg[k];
+          if (prevVal === nextVal) return false;
+          return JSON.stringify(prevVal) !== JSON.stringify(nextVal);
+        });
+        // Structural array length changes (adding/deleting reasons, cards, photos) always get their own undo step
+        const hasArraySizeChange = changedKeys.some(
+          (k) => Array.isArray(prevCfg[k]) && Array.isArray(nextCfg[k]) && (prevCfg[k] as unknown[]).length !== (nextCfg[k] as unknown[]).length
+        );
+        if (hasArraySizeChange || changedKeys.length === 0) return undefined;
+        return `sec:${sectionId}:${changedKeys.sort().join(",")}`;
+      }
     );
-    const next = { ...project, sections: updatedSections };
-    setProject(next);
-    triggerAutosave(next);
   };
 
   const toggleSectionVisibility = (secId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!project) return;
-    const updatedSections = project.sections.map((s) =>
-      s.id === secId ? { ...s, enabled: !s.enabled } : s
-    );
-    const next = { ...project, sections: updatedSections };
-    setProject(next);
-    triggerAutosave(next);
+    commitProjectChange((curr) => {
+      const updatedSections = curr.sections.map((s) =>
+        s.id === secId ? { ...s, enabled: !s.enabled } : s
+      );
+      return { ...curr, sections: updatedSections };
+    });
   };
 
   const moveSection = (index: number, direction: "up" | "down", e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!project) return;
-    const newIdx = direction === "up" ? index - 1 : index + 1;
-    if (newIdx < 0 || newIdx >= project.sections.length) return;
+    commitProjectChange((curr) => {
+      const newIdx = direction === "up" ? index - 1 : index + 1;
+      if (newIdx < 0 || newIdx >= curr.sections.length) return curr;
 
-    const reordered = [...project.sections];
-    const temp = reordered[index];
-    reordered[index] = reordered[newIdx];
-    reordered[newIdx] = temp;
+      const reordered = [...curr.sections];
+      const temp = reordered[index];
+      reordered[index] = reordered[newIdx];
+      reordered[newIdx] = temp;
 
-    // Reassign order indices
-    const updated = reordered.map((sec, i) => ({ ...sec, order: i }));
-    const next = { ...project, sections: updated };
-    setProject(next);
-    triggerAutosave(next);
+      const updated = reordered.map((sec, i) => ({ ...sec, order: i }));
+      return { ...curr, sections: updated };
+    });
   };
 
   const duplicateSection = (secId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!project) return;
-    const target = project.sections.find((s) => s.id === secId);
-    if (!target) return;
+    commitProjectChange((curr) => {
+      const target = curr.sections.find((s) => s.id === secId);
+      if (!target) return curr;
 
-    const cloned: WebsiteSectionData = {
-      ...JSON.parse(JSON.stringify(target)),
-      id: `sec-${Date.now()}`,
-      title: `${target.title} (Copy)`,
-      order: project.sections.length,
-    };
-
-    const next = { ...project, sections: [...project.sections, cloned] };
-    setProject(next);
-    triggerAutosave(next);
+      const cloned: WebsiteSectionData = {
+        ...JSON.parse(JSON.stringify(target)),
+        id: `sec-${Date.now()}`,
+        title: `${cleanSectionTitle(target.title, target.type)} (Copy)`,
+        order: curr.sections.length,
+      };
+      return { ...curr, sections: [...curr.sections, cloned] };
+    });
   };
 
   const deleteSection = (secId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!project) return;
-    if (project.sections.length <= 1) {
+    const curr = projectRef.current;
+    if (!curr) return;
+    if (curr.sections.length <= 1) {
       alert("At least one section must remain in your gift website.");
       return;
     }
-    const updated = project.sections.filter((s) => s.id !== secId);
-    const next = { ...project, sections: updated };
     if (selectedSectionId === secId) {
       setSelectedSectionId(null);
     }
-    setProject(next);
-    triggerAutosave(next);
+    commitProjectChange((c) => {
+      const updated = c.sections.filter((s) => s.id !== secId);
+      return { ...c, sections: updated };
+    });
   };
 
   const handleTogglePublish = async () => {
@@ -450,6 +575,7 @@ export default function CustomerVisualEditorPage({ params }: Props) {
 
       const data = await res.json();
       if (data.project) {
+        projectRef.current = data.project;
         setProject(data.project);
       }
     } catch (err) {
@@ -569,7 +695,7 @@ export default function CustomerVisualEditorPage({ params }: Props) {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col bg-stone-100 overflow-hidden font-sans select-none">
+    <div className="h-dvh w-full flex flex-col bg-stone-100 overflow-hidden font-sans">
       {/* 1. TOP BAR */}
       <header className="h-16 bg-white border-b border-stone-200 px-2 sm:px-4 flex items-center justify-between shrink-0 z-30">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -640,6 +766,19 @@ export default function CustomerVisualEditorPage({ params }: Props) {
 
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Undo Button */}
+          <button
+            type="button"
+            onClick={handleUndo}
+            disabled={undoCount === 0}
+            aria-label="Undo last edit"
+            title={undoCount > 0 ? `Undo last edit (${undoCount} available)` : "Nothing to undo"}
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-serif font-semibold shadow-xs transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed min-h-[38px]"
+          >
+            <Undo2 size={14} className="text-stone-600" />
+            <span className="hidden sm:inline">Undo</span>
+          </button>
+
           {/* Manual Save Button */}
           <button
             type="button"
@@ -696,28 +835,16 @@ export default function CustomerVisualEditorPage({ params }: Props) {
             </>
           )}
 
-          {/* Live Opening Experience Preview Button */}
+          {/* Desktop Full Preview Button (includes opening animation & all sections) */}
           <button
             type="button"
             onClick={() => setIsOpeningPreviewActive(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-serif font-semibold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-sm transition-all hover:scale-[1.02]"
-            title="Experience authentic opening animation, 3D temple gates, and background audio"
+            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-serif font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800 transition-all min-h-[38px]"
+            title="Preview complete gift experience including opening animation"
           >
-            <Sparkles size={13} className="text-amber-100 animate-pulse" />
-            <span className="hidden sm:inline">Preview Opening 🎬</span>
-            <span className="sm:hidden">Opening 🎬</span>
-          </button>
-
-          {/* External Preview Link */}
-          <a
-            href={`/gift/${project.slug}?preview=true`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-serif font-medium bg-stone-100 hover:bg-stone-200 text-stone-800 transition-all"
-          >
+            <Eye size={13} />
             <span>Preview</span>
-            <ExternalLink size={12} />
-          </a>
+          </button>
 
           {/* Publish CTA */}
           <button
@@ -912,12 +1039,8 @@ export default function CustomerVisualEditorPage({ params }: Props) {
               <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
                 {project.sections.map((sec, idx) => {
                   const isSelected = selectedSectionId === sec.id;
-                  const displayTitle =
-                    sec.title?.trim() ||
-                    sec.type
-                      .replace(/^wedding_|^birthday_|^love_|^anniversary_|^apology_/, "")
-                      .replace(/_/g, " ")
-                      .replace(/\b\w/g, (c) => c.toUpperCase());
+                  const seqNum = getSequentialVisibleIndex(project.sections, sec.id);
+                  const displayTitle = cleanSectionTitle(sec.title, sec.type);
                   return (
                     <div
                       key={sec.id}
@@ -929,6 +1052,8 @@ export default function CustomerVisualEditorPage({ params }: Props) {
                       className={`group relative p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
                         isSelected
                           ? "bg-rose-50/80 border-rose-300 shadow-sm"
+                          : !sec.enabled
+                          ? "bg-stone-50/70 border-stone-200/50 opacity-65"
                           : "bg-white border-stone-200/70 hover:border-stone-300 hover:bg-stone-50/60"
                       }`}
                     >
@@ -937,10 +1062,13 @@ export default function CustomerVisualEditorPage({ params }: Props) {
                           className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono shrink-0 ${
                             isSelected
                               ? "bg-rose-500 text-white font-bold"
-                              : "bg-stone-100 text-stone-500"
+                              : seqNum === null
+                              ? "bg-stone-100 text-stone-400"
+                              : "bg-stone-100 text-stone-600 font-semibold"
                           }`}
+                          title={seqNum === null ? "Hidden section" : `Section ${seqNum}`}
                         >
-                          {idx + 1}
+                          {seqNum ?? "—"}
                         </div>
                         <div className="truncate">
                           <p
@@ -1399,7 +1527,7 @@ export default function CustomerVisualEditorPage({ params }: Props) {
               </div>
             )}
 
-            {/* Embedded Live Renderer with previewMode=true */}
+            {/* Embedded Live Renderer (shows full opening & sections when mobileMode === "preview") */}
             <div
               ref={canvasScrollRef}
               onClickCapture={handleMobilePreviewTapCapture}
@@ -1409,15 +1537,15 @@ export default function CustomerVisualEditorPage({ params }: Props) {
             >
               <CanvasErrorBoundary>
                 {project.occasionType === "wedding" ? (
-                  <WeddingRenderer project={project} previewMode={true} />
+                  <WeddingRenderer project={project} previewMode={mobileMode !== "preview"} />
                 ) : project.occasionType === "birthday" ? (
-                  <BirthdayRenderer project={project} previewMode={true} />
+                  <BirthdayRenderer project={project} previewMode={mobileMode !== "preview"} />
                 ) : project.occasionType === "love" ? (
-                  <LoveRenderer project={project} previewMode={true} viewport={viewport} />
+                  <LoveRenderer project={project} previewMode={mobileMode !== "preview"} viewport={viewport} />
                 ) : project.occasionType === "anniversary" ? (
-                  <AnniversaryRenderer project={project} previewMode={true} />
+                  <AnniversaryRenderer project={project} previewMode={mobileMode !== "preview"} />
                 ) : (
-                  <ApologyRenderer project={project} previewMode={true} />
+                  <ApologyRenderer project={project} previewMode={mobileMode !== "preview"} />
                 )}
               </CanvasErrorBoundary>
             </div>
@@ -1474,7 +1602,7 @@ export default function CustomerVisualEditorPage({ params }: Props) {
 
       {/* MOBILE FLOATING RETURN-TO-EDIT PILL (Preview Mode Only) */}
       {mobileMode === "preview" && (
-        <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pb-[env(safe-area-inset-bottom)]">
+        <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] pb-[env(safe-area-inset-bottom)]">
           <button
             type="button"
             onClick={() => setMobileMode("edit")}
@@ -1492,48 +1620,37 @@ export default function CustomerVisualEditorPage({ params }: Props) {
           id="mobile-editor-sheet"
           aria-label="Mobile Editor Controls"
           className={`lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white rounded-t-3xl border-t border-stone-200 shadow-[0_-12px_40px_rgba(0,0,0,0.16)] flex flex-col pb-[env(safe-area-inset-bottom)] transition-all duration-200 ${
-            mobileSheetCollapsed ? "max-h-[60px]" : "max-h-[56dvh]"
+            mobileSheetCollapsed ? "max-h-[60px]" : "max-h-[min(56dvh,calc(100dvh-112px))]"
           }`}
         >
-          {/* Sheet Header */}
-          <div className="px-3.5 py-2.5 border-b border-stone-100 flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              {selectedSection && (
+          {/* Sheet Header — when collapsed, anchor Done & Expand on the left so bottom-right Netlify badge never overlaps Done */}
+          <div
+            className={`px-3.5 py-2.5 border-b border-stone-100 flex items-center gap-2 shrink-0 ${
+              mobileSheetCollapsed ? "justify-start" : "justify-between"
+            }`}
+          >
+            <div
+              className={`flex items-center gap-1.5 shrink-0 ${
+                mobileSheetCollapsed ? "order-first" : "order-last"
+              }`}
+            >
+              {!mobileSheetCollapsed && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedSectionId(null);
-                    setMobileTapInfo(null);
-                    clearTapHighlight();
-                  }}
-                  className="p-2 rounded-xl text-stone-600 hover:bg-stone-100 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0"
-                  aria-label="Back to sections and settings"
-                  title="All Sections & Settings"
+                  onClick={handleUndo}
+                  disabled={undoCount === 0}
+                  aria-label="Undo last edit"
+                  title={undoCount > 0 ? `Undo (${undoCount})` : "Nothing to undo"}
+                  className="p-2 rounded-xl text-stone-600 hover:bg-stone-100 disabled:opacity-35 disabled:cursor-not-allowed min-w-[38px] min-h-[38px] flex items-center justify-center"
                 >
-                  <ArrowLeft size={16} />
+                  <Undo2 size={15} />
                 </button>
               )}
-              <div className="min-w-0">
-                <p className="text-xs font-serif font-bold text-stone-900 truncate">
-                  {selectedSection
-                    ? mobileTapInfo
-                      ? `Editing ${mobileTapInfo.fieldLabel}`
-                      : selectedSection.title || "Edit Section"
-                    : "Customize Gift"}
-                </p>
-                <p className="text-[10px] font-mono text-stone-400 truncate">
-                  {selectedSection
-                    ? mobileTapInfo?.sectionTitle || selectedSection.type
-                    : "Sections, Names, Theme & Music"}
-                </p>
-              </div>
-            </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setMobileSheetCollapsed((prev) => !prev)}
-                className="p-2 rounded-xl text-stone-500 hover:bg-stone-100 min-w-[40px] min-h-[40px] flex items-center justify-center"
+                className="p-2 rounded-xl text-stone-500 hover:bg-stone-100 min-w-[38px] min-h-[38px] flex items-center justify-center"
                 aria-label={mobileSheetCollapsed ? "Expand editing panel" : "Collapse editing panel"}
                 title={mobileSheetCollapsed ? "Expand" : "Collapse"}
               >
@@ -1553,13 +1670,49 @@ export default function CustomerVisualEditorPage({ params }: Props) {
                 <span>Done</span>
               </button>
             </div>
+
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              {selectedSection && !mobileSheetCollapsed && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedSectionId(null);
+                    setMobileTapInfo(null);
+                    clearTapHighlight();
+                  }}
+                  className="p-2 rounded-xl text-stone-600 hover:bg-stone-100 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0"
+                  aria-label="Back to sections and settings"
+                  title="All Sections & Settings"
+                >
+                  <ArrowLeft size={16} />
+                </button>
+              )}
+              <div className="min-w-0">
+                <p className="text-xs font-serif font-bold text-stone-900 truncate">
+                  {selectedSection
+                    ? mobileTapInfo
+                      ? `Editing ${mobileTapInfo.fieldLabel}`
+                      : (() => {
+                          const n = getSequentialVisibleIndex(project.sections, selectedSection.id);
+                          const t = cleanSectionTitle(selectedSection.title, selectedSection.type);
+                          return n !== null ? `${n}. ${t}` : t;
+                        })()
+                    : "Customize Gift"}
+                </p>
+                <p className="text-[10px] font-mono text-stone-400 truncate">
+                  {selectedSection
+                    ? cleanSectionTitle(mobileTapInfo?.sectionTitle, selectedSection.type)
+                    : "Sections, Names, Theme & Music"}
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Sheet Scrollable Body */}
           {!mobileSheetCollapsed && (
             <div
               ref={mobileSheetBodyRef}
-              className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4"
+              className="flex-1 overflow-y-auto overscroll-contain p-4 pb-20 space-y-4"
             >
               {selectedSection ? (
                 renderSectionControls(selectedSection)
@@ -1594,13 +1747,9 @@ export default function CustomerVisualEditorPage({ params }: Props) {
 
                   {activeEditorTab === "sections" && (
                     <div className="space-y-2">
-                      {project.sections.map((sec, idx) => {
-                        const displayTitle =
-                          sec.title?.trim() ||
-                          sec.type
-                            .replace(/^wedding_|^birthday_|^love_|^anniversary_|^apology_/, "")
-                            .replace(/_/g, " ")
-                            .replace(/\b\w/g, (c) => c.toUpperCase());
+                      {project.sections.map((sec) => {
+                        const seqNum = getSequentialVisibleIndex(project.sections, sec.id);
+                        const displayTitle = cleanSectionTitle(sec.title, sec.type);
                         return (
                           <div
                             key={sec.id}
@@ -1609,11 +1758,20 @@ export default function CustomerVisualEditorPage({ params }: Props) {
                               setMobileTapInfo(null);
                               scrollSectionIntoView(sec.id);
                             }}
-                            className="p-3 rounded-2xl border border-stone-200 bg-white flex items-center justify-between gap-2 min-h-[48px] cursor-pointer active:bg-rose-50/60"
+                            className={`p-3 rounded-2xl border bg-white flex items-center justify-between gap-2 min-h-[48px] cursor-pointer active:bg-rose-50/60 ${
+                              sec.enabled ? "border-stone-200" : "border-stone-200/60 opacity-65"
+                            }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="w-6 h-6 rounded-full bg-stone-100 text-stone-600 text-[11px] font-mono flex items-center justify-center shrink-0">
-                                {idx + 1}
+                              <span
+                                className={`w-6 h-6 rounded-full text-[11px] font-mono flex items-center justify-center shrink-0 ${
+                                  seqNum === null
+                                    ? "bg-stone-100 text-stone-400"
+                                    : "bg-stone-100 text-stone-700 font-semibold"
+                                }`}
+                                title={seqNum === null ? "Hidden section" : `Section ${seqNum}`}
+                              >
+                                {seqNum ?? "—"}
                               </span>
                               <div className="min-w-0">
                                 <p className="text-xs font-serif font-semibold text-stone-900 truncate">

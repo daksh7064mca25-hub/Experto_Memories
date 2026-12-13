@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { WebsiteProjectData, WeddingSectionType } from "@/types/website";
 import { getWeddingTheme } from "./weddingThemes";
 import { WeddingOpeningSection } from "./sections/WeddingOpeningSection";
@@ -13,13 +14,39 @@ import { WeddingRSVPSection } from "./sections/WeddingRSVPSection";
 import { WeddingTravelSection } from "./sections/WeddingTravelSection";
 import { WeddingRegistrySection } from "./sections/WeddingRegistrySection";
 import { WeddingWishesSection } from "./sections/WeddingWishesSection";
-import { HinduWeddingExperience } from "./HinduWeddingExperience";
-import { RoyalIndianWeddingExperience } from "./RoyalIndianWeddingExperience";
-import { LuxuryWeddingExperience } from "./LuxuryWeddingExperience";
-import { PunjabiWeddingExperience } from "./PunjabiWeddingExperience";
-import { DestinationWeddingExperience } from "./destination/DestinationWeddingExperience";
 import { ExpertoMemoriesBrandSignature } from "@/components/common/ExpertoMemoriesBrandSignature";
 import { Volume2, VolumeX, Music, Sparkles } from "lucide-react";
+
+const WeddingExperienceLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-[#FAF7F2] text-[#541D2B] font-serif text-sm">
+    Preparing Wedding Experience...
+  </div>
+);
+
+const HinduWeddingExperience = dynamic(
+  () => import("./HinduWeddingExperience").then((m) => m.HinduWeddingExperience),
+  { loading: WeddingExperienceLoader }
+);
+
+const RoyalIndianWeddingExperience = dynamic(
+  () => import("./RoyalIndianWeddingExperience").then((m) => m.RoyalIndianWeddingExperience),
+  { loading: WeddingExperienceLoader }
+);
+
+const LuxuryWeddingExperience = dynamic(
+  () => import("./LuxuryWeddingExperience").then((m) => m.LuxuryWeddingExperience),
+  { loading: WeddingExperienceLoader }
+);
+
+const PunjabiWeddingExperience = dynamic(
+  () => import("./PunjabiWeddingExperience").then((m) => m.PunjabiWeddingExperience),
+  { loading: WeddingExperienceLoader }
+);
+
+const DestinationWeddingExperience = dynamic(
+  () => import("./destination/DestinationWeddingExperience").then((m) => m.DestinationWeddingExperience),
+  { loading: WeddingExperienceLoader }
+);
 
 interface Props {
   project: WebsiteProjectData;
@@ -166,7 +193,7 @@ const FallbackWeddingExperience: React.FC<Props> = ({ project, previewMode = fal
     <div className={`min-h-screen text-stone-100 selection:bg-[#D4AF37] selection:text-[#2E0B14] font-sans relative ${theme.bgGradient}`}>
       {/* Background Audio */}
       {project.audioSettings?.enabled !== false && musicUrl && (
-        <audio ref={audioRef} src={musicUrl} loop preload="auto" />
+        <audio ref={audioRef} src={musicUrl} loop preload="none" />
       )}
 
       {/* Floating Royal Music Control */}

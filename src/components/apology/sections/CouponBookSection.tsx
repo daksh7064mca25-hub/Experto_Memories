@@ -22,6 +22,7 @@ interface Props {
   theme: ThemeId;
   projectSlug?: string;
   initialRedemptions?: Record<string, string>;
+  previewMode?: boolean;
 }
 
 export function CouponBookSection({
@@ -29,6 +30,7 @@ export function CouponBookSection({
   theme,
   projectSlug = "default",
   initialRedemptions = {},
+  previewMode = false,
 }: Props) {
   const [redeemedMap, setRedeemedMap] = useState<Record<string, string>>(initialRedemptions);
   const [confirmingCouponId, setConfirmingCouponId] = useState<string | null>(null);
@@ -61,8 +63,8 @@ export function CouponBookSection({
       } catch {}
     });
 
-    // If viewing a published gift, fetch authoritative server redemptions
-    if (projectSlug && projectSlug !== "default" && !projectSlug.startsWith("demo-")) {
+    // If viewing a published gift (never during draft/editor preview), fetch authoritative server redemptions
+    if (!previewMode && projectSlug && projectSlug !== "default" && !projectSlug.startsWith("demo-")) {
       fetch(`/api/gift/${projectSlug}/redeem-coupon`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
@@ -78,7 +80,7 @@ export function CouponBookSection({
         })
         .catch(() => {});
     }
-  }, [projectSlug, storageKey]);
+  }, [previewMode, projectSlug, storageKey]);
 
   // Execute redemption after confirmation
   const handleExecuteRedeem = useCallback(
@@ -117,8 +119,8 @@ export function CouponBookSection({
         colors: ["#f43f5e", "#fda4af", "#fbbf24", "#e11d48", "#fbcfe8"],
       });
 
-      // Server persistence for published gifts
-      if (projectSlug && projectSlug !== "default" && !projectSlug.startsWith("demo-")) {
+      // Server persistence for published gifts only (skip draft/editor preview to prevent 403 console error)
+      if (!previewMode && projectSlug && projectSlug !== "default" && !projectSlug.startsWith("demo-")) {
         try {
           const res = await fetch(`/api/gift/${projectSlug}/redeem-coupon`, {
             method: "POST",

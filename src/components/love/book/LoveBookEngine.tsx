@@ -34,6 +34,20 @@ export interface LoveBookEngineProps {
   viewport?: "mobile" | "desktop";
 }
 
+function runBookFlip(pf: any, dir: "flipNext" | "flipPrev") {
+  if (!pf) return;
+  const settings = pf.getSettings?.();
+  const prevDisable = settings?.disableFlipByClick;
+  if (settings) settings.disableFlipByClick = false;
+  try {
+    pf[dir]();
+  } finally {
+    if (settings && prevDisable !== undefined) {
+      settings.disableFlipByClick = prevDisable;
+    }
+  }
+}
+
 export function LoveBookEngine({
   project,
   theme,
@@ -213,9 +227,9 @@ export function LoveBookEngine({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!pageFlipInstanceRef.current) return;
       if (e.key === "ArrowRight") {
-        pageFlipInstanceRef.current.flipNext();
+        runBookFlip(pageFlipInstanceRef.current, "flipNext");
       } else if (e.key === "ArrowLeft") {
-        pageFlipInstanceRef.current.flipPrev();
+        runBookFlip(pageFlipInstanceRef.current, "flipPrev");
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -226,17 +240,17 @@ export function LoveBookEngine({
   const handleOpenCover = useCallback(() => {
     if (!pageFlipInstanceRef.current) return;
     playBookOpenSound(isMutedRef.current);
-    pageFlipInstanceRef.current.flipNext();
+    runBookFlip(pageFlipInstanceRef.current, "flipNext");
   }, []);
 
   const handleNextPage = useCallback(() => {
     if (!pageFlipInstanceRef.current) return;
-    pageFlipInstanceRef.current.flipNext();
+    runBookFlip(pageFlipInstanceRef.current, "flipNext");
   }, []);
 
   const handlePrevPage = useCallback(() => {
     if (!pageFlipInstanceRef.current) return;
-    pageFlipInstanceRef.current.flipPrev();
+    runBookFlip(pageFlipInstanceRef.current, "flipPrev");
   }, []);
 
   const handleTurnToPage = useCallback((targetPage: number) => {
@@ -321,7 +335,7 @@ export function LoveBookEngine({
 
         {/* PHYSICAL HARDCOVER BOOK CASING SHELL (Beneath the pages) */}
         <div
-          className="relative transition-all duration-500 ease-out"
+          className="relative w-full flex justify-center transition-all duration-500 ease-out"
           style={{
             filter: "drop-shadow(0 25px 45px rgba(90, 25, 40, 0.22)) drop-shadow(0 10px 20px rgba(60, 15, 25, 0.15))",
           }}
@@ -340,11 +354,20 @@ export function LoveBookEngine({
           {/* PAGEFLIP MOUNTING ROOT ELEMENT */}
           <div
             ref={bookContainerRef}
-            className="love-book-mount relative mx-auto"
+            className={`love-book-mount relative mx-auto overflow-hidden w-[clamp(260px,calc(100%-24px),356px)] aspect-[2/3] max-h-[540px] ${
+              viewport === "mobile"
+                ? ""
+                : "md:w-[880px] md:max-w-full md:h-[600px] md:aspect-auto md:max-h-none"
+            }`}
             style={{ perspective: "2200px" }}
           >
             {/* PAGE 0: FRONT HARDCOVER */}
-            <div className="love-book-page page-hard" data-density="hard">
+            <div
+              className={`love-book-page page-hard w-full h-full ${
+                !isReady ? "absolute inset-0 z-10" : ""
+              }`}
+              data-density="hard"
+            >
               <LoveBookCover
                 key={`cover-${resetKey}`}
                 recipientName={recipient}
@@ -356,7 +379,7 @@ export function LoveBookEngine({
             </div>
 
             {/* PAGE 1: CHAPTER I • WHERE IT ALL BEGAN (PROLOGUE) */}
-            <div className="love-book-page page-soft" data-density="soft">
+            <div className={`love-book-page page-soft ${!isReady ? "absolute inset-0 opacity-0 pointer-events-none" : ""}`} data-density="soft">
               <LoveBookChapterBegan
                 key={`ch1-${resetKey}`}
                 recipientName={recipient}
@@ -367,7 +390,7 @@ export function LoveBookEngine({
             </div>
 
             {/* PAGE 2: CHAPTER II • OUR LITTLE MEMORIES (SCRAPBOOK PHOTO ALBUM) */}
-            <div className="love-book-page page-soft" data-density="soft">
+            <div className={`love-book-page page-soft ${!isReady ? "absolute inset-0 opacity-0 pointer-events-none" : ""}`} data-density="soft">
               <LoveBookChapterMemories
                 key={`ch2-${resetKey}`}
                 recipientName={recipient}
@@ -378,7 +401,7 @@ export function LoveBookEngine({
             </div>
 
             {/* PAGE 3: CHAPTER III • A LETTER FOR YOU */}
-            <div className="love-book-page page-soft" data-density="soft">
+            <div className={`love-book-page page-soft ${!isReady ? "absolute inset-0 opacity-0 pointer-events-none" : ""}`} data-density="soft">
               <LoveBookChapterLetter
                 key={`ch3-${resetKey}`}
                 recipientName={recipient}
@@ -389,7 +412,7 @@ export function LoveBookEngine({
             </div>
 
             {/* PAGE 4: CHAPTER IV • THINGS I LOVE ABOUT YOU */}
-            <div className="love-book-page page-soft" data-density="soft">
+            <div className={`love-book-page page-soft ${!isReady ? "absolute inset-0 opacity-0 pointer-events-none" : ""}`} data-density="soft">
               <LoveBookChapterReasons
                 key={`ch4-${resetKey}`}
                 recipientName={recipient}
@@ -400,7 +423,7 @@ export function LoveBookEngine({
             </div>
 
             {/* PAGE 5: CHAPTER V • OUR FUN SIDE (PUZZLE GAME) */}
-            <div className="love-book-page page-soft" data-density="soft">
+            <div className={`love-book-page page-soft ${!isReady ? "absolute inset-0 opacity-0 pointer-events-none" : ""}`} data-density="soft">
               <LoveBookChapterGame
                 key={`ch5-${resetKey}`}
                 recipientName={recipient}
@@ -411,7 +434,7 @@ export function LoveBookEngine({
             </div>
 
             {/* PAGE 6: CHAPTER VI • A LITTLE SURPRISE (COUPONS / GIFT) */}
-            <div className="love-book-page page-soft" data-density="soft">
+            <div className={`love-book-page page-soft ${!isReady ? "absolute inset-0 opacity-0 pointer-events-none" : ""}`} data-density="soft">
               <LoveBookChapterSurprise
                 key={`ch6-${resetKey}`}
                 recipientName={recipient}
@@ -422,7 +445,7 @@ export function LoveBookEngine({
             </div>
 
             {/* PAGE 7: CHAPTER VII • OUR SONG (SOUNDTRACK PLAYLIST) */}
-            <div className="love-book-page page-soft" data-density="soft">
+            <div className={`love-book-page page-soft ${!isReady ? "absolute inset-0 opacity-0 pointer-events-none" : ""}`} data-density="soft">
               <LoveBookChapterSong
                 key={`ch7-${resetKey}`}
                 recipientName={recipient}
@@ -433,7 +456,7 @@ export function LoveBookEngine({
             </div>
 
             {/* PAGE 8: CHAPTER VIII • OUR STORY CONTINUES (FINALE) */}
-            <div className="love-book-page page-soft" data-density="soft">
+            <div className={`love-book-page page-soft ${!isReady ? "absolute inset-0 opacity-0 pointer-events-none" : ""}`} data-density="soft">
               <LoveBookChapterEnding
                 key={`ch8-${resetKey}`}
                 recipientName={recipient}
@@ -445,7 +468,7 @@ export function LoveBookEngine({
             </div>
 
             {/* PAGE 9: BACK HARDCOVER (CLOSING) */}
-            <div className="love-book-page page-hard" data-density="hard">
+            <div className={`love-book-page page-hard ${!isReady ? "absolute inset-0 opacity-0 pointer-events-none" : ""}`} data-density="hard">
               <LoveBookBackCover
                 key={`ch9-${resetKey}`}
                 recipientName={recipient}

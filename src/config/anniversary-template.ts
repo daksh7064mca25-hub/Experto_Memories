@@ -1,5 +1,42 @@
 import { WebsiteProjectData, WebsiteSectionData } from "@/types/website";
 
+export function stripSectionNumberPrefix(title?: string): string {
+  if (!title) return "";
+  return title.replace(/^\s*\d+\.\s+/, "").trim();
+}
+
+export function cleanSectionTitle(title?: string, type?: string): string {
+  const stripped = stripSectionNumberPrefix(title);
+  if (stripped) return stripped;
+  if (!type) return "Untitled Section";
+  return type
+    .replace(/^wedding_|^birthday_|^love_|^anniversary_|^apology_/, "")
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/**
+ * Returns the 1-based visible position among enabled sections so disabled/hidden
+ * sections do not create confusing numbering gaps. Returns null if disabled.
+ */
+export function getSequentialVisibleIndex(
+  sections: WebsiteSectionData[],
+  sectionId: string
+): number | null {
+  let visibleCount = 0;
+  for (const sec of sections) {
+    if (sec.enabled === false) {
+      if (sec.id === sectionId) return null;
+      continue;
+    }
+    visibleCount += 1;
+    if (sec.id === sectionId) {
+      return visibleCount;
+    }
+  }
+  return null;
+}
+
 export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-envelope",
@@ -18,7 +55,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-intro",
     type: "anniversary_intro",
-    title: "1. Romantic Welcome",
+    title: "Romantic Welcome",
     enabled: true,
     order: 1,
     config: {
@@ -35,7 +72,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-scratch",
     type: "anniversary_scratch",
-    title: "2. Scratch-to-Reveal Memory",
+    title: "Scratch-to-Reveal Memory",
     enabled: true,
     order: 2,
     config: {
@@ -51,7 +88,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-future-letter",
     type: "anniversary_future_letter",
-    title: "3. Animated Love Letter",
+    title: "Animated Love Letter",
     enabled: true,
     order: 3,
     config: {
@@ -73,7 +110,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-counter",
     type: "anniversary_counter",
-    title: "4. Time Together Board",
+    title: "Time Together Board",
     enabled: true,
     order: 4,
     config: {
@@ -88,7 +125,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-reasons",
     type: "anniversary_reasons",
-    title: "5. Things I Love About You",
+    title: "Things I Love About You",
     enabled: true,
     order: 5,
     config: {
@@ -137,7 +174,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-spin-wheel",
     type: "anniversary_spin_wheel",
-    title: "6. Anniversary Gift Wheel",
+    title: "Anniversary Gift Wheel",
     enabled: true,
     order: 6,
     config: {
@@ -193,7 +230,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-soundtrack",
     type: "anniversary_soundtrack",
-    title: "7. Songs That Remind Me of You",
+    title: "Songs That Remind Me of You",
     enabled: true,
     order: 7,
     config: {
@@ -238,7 +275,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-gallery",
     type: "anniversary_gallery",
-    title: "8. 3D Photo Carousel",
+    title: "3D Photo Carousel",
     enabled: true,
     order: 8,
     config: {
@@ -281,7 +318,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-moon",
     type: "anniversary_moon",
-    title: "9. Moon on the Day We Met",
+    title: "Moon on the Day We Met",
     enabled: true,
     order: 9,
     config: {
@@ -295,7 +332,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
   {
     id: "anniv-sec-finale",
     type: "anniversary_finale",
-    title: "10. Final Celebration",
+    title: "Final Celebration",
     enabled: true,
     order: 10,
     config: {

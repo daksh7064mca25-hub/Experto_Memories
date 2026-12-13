@@ -363,6 +363,8 @@ export const HinduEditorialInvitation: React.FC<Props> = ({
                     : "/images/royal/groom_portrait.jpg"
                 }
                 alt={groomName}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover grayscale-[15%] group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#2E0B14]/70 via-transparent to-transparent opacity-80" />
@@ -392,6 +394,8 @@ export const HinduEditorialInvitation: React.FC<Props> = ({
                     : "/images/royal/bride_portrait.jpg"
                 }
                 alt={brideName}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover grayscale-[15%] group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#2E0B14]/70 via-transparent to-transparent opacity-80" />
@@ -872,6 +876,8 @@ export const HinduEditorialInvitation: React.FC<Props> = ({
                 <img
                   src={photo.url || "/images/royal/palace_hero.jpg"}
                   alt={photo.caption || `Wedding portrait ${idx + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>

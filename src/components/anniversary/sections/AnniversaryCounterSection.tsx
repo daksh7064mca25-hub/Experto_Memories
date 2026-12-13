@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Clock, Heart, Sparkles, Calendar, Hourglass, Award } from "lucide-react";
+import { Clock, Heart, Calendar, Award } from "lucide-react";
 import { AnniversaryCounterConfig, ThemeId } from "@/types/website";
-import { getThemeConfig } from "@/config/anniversary-themes";
 
 interface Props {
   config: AnniversaryCounterConfig;
@@ -35,165 +34,278 @@ interface Countdown {
   nextMilestoneTitle: string;
 }
 
-export function AnniversaryCounterSection({
-  config,
-  relationshipStartDate,
-  anniversaryDate,
-  yearsTogether,
-  partner1Name = "Olivia",
-  partner2Name = "Liam",
-  theme = "pink-paradise",
-}: Props) {
-  const themeConfig = getThemeConfig(theme, "anniversary");
+const MONTH_NAMES: Record<string, number> = {
+  january: 0, jan: 0,
+  february: 1, feb: 1,
+  march: 2, mar: 2,
+  april: 3, apr: 3,
+  may: 4,
+  june: 5, jun: 5,
+  july: 6, jul: 6,
+  august: 7, aug: 7,
+  september: 8, sep: 8, sept: 8,
+  october: 9, oct: 9,
+  november: 10, nov: 10,
+  december: 11, dec: 11,
+};
 
-  const effectiveStartDateStr =
-    config.relationshipStartDate || relationshipStartDate || anniversaryDate || "October 14, 2021";
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
 
-  const [isMounted, setIsMounted] = useState(false);
+/**
+ * Parses common date formats in LOCAL calendar time without UTC midnight off-by-one shifts.
+ */
+function parseFlexibleLocalDate(input?: string): Date | null {
+  if (!input || typeof input !== "string") return null;
+  const trimmed = input.trim();
+  if (!trimmed) return null;
 
-  const [timeElapsed, setTimeElapsed] = useState<TimeElapsed>(() =>
-    calculateTimeElapsed(effectiveStartDateStr, yearsTogether)
-  );
-
-  const [annivCountdown, setAnnivCountdown] = useState<Countdown>(() =>
-    calculateNextMilestone(effectiveStartDateStr, config.nextAnniversaryDate || anniversaryDate)
-  );
-
-  function calculateTimeElapsed(dateStr?: string, fallbackYears?: number): TimeElapsed {
-    if (!dateStr) {
-      const yrs = fallbackYears || 1;
-      return {
-        years: yrs,
-        months: 0,
-        days: 0,
-        hours: 0,
-        minutes: 0,
-        seconds: 0,
-        totalDays: Math.round(yrs * 365.25),
-        isValid: false,
-      };
+  const makeLocalValidDate = (year: number, monthIndex: number, day: number): Date | null => {
+    if (year < 1900 || year > 2100 || monthIndex < 0 || monthIndex > 11 || day < 1 || day > 31) {
+      return null;
     }
-
-    const start = new Date(dateStr);
-    if (isNaN(start.getTime())) {
-      const yrs = fallbackYears || 1;
-      return {
-        years: yrs,
-        months: 0,
-        days: 0,
-        hours: 0,
-        minutes: 0,
-        seconds: 0,
-        totalDays: Math.round(yrs * 365.25),
-        isValid: false,
-      };
+    const candidate = new Date(year, monthIndex, day, 0, 0, 0, 0);
+    if (
+      candidate.getFullYear() !== year ||
+      candidate.getMonth() !== monthIndex ||
+      candidate.getDate() !== day
+    ) {
+      return null;
     }
+    return candidate;
+  };
 
-    const now = new Date();
-    const diffMs = Math.max(0, now.getTime() - start.getTime());
-    const totalSecs = Math.floor(diffMs / 1000);
-    const totalDays = Math.floor(totalSecs / 86400);
+  // 1. ISO YYYY-MM-DD (avoid Date("YYYY-MM-DD") UTC midnight trap)
+  const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmed);
+  if (isoMatch) {
+    return makeLocalValidDate(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+  }
 
-    let years = now.getFullYear() - start.getFullYear();
-    let months = now.getMonth() - start.getMonth();
-    let days = now.getDate() - start.getDate();
+  // 2. DD/MM/YYYY or DD-MM-YYYY
+  const dmyMatch = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(trimmed);
+  if (dmyMatch) {
+    return makeLocalValidDate(Number(dmyMatch[3]), Number(dmyMatch[2]) - 1, Number(dmyMatch[1]));
+  }
 
-    if (days < 0) {
-      months -= 1;
-      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-      days += prevMonth.getDate();
+  // 3. "Month DD, YYYY" or "Month DD YYYY" (with optional ordinal suffix like 14th)
+  const mdyMatch = /^([a-zA-Z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,)?\s+(\d{4})$/.exec(trimmed);
+  if (mdyMatch) {
+    const monthIdx = MONTH_NAMES[mdyMatch[1].toLowerCase()];
+    if (monthIdx !== undefined) {
+      return makeLocalValidDate(Number(mdyMatch[3]), monthIdx, Number(mdyMatch[2]));
     }
-    if (months < 0) {
-      years -= 1;
-      months += 12;
-    }
+  }
 
+  // 4. "DD Month YYYY" (e.g. "14 October 2021")
+  const dMonthYMatch = /^(\d{1,2})(?:st|nd|rd|th)?\s+([a-zA-Z]+)(?:,)?\s+(\d{4})$/.exec(trimmed);
+  if (dMonthYMatch) {
+    const monthIdx = MONTH_NAMES[dMonthYMatch[2].toLowerCase()];
+    if (monthIdx !== undefined) {
+      return makeLocalValidDate(Number(dMonthYMatch[3]), monthIdx, Number(dMonthYMatch[1]));
+    }
+  }
+
+  // 5. Fallback native parse only if year is explicit 4-digit
+  if (/\d{4}/.test(trimmed)) {
+    const fallback = new Date(trimmed);
+    if (!isNaN(fallback.getTime())) {
+      return new Date(fallback.getFullYear(), fallback.getMonth(), fallback.getDate(), 0, 0, 0, 0);
+    }
+  }
+
+  return null;
+}
+
+function formatReadableDisplayDate(input: string, parsed: Date | null): string {
+  if (!input.trim()) return "Add your special date";
+  if (!parsed) return input.trim();
+  // Format ISO YYYY-MM-DD nicely as "Month D, YYYY"; preserve human-entered style otherwise
+  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(input.trim())) {
+    return parsed.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+  return input.trim();
+}
+
+function calculateTimeElapsed(dateStr: string | undefined, nowMs: number | null): TimeElapsed {
+  const start = parseFlexibleLocalDate(dateStr);
+  if (!start) {
     return {
-      years: Math.max(0, years),
-      months: Math.max(0, months),
-      days: Math.max(0, days),
-      hours: now.getHours(),
-      minutes: now.getMinutes(),
-      seconds: now.getSeconds(),
-      totalDays,
+      years: 0,
+      months: 0,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      totalDays: 0,
+      isValid: false,
+    };
+  }
+
+  if (nowMs === null) {
+    return {
+      years: 0,
+      months: 0,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      totalDays: 0,
       isValid: true,
     };
   }
 
-  function calculateNextMilestone(startStr?: string, targetStr?: string): Countdown {
-    const now = new Date();
-    let targetMonth = 9; // Oct default
-    let targetDay = 14;
-
-    if (targetStr) {
-      const parsed = new Date(targetStr);
-      if (!isNaN(parsed.getTime())) {
-        targetMonth = parsed.getMonth();
-        targetDay = parsed.getDate();
-      }
-    } else if (startStr) {
-      const parsed = new Date(startStr);
-      if (!isNaN(parsed.getTime())) {
-        targetMonth = parsed.getMonth();
-        targetDay = parsed.getDate();
-      }
-    }
-
-    let next = new Date(now.getFullYear(), targetMonth, targetDay, 0, 0, 0);
-    if (next.getTime() < now.getTime() - 86400000) {
-      next = new Date(now.getFullYear() + 1, targetMonth, targetDay, 0, 0, 0);
-    }
-
-    const diff = next.getTime() - now.getTime();
-    if (diff <= 0 && diff > -86400000) {
-      return {
-        days: 0,
-        hours: 0,
-        minutes: 0,
-        seconds: 0,
-        isToday: true,
-        nextMilestoneTitle: "Our Anniversary Celebration",
-      };
-    }
-
-    const positiveDiff = Math.max(0, diff);
-    const days = Math.floor(positiveDiff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((positiveDiff / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((positiveDiff / (1000 * 60)) % 60);
-    const seconds = Math.floor((positiveDiff / 1000) % 60);
-
+  const now = new Date(nowMs);
+  if (now.getTime() < start.getTime()) {
     return {
-      days,
-      hours,
-      minutes,
-      seconds,
+      years: 0,
+      months: 0,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      totalDays: 0,
+      isValid: true,
+    };
+  }
+
+  const diffMs = now.getTime() - start.getTime();
+  const totalSecs = Math.floor(diffMs / 1000);
+  const totalDays = Math.floor(totalSecs / 86400);
+
+  let years = now.getFullYear() - start.getFullYear();
+  let months = now.getMonth() - start.getMonth();
+  let days = now.getDate() - start.getDate();
+
+  if (days < 0) {
+    months -= 1;
+    const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    days += prevMonthDays;
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  return {
+    years: Math.max(0, years),
+    months: Math.max(0, months),
+    days: Math.max(0, days),
+    hours: now.getHours(),
+    minutes: now.getMinutes(),
+    seconds: now.getSeconds(),
+    totalDays,
+    isValid: true,
+  };
+}
+
+function buildTargetDateInYear(year: number, monthIndex: number, day: number): Date {
+  // Handle Feb 29 anniversaries gracefully in non-leap years
+  if (monthIndex === 1 && day === 29 && !isLeapYear(year)) {
+    return new Date(year, 1, 28, 0, 0, 0, 0);
+  }
+  return new Date(year, monthIndex, day, 0, 0, 0, 0);
+}
+
+function calculateNextMilestone(
+  startStr: string | undefined,
+  targetStr: string | undefined,
+  nowMs: number | null
+): Countdown {
+  const startParsed = parseFlexibleLocalDate(startStr);
+  const targetParsed = parseFlexibleLocalDate(targetStr);
+  const anchor = startParsed || targetParsed;
+
+  if (!anchor || nowMs === null) {
+    return {
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
       isToday: false,
       nextMilestoneTitle: "Next Anniversary Milestone",
     };
   }
 
+  const now = new Date(nowMs);
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  // Month and day come from the explicit Next Anniversary date if valid, otherwise from Relationship Start Date
+  const milestoneSource = targetParsed || anchor;
+  const targetMonth = milestoneSource.getMonth();
+  const targetDay = milestoneSource.getDate();
+
+  let next = buildTargetDateInYear(now.getFullYear(), targetMonth, targetDay);
+  if (next.getTime() === todayMidnight.getTime()) {
+    return {
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      isToday: true,
+      nextMilestoneTitle: "Our Anniversary Celebration",
+    };
+  }
+
+  if (next.getTime() < todayMidnight.getTime()) {
+    next = buildTargetDateInYear(now.getFullYear() + 1, targetMonth, targetDay);
+  }
+
+  const diffDays = Math.max(
+    0,
+    Math.round((next.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24))
+  );
+  const positiveDiff = Math.max(0, next.getTime() - now.getTime());
+
+  return {
+    days: diffDays,
+    hours: Math.floor((positiveDiff / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((positiveDiff / (1000 * 60)) % 60),
+    seconds: Math.floor((positiveDiff / 1000) % 60),
+    isToday: false,
+    nextMilestoneTitle: "Next Anniversary Milestone",
+  };
+}
+
+export function AnniversaryCounterSection({
+  config,
+  relationshipStartDate,
+  anniversaryDate,
+  partner1Name = "Olivia",
+  partner2Name = "Liam",
+}: Props) {
+  const effectiveStartDateStr =
+    config.relationshipStartDate !== undefined
+      ? config.relationshipStartDate
+      : relationshipStartDate ?? anniversaryDate ?? "October 14, 2021";
+
+  const [nowMs, setNowMs] = useState<number | null>(null);
+
   useEffect(() => {
     let timer: NodeJS.Timeout | null = null;
-    requestAnimationFrame(() => {
-      setIsMounted(true);
-      const updateTimes = () => {
-        setTimeElapsed(calculateTimeElapsed(effectiveStartDateStr, yearsTogether));
-        setAnnivCountdown(
-          calculateNextMilestone(effectiveStartDateStr, config.nextAnniversaryDate || anniversaryDate)
-        );
-      };
-      updateTimes();
-      timer = setInterval(updateTimes, 1000);
+    const rafId = requestAnimationFrame(() => {
+      setNowMs(Date.now());
+      timer = setInterval(() => {
+        setNowMs(Date.now());
+      }, 1000);
     });
     return () => {
+      cancelAnimationFrame(rafId);
       if (timer) clearInterval(timer);
     };
-  }, [effectiveStartDateStr, yearsTogether, config.nextAnniversaryDate, anniversaryDate]);
+  }, []);
 
-  // Compute next 500-day or 1000-day round milestone
-  const currentTotalDays = timeElapsed.totalDays;
-  const nextRoundMilestone = Math.ceil((currentTotalDays + 1) / 500) * 500;
-  const daysToRoundMilestone = Math.max(1, nextRoundMilestone - currentTotalDays);
+  const parsedStartDate = parseFlexibleLocalDate(effectiveStartDateStr);
+  const displayStartDate = formatReadableDisplayDate(effectiveStartDateStr, parsedStartDate);
+  const timeElapsed = calculateTimeElapsed(effectiveStartDateStr, nowMs);
+  const annivCountdown = calculateNextMilestone(
+    effectiveStartDateStr,
+    config.nextAnniversaryDate || anniversaryDate,
+    nowMs
+  );
 
   // Structured countdown units: 2x3 on mobile, 3x2 on tablet, 6x1 on desktop
   const counterUnits = [
@@ -232,7 +344,13 @@ export function AnniversaryCounterSection({
         <div className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#FAF6F0] border border-[#E8B4B8]/60 mx-auto mb-4 sm:mb-6 shadow-2xs">
           <Calendar size={13} className="text-[#C46879] shrink-0" />
           <span className="font-serif text-xs sm:text-sm text-[#6B2D38] font-medium tracking-wide">
-            Together Since <strong className="font-semibold text-[#3D262A]">{effectiveStartDateStr}</strong>
+            {timeElapsed.isValid ? (
+              <>
+                Together Since <strong className="font-semibold text-[#3D262A]">{displayStartDate}</strong>
+              </>
+            ) : (
+              <strong className="font-semibold text-[#3D262A]">{displayStartDate}</strong>
+            )}
           </span>
         </div>
 
@@ -281,7 +399,9 @@ export function AnniversaryCounterSection({
           >
             <Award size={14} className="text-[#C46879] shrink-0" />
             <span suppressHydrationWarning className="font-semibold whitespace-nowrap">
-              {annivCountdown.isToday
+              {!timeElapsed.isValid
+                ? "Enter a valid date above"
+                : annivCountdown.isToday
                 ? "Happy Anniversary Today! 🥂"
                 : `${annivCountdown.days} Days to Next Anniversary`}
             </span>

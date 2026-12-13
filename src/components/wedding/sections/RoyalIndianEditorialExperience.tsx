@@ -643,6 +643,8 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
                   <img
                     src={photo.url}
                     alt={photo.caption || "Royal Wedding Photo"}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
@@ -739,6 +741,8 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
               <img
                 src="/images/royal/palace_courtyard.jpg"
                 alt="Fairmont Jaipur"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>

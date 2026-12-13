@@ -112,7 +112,7 @@ export const DestinationWeddingExperience: React.FC<Props> = ({
     <div className="min-h-screen bg-[#FDFBF7] text-[#1A2E40] selection:bg-[#D4AF37] selection:text-[#0A1826] font-sans relative overflow-x-hidden">
       {/* Background Audio Soundtrack */}
       {project.audioSettings?.enabled !== false && (
-        <audio ref={audioRef} src={musicUrl} loop preload="auto" />
+        <audio ref={audioRef} src={musicUrl} loop preload="none" />
       )}
 
       {/* Floating Music Toggle Button */}

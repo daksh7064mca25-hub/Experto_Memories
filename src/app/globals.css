@@ -60,6 +60,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Prevent iOS Safari auto-zoom on form control focus while preserving user pinch-zoom */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

@@ -104,12 +104,37 @@ export function GiftCatalogGrid({
           <div
             role="tablist"
             aria-label="Filter gifts by occasion"
-            className="flex items-center gap-1.5 sm:gap-2 p-1.5 bg-stone-200/60 backdrop-blur-md rounded-2xl border border-stone-300/70 max-w-full overflow-x-auto no-scrollbar scroll-smooth shadow-inner"
+            className="flex items-center gap-1.5 sm:gap-2 p-1.5 bg-[#FAF1F0]/90 backdrop-blur-md rounded-2xl border border-[#E7C68C]/60 max-w-full overflow-x-auto no-scrollbar scroll-smooth shadow-sm"
           >
             {FILTER_TABS.map((tab) => {
               const TabIcon = tab.icon;
               const isActive = activeCategory === tab.id;
+              const isRomantic = tab.id === "romantic";
               const count = categoryCounts[tab.id] || 0;
+
+              const tabColorClasses = isRomantic
+                ? isActive
+                  ? "bg-[#792B49] text-[#FAF1F0] shadow-md shadow-[#792B49]/25 font-semibold border border-[#792B49] ring-1 ring-[#E7C68C]/80"
+                  : "bg-[#FAF1F0] text-[#792B49] border border-[#D9A6B5]/80 hover:bg-[#F7E5E8] hover:border-[#792B49]/50 hover:text-[#61213A]"
+                : isActive
+                ? "bg-[#541D2B] text-[#FAF1F0] shadow-md shadow-[#541D2B]/20 font-semibold border border-[#541D2B] ring-1 ring-[#E7C68C]/60"
+                : "bg-white/95 text-stone-700 hover:text-[#541D2B] hover:bg-white border border-stone-200/80 hover:border-[#D9A6B5]/70";
+
+              const iconColorClasses = isRomantic
+                ? isActive
+                  ? "text-[#E7C68C] fill-[#E7C68C]"
+                  : "text-[#9D3B5E]"
+                : isActive
+                ? "text-[#E7C68C]"
+                : "text-stone-500";
+
+              const countColorClasses = isRomantic
+                ? isActive
+                  ? "bg-[#E7C68C]/25 text-[#FAF1F0]"
+                  : "bg-white text-[#792B49] border border-[#D9A6B5]/50"
+                : isActive
+                ? "bg-white/20 text-white"
+                : "bg-stone-100 text-stone-600";
 
               return (
                 <button
@@ -118,25 +143,15 @@ export function GiftCatalogGrid({
                   aria-selected={isActive}
                   aria-controls={`panel-${tab.id}`}
                   onClick={() => setActiveCategory(tab.id)}
-                  className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-200 select-none ${
-                    isActive
-                      ? "bg-[#541D2B] text-white shadow-md shadow-[#541D2B]/20 font-semibold ring-1 ring-[#541D2B]"
-                      : "bg-white/80 text-stone-700 hover:text-stone-900 hover:bg-white border border-transparent hover:border-stone-200"
-                  }`}
+                  className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-200 select-none min-h-[42px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#792B49] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer ${tabColorClasses}`}
                 >
                   <TabIcon
                     size={14}
-                    className={`shrink-0 ${
-                      isActive ? "text-amber-300" : "text-stone-500"
-                    }`}
+                    className={`shrink-0 ${iconColorClasses}`}
                   />
                   <span>{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${
-                      isActive
-                        ? "bg-white/20 text-white"
-                        : "bg-stone-200/80 text-stone-600"
-                    }`}
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${countColorClasses}`}
                   >
                     {count}
                   </span>

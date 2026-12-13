@@ -3,6 +3,7 @@ import { Playfair_Display, DM_Sans, Caveat } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { CartDrawer } from "@/components/commerce/CartDrawer";
+import { ElvaAssistant } from "@/components/elva/ElvaAssistant";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -45,6 +46,7 @@ export default function RootLayout({
         <CartProvider>
           {children}
           <CartDrawer />
+          <ElvaAssistant />
         </CartProvider>
       </body>
     </html>

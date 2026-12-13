@@ -71,7 +71,7 @@ export function BirthdayGameSection({
   const themeConfig = getBirthdayThemeConfig(theme);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const animationFrameRef = useRef<number | null>(null);
+  const percentTextRef = useRef<HTMLSpanElement | null>(null);
 
   // Clean slug for storage
   const cleanSlug = useMemo(() => {
@@ -179,11 +179,12 @@ export function BirthdayGameSection({
   const isEditorOutcomePreview = Boolean(previewMode && config.previewRewardId);
 
   const [isScratched, setIsScratched] = useState(isEditorOutcomePreview);
-  const [scratchPercent, setScratchPercent] = useState(isEditorOutcomePreview ? 100 : 0);
-  const [hasScratchedPixels, setHasScratchedPixels] = useState(false);
   const isDrawingRef = useRef(false);
-  const checkPendingRef = useRef(false);
   const canvasSizeRef = useRef({ width: 0, height: 0 });
+  const lastPointRef = useRef<{ x: number; y: number } | null>(null);
+  const GRID_SIZE = 24;
+  const gridRef = useRef<Uint8Array>(new Uint8Array(GRID_SIZE * GRID_SIZE));
+  const scratchedCellsRef = useRef(0);
 
   // 1. Persistence check on mount
   useEffect(() => {
@@ -202,7 +203,7 @@ export function BirthdayGameSection({
         } catch {}
         queueMicrotask(() => {
           setIsScratched(false);
-          setScratchPercent(0);
+          if (percentTextRef.current) percentTextRef.current.textContent = "Scratched: 0%";
         });
         return;
       }
@@ -216,7 +217,7 @@ export function BirthdayGameSection({
         if (parsed && parsed.isScratched) {
           queueMicrotask(() => {
             setIsScratched(true);
-            setScratchPercent(100);
+            if (percentTextRef.current) percentTextRef.current.textContent = "Scratched: 100%";
           });
           return;
         }
@@ -226,19 +227,19 @@ export function BirthdayGameSection({
     // Default: Must start unscratched
     queueMicrotask(() => {
       setIsScratched(false);
-      setScratchPercent(0);
+      if (percentTextRef.current) percentTextRef.current.textContent = "Scratched: 0%";
     });
   }, [storageKey, isEditorOutcomePreview, isDemo]);
 
-  // 2. High-DPI Golden Foil Drawing
+  // 2. High-DPI Golden Foil Drawing (DPR capped at 2 for mobile GPU efficiency)
   const drawFoil = useCallback((canvas: HTMLCanvasElement, width: number, height: number) => {
     if (width <= 0 || height <= 0) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+    const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
 
-    // Set internal buffer dimensions scaled by DPR for razor-sharp rendering on Retina/mobile
+    // Set internal buffer dimensions scaled by DPR for sharp rendering without excessive GPU memory
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
 
@@ -247,8 +248,16 @@ export function BirthdayGameSection({
     canvas.style.height = `${height}px`;
 
     // Scale drawing context to match CSS pixels
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = "source-over";
+
+    // Reset coverage grid
+    gridRef.current.fill(0);
+    scratchedCellsRef.current = 0;
+    lastPointRef.current = null;
+    if (percentTextRef.current) {
+      percentTextRef.current.textContent = "Scratched: 0%";
+    }
 
     // Luxury Metallic Gold Shimmer Foil Gradient
     const grad = ctx.createLinearGradient(0, 0, width, height);
@@ -335,7 +344,9 @@ export function BirthdayGameSection({
   const revealFull = useCallback(() => {
     if (isScratched) return;
     setIsScratched(true);
-    setScratchPercent(100);
+    if (percentTextRef.current) {
+      percentTextRef.current.textContent = "Scratched: 100%";
+    }
 
     const canvas = canvasRef.current;
     if (canvas) {
@@ -368,106 +379,120 @@ export function BirthdayGameSection({
     });
   }, [isScratched, resolvedReward.id, storageKey, isDemo]);
 
-  // 5. Scratched Percentage Calculation
-  const checkScratchedRatio = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || isScratched) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+  // 5. Fast Grid-Based Coverage Tracking (Zero getImageData / Zero Per-Frame React Re-renders)
+  const markGridLine = useCallback(
+    (x0: number, y0: number, x1: number, y1: number, width: number, height: number, radius: number) => {
+      if (width <= 0 || height <= 0 || isScratched) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-    if (width === 0 || height === 0) return;
+      const grid = gridRef.current;
+      const cellW = width / GRID_SIZE;
+      const cellH = height / GRID_SIZE;
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      const steps = Math.max(1, Math.ceil(dist / 16));
+      const rSq = radius * radius;
 
-    try {
-      const imgData = ctx.getImageData(0, 0, width, height);
-      const data = imgData.data;
-      let transparentCount = 0;
-      const step = 16 * 4; // Sample every 16th pixel for high performance
-      const totalSampled = Math.floor(data.length / step);
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const px = x0 + (x1 - x0) * t;
+        const py = y0 + (y1 - y0) * t;
 
-      if (totalSampled === 0) return;
+        const minCol = Math.max(0, Math.floor((px - radius) / cellW));
+        const maxCol = Math.min(GRID_SIZE - 1, Math.floor((px + radius) / cellW));
+        const minRow = Math.max(0, Math.floor((py - radius) / cellH));
+        const maxRow = Math.min(GRID_SIZE - 1, Math.floor((py + radius) / cellH));
 
-      for (let i = 3; i < data.length; i += step) {
-        if (data[i] < 128) {
-          transparentCount++;
+        for (let row = minRow; row <= maxRow; row++) {
+          const cy = (row + 0.5) * cellH;
+          const dy = cy - py;
+          for (let col = minCol; col <= maxCol; col++) {
+            const idx = row * GRID_SIZE + col;
+            if (grid[idx] === 1) continue;
+            const cx = (col + 0.5) * cellW;
+            const dx = cx - px;
+            if (dx * dx + dy * dy <= rSq) {
+              grid[idx] = 1;
+              scratchedCellsRef.current += 1;
+            }
+          }
         }
       }
 
-      const ratio = (transparentCount / totalSampled) * 100;
-      const currentPercent = Math.min(100, Math.round(ratio));
-      setScratchPercent(currentPercent);
+      const currentPercent = Math.min(
+        100,
+        Math.round((scratchedCellsRef.current / (GRID_SIZE * GRID_SIZE)) * 100)
+      );
+      if (percentTextRef.current) {
+        percentTextRef.current.textContent = `Scratched: ${currentPercent}%`;
+      }
 
       const threshold = config.scratchPercentageToReveal || 35;
       if (currentPercent >= threshold) {
         revealFull();
       }
-    } catch {}
-  }, [isScratched, config.scratchPercentageToReveal, revealFull]);
+    },
+    [isScratched, config.scratchPercentageToReveal, revealFull]
+  );
 
-  // 6. Scratch Action using Pointer Events
-  const scratch = useCallback((clientX: number, clientY: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas || isScratched) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+  // 6. Smooth Continuous Scratch Action using Pointer Events (CSS coordinate space, already DPR-scaled on ctx)
+  const scratch = useCallback(
+    (clientX: number, clientY: number, isStart = false) => {
+      const canvas = canvasRef.current;
+      if (!canvas || isScratched) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-    const rect = canvas.getBoundingClientRect();
-    const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const radius = 32;
 
-    // Exact coordinates in DPR-scaled buffer
-    const x = (clientX - rect.left) * dpr;
-    const y = (clientY - rect.top) * dpr;
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
 
-    // Erase foil pixels at pointer location
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.beginPath();
-    // Scratch radius: 34px scaled by DPR for comfortable touch on mobile and mouse on desktop
-    ctx.arc(x, y, 34 * dpr, 0, Math.PI * 2, false);
-    ctx.fill();
-    ctx.restore();
-
-    if (!hasScratchedPixels) {
-      setHasScratchedPixels(true);
-    }
-
-    // Throttle ratio check using requestAnimationFrame
-    if (!checkPendingRef.current) {
-      checkPendingRef.current = true;
-      animationFrameRef.current = requestAnimationFrame(() => {
-        checkScratchedRatio();
-        checkPendingRef.current = false;
-      });
-    }
-  }, [isScratched, hasScratchedPixels, checkScratchedRatio]);
-
-  // Clean up animation frame on unmount
-  useEffect(() => {
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
+      const prev = !isStart ? lastPointRef.current : null;
+      if (prev) {
+        ctx.beginPath();
+        ctx.moveTo(prev.x, prev.y);
+        ctx.lineTo(x, y);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = radius * 2;
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2, false);
+        ctx.fill();
       }
-    };
-  }, []);
+      ctx.restore();
+
+      const startX = prev ? prev.x : x;
+      const startY = prev ? prev.y : y;
+      lastPointRef.current = { x, y };
+
+      markGridLine(startX, startY, x, y, rect.width, rect.height, radius);
+    },
+    [isScratched, markGridLine]
+  );
 
   // Pointer event handlers with pointer capture
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     isDrawingRef.current = true;
+    lastPointRef.current = null;
     try {
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
     } catch {}
-    scratch(e.clientX, e.clientY);
+    scratch(e.clientX, e.clientY, true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!isDrawingRef.current) return;
-    scratch(e.clientX, e.clientY);
+    scratch(e.clientX, e.clientY, false);
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     isDrawingRef.current = false;
+    lastPointRef.current = null;
     try {
       (e.target as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {}
@@ -561,8 +586,8 @@ export function BirthdayGameSection({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className="absolute inset-0 w-full h-full cursor-pointer touch-none z-20 rounded-3xl"
-            style={{ touchAction: "none" }}
+            className="absolute inset-0 w-full h-full cursor-pointer touch-none z-20 rounded-3xl select-none"
+            style={{ touchAction: "none", overscrollBehavior: "contain" }}
           />
         )}
       </div>
@@ -570,8 +595,8 @@ export function BirthdayGameSection({
       {/* Instant Reveal Control (only shown prior to scratching, for accessibility) */}
       {!isScratched && (
         <div className="mt-6 flex items-center gap-3">
-          <span className="text-[11px] font-mono text-stone-500">
-            Scratched: {scratchPercent}%
+          <span ref={percentTextRef} className="text-[11px] font-mono text-stone-500">
+            Scratched: 0%
           </span>
           <button
             type="button"

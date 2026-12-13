@@ -125,6 +125,7 @@ export function ApologyRenderer({ project, previewMode = false }: Props) {
             theme={theme}
             projectSlug={project.slug}
             initialRedemptions={project.couponRedemptions}
+            previewMode={previewMode}
           />
         );
       case "catch_love_game":

@@ -72,7 +72,7 @@ export const RoyalIndianWeddingExperience: React.FC<Props> = ({
     <div className="min-h-screen bg-[#FAF7F2] text-[#3E141B] font-sans relative overflow-x-hidden">
       {/* Background Royal Sitar / Shehnai Soundtrack */}
       {project.audioSettings?.enabled !== false && (
-        <audio ref={audioRef} src={musicUrl} loop preload="auto" />
+        <audio ref={audioRef} src={musicUrl} loop preload="none" />
       )}
 
       {/* Floating Royal Music Control */}

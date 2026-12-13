@@ -327,7 +327,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
     <div className="min-h-screen bg-[#110D0B] text-[#FAF5ED] font-serif relative overflow-x-hidden selection:bg-[#D4AF37] selection:text-[#1A140F]">
       {/* Background Audio Element */}
       {project.audioSettings?.enabled !== false && (
-        <audio ref={audioRef} src={musicUrl} loop preload="auto" />
+        <audio ref={audioRef} src={musicUrl} loop preload="none" />
       )}
 
       {/* Floating Audio Controller */}

@@ -147,9 +147,9 @@ const OCCASIONS: OccasionMeta[] = [
     defaultTheme: "burgundy-velvet",
     defaultTitle: "The Secret World of Us ❤️",
     badgeStyle: {
-      bg: "bg-[#541D2B]/10",
-      text: "text-[#541D2B]",
-      border: "border-[#541D2B]/25",
+      bg: "bg-[#FAF1F0]",
+      text: "text-[#792B49]",
+      border: "border-[#D9A6B5]",
     },
     features: ["Interactive Romantic Choices", "Starlit Love Constellation", "Wax-Sealed Secret Letters", "Romantic Love Puzzle"],
   },
@@ -405,19 +405,25 @@ function CreateCustomerWebsiteInner() {
 
       <form onSubmit={handleCreate} className="space-y-10">
         {/* Step 1: Occasion Selection */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-stone-200/80">
+        <div className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#E7C68C]/60">
             <div>
-              <span className="text-[11px] font-mono font-bold tracking-widest text-[#541D2B] uppercase block">
-                STEP 1 &bull; OCCASION SELECTION
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#792B49] text-[#FAF1F0] text-[11px] font-mono font-bold tracking-widest uppercase shadow-xs">
+                Step 1 &bull; Occasion Selection
               </span>
-              <h2 className="text-sm sm:text-base font-serif font-bold tracking-wide uppercase text-stone-900 mt-0.5">
-                FIRST, CHOOSE YOUR GIFT EXPERIENCE
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#211715] tracking-tight mt-2.5">
+                Choose Your Experience
               </h2>
+              <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                Pick the celebration that matches your moment to begin personalizing.
+              </p>
             </div>
-            <span className="text-xs text-stone-500">
-              Selected: <strong className="text-[#541D2B]">{activeOccasion.occasionBadge}</strong>
-            </span>
+            <div className="inline-flex items-center gap-2 self-start sm:self-end px-3.5 py-1.5 rounded-full bg-[#FAF1F0] border border-[#E7C68C] text-xs text-stone-700 shadow-2xs shrink-0">
+              <span className="text-stone-500">Selected:</span>
+              <strong className="font-serif font-bold text-[#792B49] tracking-wide">
+                {activeOccasion.occasionBadge}
+              </strong>
+            </div>
           </div>
 
           {/* Warning Banner if selected occasion is hidden */}
@@ -591,23 +597,23 @@ function CreateCustomerWebsiteInner() {
                       )}
 
                       {occ.type === "love" && (
-                        <div className="p-3 rounded-2xl bg-gradient-to-br from-[#541D2B]/10 via-rose-50/70 to-stone-50 border border-[#541D2B]/20 flex items-center justify-between gap-2">
+                        <div className="p-3 rounded-2xl bg-gradient-to-br from-[#FAF1F0] via-[#FCEFF1] to-[#FFFDF9] border border-[#D9A6B5]/80 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <div className="w-9 h-9 rounded-xl bg-white shadow-2xs border border-[#541D2B]/20 flex items-center justify-center text-[#541D2B] shrink-0">
-                              <Heart size={18} className="fill-[#541D2B]" />
+                            <div className="w-9 h-9 rounded-xl bg-white shadow-2xs border border-[#D9A6B5] flex items-center justify-center text-[#792B49] shrink-0">
+                              <Heart size={18} className="fill-[#792B49]" />
                             </div>
                             <div>
-                              <p className="text-[11px] font-serif font-bold text-stone-800">
+                              <p className="text-[11px] font-serif font-bold text-[#792B49]">
                                 Romantic World &amp; Starlight
                               </p>
-                              <p className="text-[10px] text-stone-500">
+                              <p className="text-[10px] text-[#792B49]/75">
                                 Secret letters &bull; Love puzzles
                               </p>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-[#541D2B]/20 shadow-2xs">
-                            <Star size={12} className="text-amber-500 fill-amber-500" />
-                            <span className="text-[10px] font-mono font-semibold text-[#541D2B]">Will You? ❤️</span>
+                          <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-[#E7C68C] shadow-2xs shrink-0">
+                            <Star size={12} className="text-[#C5A36A] fill-[#E7C68C]" />
+                            <span className="text-[10px] font-mono font-semibold text-[#792B49]">Will You? ❤️</span>
                           </div>
                         </div>
                       )}

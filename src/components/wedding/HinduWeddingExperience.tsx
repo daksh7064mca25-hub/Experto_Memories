@@ -69,7 +69,7 @@ export const HinduWeddingExperience: React.FC<Props> = ({ project, previewMode =
     <div className="min-h-screen bg-[#FAF7F2] text-[#3E141B] selection:bg-[#C5A36A] selection:text-white font-sans relative overflow-x-hidden">
       {/* Background Shehnai / Wedding Sitar Soundtrack */}
       {project.audioSettings?.enabled !== false && (
-        <audio ref={audioRef} src={musicUrl} loop preload="auto" />
+        <audio ref={audioRef} src={musicUrl} loop preload="none" />
       )}
 
       {/* Floating Music Toggle */}

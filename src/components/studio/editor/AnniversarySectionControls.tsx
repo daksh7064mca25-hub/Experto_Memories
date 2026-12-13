@@ -35,6 +35,26 @@ import {
 } from "lucide-react";
 import { MediaUploader } from "./MediaUploader";
 import { parseWhatsAppChatExport } from "@/lib/whatsapp-parser";
+import { cleanSectionTitle, getSequentialVisibleIndex } from "@/config/anniversary-template";
+
+function toIsoDateInputValue(val?: string): string {
+  if (!val) return "";
+  const trimmed = val.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const parsed = new Date(trimmed);
+  if (isNaN(parsed.getTime())) return "";
+  const yyyy = parsed.getFullYear();
+  const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+  const dd = String(parsed.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function fromIsoDateInputValue(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
 
 interface Props {
   project: WebsiteProjectData;
@@ -237,14 +257,17 @@ export function AnniversarySectionControls({
     onUpdateSectionConfig(selectedSection.id, { ...config, ...patch });
   };
 
+  const sectionSeq = getSequentialVisibleIndex(project.sections || [], selectedSection.id);
+  const cleanTitle = cleanSectionTitle(selectedSection.title, type);
+
   return (
     <div className="space-y-6">
       <div className="border-b border-rose-100 pb-3">
         <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-rose-400 block mb-1">
-          {type}
+          {sectionSeq !== null ? `Section ${sectionSeq} • ${type}` : `Hidden Section • ${type}`}
         </span>
         <h3 className="font-serif font-bold text-lg text-rose-950">
-          {selectedSection.title}
+          {cleanTitle}
         </h3>
       </div>
 
@@ -1468,18 +1491,38 @@ export function AnniversarySectionControls({
             <label className="block text-xs font-semibold text-rose-900 mb-1">
               Relationship Start Date
             </label>
-            <input
-              type="text"
-              placeholder="e.g. October 14, 2021"
-              value={config.relationshipStartDate || project.relationshipStartDate || ""}
-              onChange={(e) => {
-                update({ relationshipStartDate: e.target.value });
-                onUpdateProject({ relationshipStartDate: e.target.value });
-              }}
-              className="w-full px-3 py-2 rounded-xl bg-pink-50/50 border border-pink-200 text-xs text-rose-950"
-            />
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                aria-label="Relationship Start Date"
+                placeholder="e.g. October 14, 2021 or 2021-10-14"
+                value={
+                  config.relationshipStartDate !== undefined
+                    ? config.relationshipStartDate
+                    : project.relationshipStartDate ?? ""
+                }
+                onChange={(e) => {
+                  update({ relationshipStartDate: e.target.value });
+                }}
+                className="flex-1 px-3 py-2 rounded-xl bg-pink-50/50 border border-pink-200 text-xs text-rose-950"
+              />
+              <input
+                type="date"
+                aria-label="Pick Relationship Start Date from Calendar"
+                value={toIsoDateInputValue(
+                  config.relationshipStartDate !== undefined
+                    ? config.relationshipStartDate
+                    : project.relationshipStartDate
+                )}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  update({ relationshipStartDate: fromIsoDateInputValue(e.target.value) });
+                }}
+                className="px-2.5 py-2 rounded-xl bg-white border border-pink-200 text-xs text-rose-950 shrink-0"
+              />
+            </div>
             <span className="text-[10px] text-stone-500 mt-0.5 block">
-              Format: Month DD, YYYY (e.g. October 14, 2021). Seconds and total days are calculated live.
+              Enter Month DD, YYYY or YYYY-MM-DD (or pick via calendar). Years, months, days &amp; countdown update live.
             </span>
           </div>
 

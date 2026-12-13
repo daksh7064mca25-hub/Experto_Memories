@@ -392,7 +392,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
     <div className="min-h-screen bg-[#2A060E] text-[#FFFDF9] font-serif relative overflow-x-hidden selection:bg-[#E5A910] selection:text-[#2A060E]">
       {/* Background Audio */}
       {project.audioSettings?.enabled !== false && (
-        <audio ref={audioRef} src={musicUrl} loop preload="auto" />
+        <audio ref={audioRef} src={musicUrl} loop preload="none" />
       )}
 
       {/* Floating Festive Music Control */}

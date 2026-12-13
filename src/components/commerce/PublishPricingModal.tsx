@@ -42,7 +42,9 @@ export function PublishPricingModal({
   project,
   onPaymentSuccess,
 }: PublishPricingModalProps) {
-  // Pricing configuration from server
+  // Pricing configuration from server (no misleading default price flashed before fetch)
+  const [pricingLoading, setPricingLoading] = useState(true);
+  const [pricingError, setPricingError] = useState(false);
   const [pricing, setPricing] = useState<{
     basePrice: number;
     customDomainPrice: number;
@@ -52,16 +54,7 @@ export function PublishPricingModal({
     occasionPrices?: Record<string, number>;
     paymentMethodsAllowed?: "both" | "razorpay_only" | "upi_only";
     manualUpiConfig?: any;
-  }>({
-    basePrice: 999,
-    customDomainPrice: 1200,
-    currency: "INR",
-    hostingDurationMonths: 12,
-    renewalPolicy:
-      "1 Year hosting included. Annual hosting renewal applies thereafter. Custom domain renewal after Year 1 is managed directly with your registrar.",
-    occasionPrices: {},
-    paymentMethodsAllowed: "both",
-  });
+  } | null>(null);
 
   // Package Selections
   const [includeCustomDomain, setIncludeCustomDomain] = useState(false);
@@ -117,34 +110,55 @@ export function PublishPricingModal({
     return () => clearTimeout(timer);
   }, [redirectCountdown, isRedirectPaused, router, onClose]);
 
-  // Fetch server pricing
-  useEffect(() => {
-    fetch("/api/settings/pricing")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.pricing) {
-          setPricing(d.pricing);
-          if (d.pricing.paymentMethodsAllowed === "upi_only") {
-            setPaymentMethod("manual_upi");
-          } else if (d.pricing.paymentMethodsAllowed === "razorpay_only") {
-            setPaymentMethod("razorpay");
-          }
+  // Fetch authoritative server pricing (never flash an unrelated fallback price)
+  const fetchServerPricing = React.useCallback(async () => {
+    try {
+      const r = await fetch("/api/settings/pricing", { cache: "no-store" });
+      if (!r.ok) throw new Error("Failed to load pricing");
+      const d = await r.json();
+      if (d?.pricing) {
+        setPricing(d.pricing);
+        setPricingError(false);
+        if (d.pricing.paymentMethodsAllowed === "upi_only") {
+          setPaymentMethod("manual_upi");
+        } else if (d.pricing.paymentMethodsAllowed === "razorpay_only") {
+          setPaymentMethod("razorpay");
         }
-      })
-      .catch(() => {});
+      } else {
+        setPricingError(true);
+      }
+    } catch {
+      setPricingError(true);
+    } finally {
+      setPricingLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    queueMicrotask(() => {
+      void fetchServerPricing();
+    });
+  }, [isOpen, fetchServerPricing]);
 
   // Resolve product/occasion specific price from server
   const occasionKey = (project.occasionType || "apology").toLowerCase();
-  const experiencePrice =
-    pricing.occasionPrices?.[occasionKey] ??
-    pricing.occasionPrices?.[project.slug?.toLowerCase() || ""] ??
-    pricing.basePrice ??
-    999;
+  const experiencePrice = pricing
+    ? (pricing.occasionPrices?.[occasionKey] ??
+      pricing.occasionPrices?.[project.slug?.toLowerCase() || ""] ??
+      pricing.basePrice)
+    : null;
+  const customDomainPrice = pricing?.customDomainPrice ?? null;
+  const hostingDurationMonths = pricing?.hostingDurationMonths ?? 12;
+  const renewalPolicy =
+    pricing?.renewalPolicy ||
+    "1 Year hosting included. Annual hosting renewal applies thereafter. Custom domain renewal after Year 1 is managed directly by you with your domain registrar.";
 
   // Calculate live totals
   const totalAmount =
-    experiencePrice + (includeCustomDomain ? pricing.customDomainPrice : 0);
+    experiencePrice !== null
+      ? experiencePrice + (includeCustomDomain && customDomainPrice !== null ? customDomainPrice : 0)
+      : null;
 
   const occasionDisplayName =
     project.occasionType === "wedding"
@@ -468,7 +482,7 @@ export function PublishPricingModal({
                 </button>
               </div>
 
-              <div className="flex items-center justify-center gap-3 pt-4">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
                 <a
                   href={publishCompleteUrl}
                   target="_blank"
@@ -844,30 +858,58 @@ export function PublishPricingModal({
                 </p>
               </div>
 
+              {/* Pricing Load Error State */}
+              {pricingError && !pricingLoading && (
+                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between gap-3">
+                  <span>Unable to load live pricing right now.</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPricingLoading(true);
+                      setPricingError(false);
+                      fetchServerPricing();
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-semibold text-rose-700 hover:bg-rose-100 shrink-0 min-h-[36px]"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
               {/* Package Breakdown Cards */}
               <div className="space-y-3">
                 {/* 1. Base Package (Included) */}
-                <div className="p-4 rounded-2xl border-2 border-rose-500/80 bg-rose-50/20 flex items-start justify-between">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-serif font-bold text-stone-900 text-sm">
+                <div className="p-4 rounded-2xl border-2 border-rose-500/80 bg-rose-50/20 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                  <div className="space-y-1.5 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-serif font-bold text-stone-900 text-sm sm:text-base leading-snug">
                         {occasionDisplayName}
                       </span>
-                      <span className="text-[10px] bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] bg-rose-100 text-rose-800 font-bold px-2.5 py-0.5 rounded-full shrink-0">
                         Required
                       </span>
                     </div>
-                    <ul className="text-xs text-stone-600 space-y-1 list-disc list-inside">
-                      <li>Included: ExpertoMemories hosted URL (e.g. <code>/gift/{project.slug}</code>)</li>
-                      <li>Included: {pricing.hostingDurationMonths} Months high-speed cloud hosting &amp; SSL</li>
+                    <ul className="text-xs text-stone-600 space-y-1 list-disc list-inside leading-relaxed">
+                      <li className="break-words">Included: ExpertoMemories hosted URL (e.g. <code className="break-all">/gift/{project.slug}</code>)</li>
+                      <li>Included: {hostingDurationMonths} Months high-speed cloud hosting &amp; SSL</li>
                       <li>Included: Interactive music, photo gallery, personalized notes &amp; animations</li>
                     </ul>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="font-serif font-bold text-lg text-rose-600">
-                      ₹{experiencePrice.toLocaleString("en-IN")}
-                    </span>
-                    <p className="text-[10px] text-stone-400">One-time experience fee</p>
+                  <div className="flex items-baseline justify-between sm:block sm:text-right shrink-0 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-rose-200/60">
+                    <p className="text-[11px] text-stone-500 sm:hidden">One-time experience fee</p>
+                    <div>
+                      {pricingLoading || experiencePrice === null ? (
+                        <span
+                          aria-label="Loading price"
+                          className="inline-block w-16 h-6 rounded-lg bg-stone-200 animate-pulse align-middle"
+                        />
+                      ) : (
+                        <span className="font-serif font-bold text-lg text-rose-600">
+                          ₹{experiencePrice.toLocaleString("en-IN")}
+                        </span>
+                      )}
+                      <p className="hidden sm:block text-[10px] text-stone-400">One-time experience fee</p>
+                    </div>
                   </div>
                 </div>
 
@@ -880,34 +922,42 @@ export function PublishPricingModal({
                   }`}
                   onClick={() => setIncludeCustomDomain(!includeCustomDomain)}
                 >
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
                       <input
                         type="checkbox"
                         checked={includeCustomDomain}
                         onChange={(e) => setIncludeCustomDomain(e.target.checked)}
-                        className="mt-1 accent-rose-600 rounded"
+                        className="mt-0.5 w-5 h-5 accent-rose-600 rounded shrink-0 cursor-pointer"
                         onClick={(e) => e.stopPropagation()}
+                        aria-label="Connect Custom Domain"
                       />
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-serif font-bold text-stone-900 text-sm">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-serif font-bold text-stone-900 text-sm leading-snug">
                             Connect Custom Domain
                           </span>
-                          <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full">
+                          <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2.5 py-0.5 rounded-full shrink-0">
                             Optional Add-on
                           </span>
                         </div>
-                        <p className="text-xs text-stone-600">
+                        <p className="text-xs text-stone-600 leading-relaxed">
                           Use your own branded domain (e.g. <code>riyaandrahul.com</code>). You retain full ownership of your domain.
                         </p>
                       </div>
                     </div>
-                    <div className="text-right shrink-0">
-                      <span className="font-serif font-bold text-base text-stone-800">
-                        +₹{pricing.customDomainPrice.toLocaleString("en-IN")}
-                      </span>
-                      <p className="text-[10px] text-stone-400">Setup & 1st year</p>
+                    <div className="flex items-baseline justify-between sm:block sm:text-right shrink-0 pl-8 sm:pl-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-100">
+                      <p className="text-[11px] text-stone-400 sm:hidden">Setup &amp; 1st year</p>
+                      <div>
+                        {pricingLoading || customDomainPrice === null ? (
+                          <span className="inline-block w-16 h-5 rounded-md bg-stone-200 animate-pulse align-middle" />
+                        ) : (
+                          <span className="font-serif font-bold text-base text-stone-800">
+                            +₹{customDomainPrice.toLocaleString("en-IN")}
+                          </span>
+                        )}
+                        <p className="hidden sm:block text-[10px] text-stone-400">Setup &amp; 1st year</p>
+                      </div>
                     </div>
                   </div>
 
@@ -955,30 +1005,31 @@ export function PublishPricingModal({
                   }`}
                   onClick={() => setIsPasswordProtected(!isPasswordProtected)}
                 >
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
                       <input
                         type="checkbox"
                         checked={isPasswordProtected}
                         onChange={(e) => setIsPasswordProtected(e.target.checked)}
-                        className="mt-1 accent-rose-600 rounded"
+                        className="mt-0.5 w-5 h-5 accent-rose-600 rounded shrink-0 cursor-pointer"
                         onClick={(e) => e.stopPropagation()}
+                        aria-label="Website Password Protection"
                       />
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-serif font-bold text-stone-900 text-sm">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-serif font-bold text-stone-900 text-sm leading-snug">
                             Website Password Protection
                           </span>
-                          <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
+                          <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full shrink-0">
                             Free Included
                           </span>
                         </div>
-                        <p className="text-xs text-stone-600">
+                        <p className="text-xs text-stone-600 leading-relaxed">
                           Require visitors to enter a secret password before revealing the gift.
                         </p>
                       </div>
                     </div>
-                    <span className="font-serif font-bold text-xs text-emerald-600">Free</span>
+                    <span className="font-serif font-bold text-xs text-emerald-600 shrink-0 pt-0.5">Free</span>
                   </div>
 
                   {isPasswordProtected && (
@@ -1019,15 +1070,15 @@ export function PublishPricingModal({
               <div className="p-3 bg-stone-50 rounded-xl border border-stone-200/80 text-[11px] text-stone-500 flex items-start gap-2">
                 <Info size={14} className="shrink-0 text-stone-400 mt-0.5" />
                 <span>
-                  <strong>Hosting & Renewal Policy:</strong> {pricing.renewalPolicy} We do not promise unrealistic &quot;lifetime&quot; hosting.
+                  <strong>Hosting &amp; Renewal Policy:</strong> {renewalPolicy} We do not promise unrealistic &quot;lifetime&quot; hosting.
                 </span>
               </div>
 
               {/* Payment Method Selector */}
               <div className="pt-2">
                 <p className="text-xs font-bold text-stone-800 mb-2">Select Payment Method</p>
-                <div className={`grid gap-3 ${pricing.paymentMethodsAllowed === "both" ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
-                  {pricing.paymentMethodsAllowed !== "upi_only" && (
+                <div className={`grid gap-3 ${pricing?.paymentMethodsAllowed === "both" ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
+                  {pricing?.paymentMethodsAllowed !== "upi_only" && (
                     <label
                       className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                         paymentMethod === "razorpay"
@@ -1053,7 +1104,7 @@ export function PublishPricingModal({
                     </label>
                   )}
 
-                  {pricing.paymentMethodsAllowed !== "razorpay_only" && (
+                  {pricing?.paymentMethodsAllowed !== "razorpay_only" && (
                     <label
                       className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                         paymentMethod === "manual_upi"
@@ -1090,18 +1141,23 @@ export function PublishPricingModal({
               {/* Submit Button with Live Total */}
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full py-4 rounded-full font-serif font-bold text-sm bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-300/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                disabled={isSubmitting || pricingLoading || totalAmount === null}
+                className="w-full py-4 rounded-full font-serif font-bold text-sm bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-300/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[52px]"
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
                     <span>{submittingMsg || "Processing..."}</span>
                   </>
+                ) : pricingLoading || totalAmount === null ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    <span>Loading Pricing...</span>
+                  </>
                 ) : (
                   <>
                     <span>
-                      Pay & Publish Live • ₹{totalAmount.toLocaleString("en-IN")}
+                      Pay &amp; Publish Live • ₹{totalAmount.toLocaleString("en-IN")}
                     </span>
                     <ArrowRight size={16} />
                   </>
