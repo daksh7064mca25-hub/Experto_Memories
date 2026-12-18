@@ -189,11 +189,11 @@ export function LoveBookEngine({
       if (mobile) {
         const availableW = Math.max(containerW - 24, 260);
         pageW = Math.min(availableW, 356);
-        const maxMobileH = Math.max(410, Math.min(470, window.innerHeight - 280));
+        const maxMobileH = Math.max(380, Math.min(430, window.innerHeight - 310));
         pageH = Math.min(Math.round(pageW * 1.42), maxMobileH);
       } else {
         pageW = Math.min(440, Math.max(300, Math.floor((containerW - 16) / 2)));
-        const maxDesktopH = Math.max(480, Math.min(590, window.innerHeight - 240));
+        const maxDesktopH = Math.max(440, Math.min(540, window.innerHeight - 300));
         pageH = Math.min(Math.round(pageW * (600 / 440)), maxDesktopH);
       }
 
@@ -713,6 +713,13 @@ export function LoveBookEngine({
 
   const spreadWidth = isMobile ? dims.pageW : dims.pageW * 2;
   const spreadHeight = dims.pageH;
+  const desktopCenterOffsetX = !isMobile
+    ? isCover && (!turnState || turnState.mode === "hover")
+      ? -dims.pageW / 2
+      : isBackCover && (!turnState || turnState.mode === "hover")
+      ? dims.pageW / 2
+      : 0
+    : 0;
 
   const getSpreadTitle = () => {
     if (isCover) return "Book Cover";
@@ -871,8 +878,9 @@ export function LoveBookEngine({
 
         {/* HARDCOVER BOOK CASING & INTERACTIVE PAGE SPREAD */}
         <div
-          className="relative w-full flex justify-center transition-all duration-500 ease-out"
+          className="relative w-full flex justify-center transition-transform duration-500 ease-out"
           style={{
+            transform: desktopCenterOffsetX ? `translateX(${desktopCenterOffsetX}px)` : undefined,
             filter:
               "drop-shadow(0 25px 45px rgba(90, 25, 40, 0.22)) drop-shadow(0 10px 20px rgba(60, 15, 25, 0.15))",
           }}
@@ -995,7 +1003,7 @@ export function LoveBookEngine({
       </div>
 
       {/* FLOATING BOOK HUD & CONTROLS BAR */}
-      <div className="relative z-40 mt-5 sm:mt-7 mb-4 sm:mb-6 flex flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 px-3 sm:px-4 py-2 rounded-full bg-white/95 backdrop-blur-md border border-[#E5D2C2] text-stone-800 shadow-xl shadow-rose-950/8 max-w-[calc(100%-4.5rem)] sm:max-w-max mr-auto ml-2 sm:mx-auto">
+      <div className="relative z-40 mt-3 sm:mt-4 mb-4 sm:mb-6 flex flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 px-3 sm:px-4 py-2 rounded-full bg-white/95 backdrop-blur-md border border-[#E5D2C2] text-stone-800 shadow-xl shadow-rose-950/8 max-w-[calc(100%-1rem)] sm:max-w-max mx-auto">
         <button
           type="button"
           onClick={handlePrevPage}

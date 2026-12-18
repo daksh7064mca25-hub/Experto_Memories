@@ -188,7 +188,7 @@ export const RoyalInvitation3DOpening: React.FC<Props> = ({
   return (
     <div
       ref={containerRef}
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#1F070E] select-none transition-opacity duration-1000 ${
+      className={`fixed inset-0 z-40 flex items-center justify-center overflow-hidden bg-[#1F070E] pt-24 pb-20 sm:pt-16 sm:pb-16 select-none transition-opacity duration-1000 ${
         isOpen ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
@@ -205,7 +205,7 @@ export const RoyalInvitation3DOpening: React.FC<Props> = ({
       />
 
       {/* Top Header: Sound Toggle & Quick Skip */}
-      <div className="absolute top-4 inset-x-0 px-4 sm:px-8 flex justify-between items-center z-40 pointer-events-auto">
+      <div className="absolute top-24 sm:top-16 inset-x-0 px-4 sm:px-8 flex justify-between items-center z-40 pointer-events-auto">
         <button
           type="button"
           onClick={toggleSound}

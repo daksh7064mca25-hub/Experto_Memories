@@ -1,4 +1,5 @@
 import { PublicHeader } from "@/components/navigation/PublicHeader";
+import { LegalFooter } from "@/components/navigation/LegalFooter";
 import { BusinessIdentityNotice } from "@/components/legal/BusinessIdentityNotice";
 import { BUSINESS_IDENTITY, isConfiguredValue } from "@/config/business-identity";
 import { Metadata } from "next";
@@ -108,7 +109,7 @@ export default function PrivacyPolicyPage() {
             <li><strong>MongoDB Atlas:</strong> Encrypted managed database storage for project configurations and RSVP records.</li>
             <li><strong>Cloudflare R2:</strong> High-performance, globally distributed cloud object storage for customer photographs.</li>
             <li><strong>Razorpay:</strong> Secure payment processing partner.</li>
-            <li><strong>Netlify:</strong> Edge delivery network and serverless runtime hosting.</li>
+            <li><strong>Cloudflare Workers &amp; Edge Network:</strong> Global edge delivery network and serverless runtime hosting.</li>
           </ul>
         </section>
 
@@ -125,6 +126,8 @@ export default function PrivacyPolicyPage() {
           </p>
         </section>
       </main>
+
+      <LegalFooter />
     </div>
   );
 }

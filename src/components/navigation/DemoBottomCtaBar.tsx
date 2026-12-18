@@ -37,7 +37,7 @@ export function DemoBottomCtaBar({
   return (
     <div
       data-testid="demo-cta-bar"
-      className="fixed bottom-0 inset-x-0 z-50 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-5 sm:left-auto sm:right-6 sm:inset-x-auto sm:p-0 pointer-events-none flex justify-center sm:justify-end"
+      className="fixed bottom-0 inset-x-0 z-[60] px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-5 sm:left-auto sm:right-6 sm:inset-x-auto sm:p-0 pointer-events-none flex justify-center sm:justify-end"
     >
       <div
         className={`pointer-events-auto w-full sm:w-auto max-w-[calc(100vw-1.5rem)] rounded-full border shadow-xl backdrop-blur-md px-3 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-3 ${barTheme}`}

@@ -1,4 +1,5 @@
 import { PublicHeader } from "@/components/navigation/PublicHeader";
+import { LegalFooter } from "@/components/navigation/LegalFooter";
 import { BusinessIdentityNotice } from "@/components/legal/BusinessIdentityNotice";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -132,6 +133,8 @@ export default function RefundPolicyPage() {
           </p>
         </section>
       </main>
+
+      <LegalFooter />
     </div>
   );
 }

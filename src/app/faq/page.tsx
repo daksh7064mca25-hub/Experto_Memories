@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { FaqAccordion } from "@/components/faq/FaqAccordion";
 import { PublicHeader } from "@/components/navigation/PublicHeader";
+import { LegalFooter } from "@/components/navigation/LegalFooter";
 import {
   Heart,
   Sparkles,
@@ -207,138 +208,7 @@ export default function FaqPage() {
       </main>
 
       {/* 6. REFINED EDITORIAL FOOTER */}
-      <footer className="bg-[#211715] text-[#FAF7F2] pt-16 sm:pt-20 pb-12 border-t border-[#3A2D2A] px-6 sm:px-10">
-        <div className="max-w-7xl mx-auto space-y-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12">
-            {/* Brand Intro */}
-            <div className="lg:col-span-5 space-y-4">
-              <Link href="/" className="inline-flex items-center gap-2.5 sm:gap-3 group" aria-label="ExpertoMemories Home">
-                <div className="relative h-8 sm:h-9 w-auto shrink-0 flex items-center">
-                  <Image
-                    src="/branding/expertomemories-monogram.png"
-                    alt="ExpertoMemories EM Monogram"
-                    width={505}
-                    height={321}
-                    loading="eager"
-                    className="h-8 sm:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <span className="font-serif font-bold text-xl sm:text-2xl tracking-tight text-[#FAF7F2] block leading-none">
-                  ExpertoMemories
-                </span>
-              </Link>
-              <p className="text-xs text-[#A8A29E] leading-relaxed max-w-sm">
-                A luxury digital gifting studio combining bespoke interactive storytelling, cinematic typography, and permanent cloud-hosted keepsakes for the people who matter most.
-              </p>
-              <div className="pt-2 text-[11px] text-[#78716C] font-mono">
-                Bespoke Keepsakes • Secure Cloud Infrastructure
-              </div>
-            </div>
-
-            {/* Quick Links: Experiences */}
-            <div className="lg:col-span-3 space-y-3">
-              <p className="text-[11px] font-sans font-bold tracking-widest text-[#FAF7F2] uppercase">
-                Experiences
-              </p>
-              <ul className="space-y-2 text-xs text-[#A8A29E]">
-                <li>
-                  <Link href="/gifts/anniversary" className="hover:text-white transition-colors">
-                    Anniversary — Our Love Story
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/gifts/birthday" className="hover:text-white transition-colors">
-                    Birthday — The Wonderland
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/gifts/love" className="hover:text-white transition-colors">
-                    Love &amp; Romance — The Secret World
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/gifts/apology" className="hover:text-white transition-colors">
-                    Apology — A Little Sorry
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Quick Links: Studio */}
-            <div className="lg:col-span-2 space-y-3">
-              <p className="text-[11px] font-sans font-bold tracking-widest text-[#FAF7F2] uppercase">
-                Studio
-              </p>
-              <ul className="space-y-2 text-xs text-[#A8A29E]">
-                <li>
-                  <Link href="/#experiences" className="hover:text-white transition-colors">
-                    Explore Gifts
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#how-it-works" className="hover:text-white transition-colors">
-                    How It Works
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#story" className="hover:text-white transition-colors">
-                    Our Story
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/faq" className="text-[#C5A36A] font-semibold">
-                    FAQ
-                  </Link>
-                </li>
-                <li>
-                  <a href="mailto:support@expertomemories.shop" className="hover:text-white transition-colors">
-                    Contact Us
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            {/* Customer Workspace Links */}
-            <div className="lg:col-span-2 space-y-3">
-              <p className="text-[11px] font-sans font-bold tracking-widest text-[#FAF7F2] uppercase">
-                Customer Studio
-              </p>
-              <ul className="space-y-2 text-xs text-[#A8A29E]">
-                <li>
-                  <Link href="/customer/login" className="hover:text-white transition-colors">
-                    Customer Login
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/dashboard" className="hover:text-white transition-colors">
-                    My Gift Websites
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/dashboard/create" className="hover:text-white transition-colors">
-                    Create New Gift
-                  </Link>
-                </li>
-              </ul>
-              <div className="pt-2">
-                <p className="text-[10px] text-[#78716C] leading-relaxed">
-                  Support concierge:{" "}
-                  <a href="mailto:support@expertomemories.shop" className="text-[#C5A36A] hover:underline">
-                    support@expertomemories.shop
-                  </a>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-8 border-t border-[#3A2D2A] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#78716C]">
-            <p>&copy; {new Date().getFullYear()} ExpertoMemories Studio. All rights reserved.</p>
-            <p className="font-serif italic text-xs text-[#A8A29E]">
-              &ldquo;Some moments deserve more than a message.&rdquo;
-            </p>
-          </div>
-        </div>
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

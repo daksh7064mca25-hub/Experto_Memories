@@ -31,16 +31,16 @@ export function ElvaFloatingButton({
           : "bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6 z-[38]"
       }`}
     >
-      {/* Subtle one-time session greeting pill */}
+      {/* Subtle one-time session greeting pill (compact, desktop-only to avoid mobile hero/CTA overlap) */}
       {showIntroBubble && introText && (
         <div
           role="status"
-          className="pointer-events-auto max-w-[min(220px,calc(100vw-92px))] rounded-2xl rounded-br-sm bg-white border border-[#E7C68C] px-3 py-2 shadow-xl shadow-[#792B49]/15 flex items-start gap-2 animate-fadeIn motion-reduce:animate-none"
+          className="pointer-events-auto hidden sm:flex items-center gap-1.5 max-w-[205px] rounded-full bg-white/95 backdrop-blur-sm border border-[#E7C68C] px-3 py-1.5 shadow-lg shadow-[#792B49]/12 animate-fadeIn motion-reduce:animate-none"
         >
           <button
             type="button"
             onClick={onOpen}
-            className="text-left text-[11px] font-sans font-medium text-[#792B49] leading-snug hover:underline cursor-pointer"
+            className="text-left text-[11px] font-sans font-medium text-[#792B49] leading-tight truncate hover:underline cursor-pointer"
           >
             {introText}
           </button>
@@ -48,9 +48,9 @@ export function ElvaFloatingButton({
             type="button"
             onClick={onDismissIntro}
             aria-label="Dismiss Elva introduction"
-            className="w-6 h-6 -mr-1 -mt-0.5 rounded-full text-[#792B49]/70 hover:text-[#792B49] hover:bg-[#D9A6B5]/25 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+            className="w-5 h-5 -mr-1 rounded-full text-[#792B49]/70 hover:text-[#792B49] hover:bg-[#D9A6B5]/25 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           >
-            <X size={13} aria-hidden="true" />
+            <X size={12} aria-hidden="true" />
           </button>
         </div>
       )}

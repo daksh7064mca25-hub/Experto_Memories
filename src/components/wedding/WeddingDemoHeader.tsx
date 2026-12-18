@@ -2,8 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft, Sparkles, Gift } from "lucide-react";
 import { DemoBottomCtaBar } from "@/components/navigation/DemoBottomCtaBar";
+import { CENTRAL_PRICING, formatINR } from "@/config/central-pricing";
 
 interface Props {
   currentCollection: string;
@@ -37,24 +38,26 @@ export const WeddingDemoHeader: React.FC<Props> = ({ currentCollection }) => {
     ? "destination"
     : "royal";
 
+  const weddingPrice = CENTRAL_PRICING.occasionPrices.wedding;
+
   return (
     <>
       {/* Sticky Non-Overflowing Top Switcher Bar */}
       <aside
         aria-label="Wedding Collection Switcher"
-        className="sticky top-0 inset-x-0 z-50 bg-[#1B070D]/95 backdrop-blur-md border-b border-[#D4AF37]/30 px-3 sm:px-4 py-2"
+        className="sticky top-0 inset-x-0 z-[60] w-full max-w-full overflow-x-hidden bg-[#1B070D]/95 backdrop-blur-md border-b border-[#D4AF37]/30 px-3 sm:px-4 py-2"
       >
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2 min-w-0">
           <div className="flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <Link
                 href="/weddings"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-serif font-bold bg-black/75 text-[#FAF7F2] border border-[#D4AF37]/50 shadow-sm hover:bg-black transition-all"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-serif font-bold bg-black/75 text-[#FAF7F2] border border-[#D4AF37]/50 shadow-sm hover:bg-black transition-all whitespace-nowrap"
               >
                 <ArrowLeft size={13} className="text-[#D4AF37]" />
                 <span>Wedding Atelier</span>
               </Link>
-              <span className="hidden lg:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-sans font-semibold bg-[#D4AF37] text-[#2E0B14] shadow-sm">
+              <span className="hidden lg:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-sans font-semibold bg-[#D4AF37] text-[#2E0B14] shadow-sm whitespace-nowrap">
                 <Sparkles size={11} />
                 <span>Interactive Demo</span>
               </span>
@@ -62,15 +65,16 @@ export const WeddingDemoHeader: React.FC<Props> = ({ currentCollection }) => {
 
             <Link
               href={`/dashboard/create?occasion=wedding&collection=${activeSlug}`}
-              className="sm:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-serif font-bold bg-[#D4AF37] text-[#2E0B14] shadow-sm"
+              className="md:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-serif font-bold bg-[#D4AF37] text-[#2E0B14] shadow-sm whitespace-nowrap shrink-0"
             >
-              <span>Customize</span>
+              <Gift size={11} />
+              <span>Customize • {formatINR(weddingPrice)}</span>
             </Link>
           </div>
 
           {/* 7 Cultural Switcher Pills (scroll-snap clean within viewport width) */}
-          <div className="relative min-w-0 max-w-full">
-            <div className="flex items-center gap-1 bg-black/50 p-1 rounded-full border border-white/15 overflow-x-auto scrollbar-none snap-x max-w-full">
+          <div className="relative flex-1 min-w-0 max-w-full md:flex md:justify-end">
+            <div className="flex items-center gap-1 bg-black/50 p-1 rounded-full border border-white/15 overflow-x-auto scrollbar-none snap-x snap-mandatory max-w-full">
               {WEDDING_DEMO_LINKS.map((item) => {
                 const isActive = activeSlug === item.slug;
                 return (

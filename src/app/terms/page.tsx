@@ -1,4 +1,5 @@
 import { PublicHeader } from "@/components/navigation/PublicHeader";
+import { LegalFooter } from "@/components/navigation/LegalFooter";
 import { BusinessIdentityNotice } from "@/components/legal/BusinessIdentityNotice";
 import { CENTRAL_PRICING, formatINR } from "@/config/central-pricing";
 import { BUSINESS_IDENTITY, isConfiguredValue } from "@/config/business-identity";
@@ -112,7 +113,7 @@ export default function TermsAndConditionsPage() {
             6. Limitation of Liability &amp; Governing Law
           </h2>
           <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
-            ExpertoMemories is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. While we maintain 99.9% uptime across modern Cloudflare and Netlify networks, we cannot be held liable for temporary interruptions caused by third-party telecoms, natural disasters, or internet outages. To the maximum extent permitted by applicable law, our aggregate liability shall not exceed the amount actually paid by you for the specific website project.
+            ExpertoMemories is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. While we maintain 99.9% uptime across Cloudflare&rsquo;s global edge network, we cannot be held liable for temporary interruptions caused by third-party telecoms, natural disasters, or internet outages. To the maximum extent permitted by applicable law, our aggregate liability shall not exceed the amount actually paid by you for the specific website project.
           </p>
           <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
             These terms are governed by the laws of India. For dispute resolution or legal notices, contact{" "}
@@ -122,6 +123,8 @@ export default function TermsAndConditionsPage() {
           </p>
         </section>
       </main>
+
+      <LegalFooter />
     </div>
   );
 }

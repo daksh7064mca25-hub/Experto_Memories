@@ -8,22 +8,15 @@ export const revalidate = 0;
 export async function GET() {
   try {
     const { effectivePricing } = await getEffectivePricing();
-    const safeManualUpiConfig = effectivePricing.manualUpiConfig
-      ? {
-          upiId: effectivePricing.manualUpiConfig.upiId,
-          displayName: effectivePricing.manualUpiConfig.displayName,
-          qrCodeUrl: effectivePricing.manualUpiConfig.qrCodeUrl,
-          bankName: effectivePricing.manualUpiConfig.bankName,
-        }
-      : undefined;
+    // Strip private payment destination details (manualUpiConfig) from public pricing endpoint;
+    // UPI details are served only inside authenticated checkout/order flows.
+    const { manualUpiConfig: _omittedManualUpi, ...publicPricing } = effectivePricing;
+    void _omittedManualUpi;
 
     return NextResponse.json(
       {
         success: true,
-        pricing: {
-          ...effectivePricing,
-          manualUpiConfig: safeManualUpiConfig,
-        },
+        pricing: publicPricing,
       },
       {
         headers: {

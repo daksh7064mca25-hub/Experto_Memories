@@ -75,7 +75,7 @@ export function LoveMusicPlayer({
       className={`${
         previewMode
           ? "absolute bottom-3 right-3 z-30"
-          : "em-floating-audio"
+          : "fixed top-[3.65rem] right-3 sm:top-auto sm:bottom-5 sm:left-6 sm:right-auto z-40"
       } select-none transition-all duration-300 pointer-events-auto`}
     >
       <audio

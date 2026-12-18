@@ -69,7 +69,7 @@ export function LoveRenderer({ project, previewMode = false, viewport }: Props) 
       {/* MAIN INTERACTIVE DIGITAL LOVE BOOK */}
       <main
         className={`relative z-10 w-full flex-1 flex flex-col items-center justify-center px-1 sm:px-4 ${
-          previewMode ? "py-3 sm:py-6" : "pt-3 pb-16 sm:pt-5 sm:pb-16"
+          previewMode ? "py-3 sm:py-6" : "pt-14 pb-16 sm:pt-4 sm:pb-16"
         }`}
       >
         <LoveBookEngine

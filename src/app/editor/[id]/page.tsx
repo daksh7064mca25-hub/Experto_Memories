@@ -40,6 +40,7 @@ import { resolveTapTarget, focusMatchingControl, EditableFieldHint } from "@/lib
 import { WebsiteProjectData, WebsiteSectionData, ThemeId } from "@/types/website";
 import { cleanSectionTitle, getSequentialVisibleIndex } from "@/config/anniversary-template";
 import { THEMES } from "@/config/themes";
+import { CENTRAL_PRICING, formatINR } from "@/config/central-pricing";
 import { ANNIVERSARY_THEMES, getThemeConfig } from "@/config/anniversary-themes";
 import { LOVE_THEMES } from "@/config/love-themes";
 import { MediaUploader } from "@/components/studio/editor/MediaUploader";
@@ -2257,6 +2258,31 @@ export default function CustomerVisualEditorPage({ params }: Props) {
                 Your edits and photos are safely saved on this device. Sign in or create a free ExpertoMemories account now — your gift draft will sync automatically right back into the studio.
               </p>
             </div>
+            {project && (
+              <div
+                data-testid="guest-publish-price-summary"
+                className="rounded-2xl bg-[#FAF7F2] border border-[#EAE3D9] p-3.5 text-left space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-serif font-semibold text-stone-700">
+                    Publishing Total ({project.occasionType || "gift"})
+                  </span>
+                  <span className="text-sm font-serif font-bold text-[#541D2B] tabular-nums">
+                    {formatINR(
+                      CENTRAL_PRICING.occasionPrices[
+                        (project.occasionType || "love").toLowerCase() as keyof typeof CENTRAL_PRICING.occasionPrices
+                      ] ?? CENTRAL_PRICING.basePrice
+                    )}{" "}
+                    <span className="text-[11px] font-sans font-normal text-stone-600">
+                      ({CENTRAL_PRICING.gstNote})
+                    </span>
+                  </span>
+                </div>
+                <p className="text-[11px] text-stone-600">
+                  {CENTRAL_PRICING.hostingSummary} &bull; Free preview before paying
+                </p>
+              </div>
+            )}
             <div className="space-y-2.5 pt-1">
               <Link
                 href={`/customer/login?redirect=${encodeURIComponent(`/editor/guest?action=${guestAuthIntent}`)}`}

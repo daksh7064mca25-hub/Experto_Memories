@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 
+const STABLE_LAST_MODIFIED = new Date("2026-12-18T00:00:00.000Z");
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://expertomemories.shop").replace(/\/+$/, "");
-  const now = new Date();
+  const now = STABLE_LAST_MODIFIED;
 
   // Public storefront pages and landing hubs
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -76,6 +78,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/demo/love`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/demo/wedding?collection=royal-indian`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/demo/wedding/royal`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/demo/wedding/luxury`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/demo/wedding/hindu`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.7,
