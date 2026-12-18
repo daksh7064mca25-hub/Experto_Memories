@@ -1,6 +1,7 @@
 import { Metadata, Viewport } from "next";
 import { BirthdayRenderer } from "@/components/birthday/BirthdayRenderer";
 import { createRelationshipBirthdayProject } from "@/config/birthday-template";
+import { DemoBottomCtaBar } from "@/components/navigation/DemoBottomCtaBar";
 import Link from "next/link";
 import { ArrowLeft, Sparkles, Gift } from "lucide-react";
 
@@ -58,87 +59,99 @@ export default async function BirthdayDemoPage({ searchParams }: BirthdayDemoPro
   };
 
   return (
-    <div className="relative">
-      {/* Floating Header Bar */}
-      <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-between pointer-events-none">
-        <div className="flex items-center gap-2 pointer-events-auto">
-          <Link
-            href="/birthdays"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-serif font-bold bg-white/90 backdrop-blur-md text-stone-800 shadow-md hover:bg-white transition-all"
-          >
-            <ArrowLeft size={13} />
-            <span>All Birthdays</span>
-          </Link>
-          <span className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500 text-white shadow-md">
-            <Sparkles size={11} />
-            <span>Interactive Sample</span>
-          </span>
-        </div>
+    <div data-demo-page="true" className="relative min-h-screen flex flex-col pb-20 sm:pb-0">
+      {/* Non-Overflowing Sticky Header Bar */}
+      <aside
+        aria-label="Birthday Demo Navigation"
+        className="sticky top-0 inset-x-0 z-50 bg-[#1C1917]/95 backdrop-blur-md border-b border-white/15 px-3 sm:px-4 py-2.5 shadow-md"
+      >
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Link
+                href="/birthdays"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-serif font-bold bg-white text-stone-900 shadow-sm hover:bg-stone-100 transition-all shrink-0"
+              >
+                <ArrowLeft size={13} />
+                <span>All Birthdays</span>
+              </Link>
+              <span className="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500 text-stone-950 shadow-sm shrink-0">
+                <Sparkles size={11} />
+                <span>Interactive Sample</span>
+              </span>
+            </div>
 
-        {/* Relationship switch pills */}
-        <div className="pointer-events-auto flex items-center gap-1.5 bg-black/60 backdrop-blur-md p-1 rounded-full border border-white/20 shadow-xl overflow-x-auto max-w-[calc(100vw-140px)] sm:max-w-none">
-          <Link
-            href="/demo/birthday"
-            className={`px-3 py-1 rounded-full text-[11px] font-serif font-semibold transition ${
-              rel === "general"
-                ? "bg-white text-stone-900 shadow-sm"
-                : "text-white/80 hover:text-white"
-            }`}
-          >
-            Wonderland
-          </Link>
-          <Link
-            href="/demo/birthday?for=mother"
-            className={`px-3 py-1 rounded-full text-[11px] font-serif font-semibold transition ${
-              rel === "mother"
-                ? "bg-white text-stone-900 shadow-sm"
-                : "text-white/80 hover:text-white"
-            }`}
-          >
-            For Mom
-          </Link>
-          <Link
-            href="/demo/birthday?for=father"
-            className={`px-3 py-1 rounded-full text-[11px] font-serif font-semibold transition ${
-              rel === "father"
-                ? "bg-white text-stone-900 shadow-sm"
-                : "text-white/80 hover:text-white"
-            }`}
-          >
-            For Dad
-          </Link>
-          <Link
-            href="/demo/birthday?for=best-friend"
-            className={`px-3 py-1 rounded-full text-[11px] font-serif font-semibold transition ${
-              rel === "best-friend"
-                ? "bg-white text-stone-900 shadow-sm"
-                : "text-white/80 hover:text-white"
-            }`}
-          >
-            Best Friend
-          </Link>
-          <Link
-            href="/demo/birthday?for=kids"
-            className={`px-3 py-1 rounded-full text-[11px] font-serif font-semibold transition ${
-              rel === "kids"
-                ? "bg-white text-stone-900 shadow-sm"
-                : "text-white/80 hover:text-white"
-            }`}
-          >
-            Kids
-          </Link>
-        </div>
-      </div>
+            <Link
+              href={`/dashboard/create?occasion=birthday&relationship=${rel}`}
+              className="sm:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-serif font-bold bg-rose-500 text-white shadow-sm shrink-0"
+            >
+              <Gift size={11} />
+              <span>Customize</span>
+            </Link>
+          </div>
 
-      <div className="fixed bottom-4 right-4 z-50">
-        <Link
-          href={`/dashboard/create?occasion=birthday&relationship=${rel}`}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-serif font-bold bg-rose-500 hover:bg-rose-600 text-white shadow-xl shadow-rose-500/30 transition-all hover:scale-105"
-        >
-          <Gift size={14} />
-          <span>Customize This Birthday</span>
-        </Link>
-      </div>
+          {/* Relationship switch pills (scroll-snap safe within mobile viewport) */}
+          <div className="flex items-center gap-1 bg-white/10 p-1 rounded-full border border-white/15 overflow-x-auto scrollbar-none max-w-full">
+            <Link
+              href="/demo/birthday"
+              className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-serif font-semibold whitespace-nowrap transition shrink-0 ${
+                rel === "general"
+                  ? "bg-white text-stone-900 shadow-sm"
+                  : "text-white/85 hover:text-white"
+              }`}
+            >
+              Wonderland
+            </Link>
+            <Link
+              href="/demo/birthday?for=mother"
+              className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-serif font-semibold whitespace-nowrap transition shrink-0 ${
+                rel === "mother"
+                  ? "bg-white text-stone-900 shadow-sm"
+                  : "text-white/85 hover:text-white"
+              }`}
+            >
+              For Mom
+            </Link>
+            <Link
+              href="/demo/birthday?for=father"
+              className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-serif font-semibold whitespace-nowrap transition shrink-0 ${
+                rel === "father"
+                  ? "bg-white text-stone-900 shadow-sm"
+                  : "text-white/85 hover:text-white"
+              }`}
+            >
+              For Dad
+            </Link>
+            <Link
+              href="/demo/birthday?for=best-friend"
+              className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-serif font-semibold whitespace-nowrap transition shrink-0 ${
+                rel === "best-friend"
+                  ? "bg-white text-stone-900 shadow-sm"
+                  : "text-white/85 hover:text-white"
+              }`}
+            >
+              Best Friend
+            </Link>
+            <Link
+              href="/demo/birthday?for=kids"
+              className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-serif font-semibold whitespace-nowrap transition shrink-0 ${
+                rel === "kids"
+                  ? "bg-white text-stone-900 shadow-sm"
+                  : "text-white/85 hover:text-white"
+              }`}
+            >
+              Kids
+            </Link>
+          </div>
+        </div>
+      </aside>
+
+      <DemoBottomCtaBar
+        occasion="birthday"
+        href={`/dashboard/create?occasion=birthday&relationship=${rel}`}
+        label="Customize Birthday"
+        tone="rose"
+      />
 
       <BirthdayRenderer project={project} previewMode={false} />
     </div>

@@ -43,7 +43,7 @@ export default async function WeddingDemoPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="relative">
+    <div data-demo-page="true" className="relative pb-20 sm:pb-0">
       <WeddingDemoHeader currentCollection={normalizedCollection} />
       <WeddingRenderer project={demoProject} previewMode={false} />
     </div>

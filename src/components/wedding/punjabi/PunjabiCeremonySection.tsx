@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { Sparkles, Calendar, Clock, MapPin, ExternalLink, Heart, ChevronDown, ChevronUp } from "lucide-react";
 import { PhulkariDiamondBorder, TraditionalHaveliArch } from "./PhulkariPatterns";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const PUNJABI_DEFAULT_DATE = getEvergreenWeddingSchedule(14, "+05:30", "18:00:00").sundayText;
 
 export type CeremonyType = "sikh" | "hindu" | "custom";
 
@@ -29,7 +32,7 @@ interface Props {
 
 export const PunjabiCeremonySection: React.FC<Props> = ({
   ceremonyConfig,
-  defaultDateText = "Sunday, December 21, 2026",
+  defaultDateText = PUNJABI_DEFAULT_DATE,
   coupleNames = "Simran & Harpreet",
 }) => {
   // Determine ceremony type (default to "sikh", or "hindu", or "custom")

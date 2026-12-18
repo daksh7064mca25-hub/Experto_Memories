@@ -93,7 +93,7 @@ Wherever this life takes us, remember this: you will never have to face the worl
     : letterBody;
 
   return (
-    <div className="relative w-full h-full flex flex-col justify-between p-4 sm:p-7 font-serif text-stone-900 select-text overflow-y-auto">
+    <div className="relative w-full h-full flex flex-col justify-start gap-2 p-4 sm:p-7 font-serif text-stone-900 select-text overflow-y-auto">
       {/* Chapter Title */}
       <div className="mb-3">
         <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest text-amber-800 font-bold block mb-1">
@@ -134,8 +134,8 @@ Wherever this life takes us, remember this: you will never have to face the worl
             <h3 className="relative z-10 font-serif text-base sm:text-lg font-bold text-[#3a0d15] mb-1">
               Handcrafted Wax-Sealed Letter
             </h3>
-            <p className="relative z-10 text-[11px] font-serif italic text-stone-600 mb-4">
-              Addressed to {recipientName} • Tap to break seal &amp; unfold
+            <p className="relative z-10 text-[11px] font-serif italic text-stone-600 mb-4 [word-spacing:0.08em]">
+              {`Addressed to ${recipientName} • Tap to break seal & unfold`}
             </p>
 
             <button

@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { CENTRAL_PRICING } from "@/config/central-pricing";
 import {
   ArrowRight,
   Heart,
@@ -213,7 +214,7 @@ export function HowItWorksSection({ minPrice = 299 }: { minPrice?: number }) {
                 Share Your Special Creation
               </h3>
               <p className="text-xs sm:text-sm text-[#57534E] mt-2 leading-relaxed font-normal">
-                Publish securely with a single tap to receive your permanent private link, 1-click WhatsApp delivery, and a printable gold QR gift card.
+                Publish securely with a single tap to receive your private shareable link, 1-click WhatsApp delivery, and a printable gold QR gift card.
               </p>
             </div>
 
@@ -253,11 +254,19 @@ export function HowItWorksSection({ minPrice = 299 }: { minPrice?: number }) {
             </div>
           </div>
 
-          <div className="pt-6 mt-6 border-t border-[#F2EDE5] flex items-center justify-between text-xs text-[#78716C]">
-            <span className="font-serif italic">Single fee from ₹{minPrice}</span>
-            <span className="font-mono text-[10px] text-[#541D2B] font-semibold">
-              12 Mo Hosting Included
-            </span>
+          <div className="pt-6 mt-6 border-t border-[#F2EDE5] flex flex-col gap-1 text-xs text-[#57534E]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-serif italic">From ₹{minPrice} ({CENTRAL_PRICING.gstNote})</span>
+              <span className="font-mono text-[10px] text-[#541D2B] font-semibold">
+                +₹{CENTRAL_PRICING.customDomainPrice.toLocaleString("en-IN")} domain optional
+              </span>
+            </div>
+            <p className="text-[11px] text-[#57534E]">
+              {CENTRAL_PRICING.hostingSummary} &middot;{" "}
+              <Link href="/faq#hosting-expiry" className="text-[#541D2B] font-semibold underline">
+                What happens on expiry
+              </Link>
+            </p>
           </div>
         </div>
       </div>

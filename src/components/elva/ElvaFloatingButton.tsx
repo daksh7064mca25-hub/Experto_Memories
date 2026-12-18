@@ -35,12 +35,12 @@ export function ElvaFloatingButton({
       {showIntroBubble && introText && (
         <div
           role="status"
-          className="pointer-events-auto max-w-[min(250px,calc(100vw-88px))] rounded-2xl rounded-br-sm bg-white border border-[#E7C68C] px-3.5 py-2.5 shadow-xl shadow-[#792B49]/15 flex items-start gap-2 animate-fadeIn motion-reduce:animate-none"
+          className="pointer-events-auto max-w-[min(220px,calc(100vw-92px))] rounded-2xl rounded-br-sm bg-white border border-[#E7C68C] px-3 py-2 shadow-xl shadow-[#792B49]/15 flex items-start gap-2 animate-fadeIn motion-reduce:animate-none"
         >
           <button
             type="button"
             onClick={onOpen}
-            className="text-left text-xs font-sans font-medium text-[#792B49] leading-snug hover:underline cursor-pointer"
+            className="text-left text-[11px] font-sans font-medium text-[#792B49] leading-snug hover:underline cursor-pointer"
           >
             {introText}
           </button>

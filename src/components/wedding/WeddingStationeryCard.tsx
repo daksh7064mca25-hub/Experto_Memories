@@ -4,6 +4,10 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, Sparkles, Music, Flame } from "lucide-react";
 import { CatalogueTemplate } from "@/config/catalog";
+import { CENTRAL_PRICING } from "@/config/central-pricing";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const EVERGREEN_CARD_YEAR = getEvergreenWeddingSchedule().year;
 
 function getCeremonialDetails(slug: string) {
   const s = slug.toLowerCase();
@@ -79,6 +83,8 @@ function getCeremonialDetails(slug: string) {
 
 interface Props {
   template: CatalogueTemplate;
+  price?: number;
+  originalPrice?: number;
 }
 
 // Cultural emblem rendering for each stationery suite
@@ -131,7 +137,7 @@ function CulturalEmblem({ type, color }: { type?: string; color: string }) {
       return (
         <div className="w-14 h-14 border flex flex-col items-center justify-center" style={{ borderColor: color }}>
           <span className="font-mono text-xs font-bold tracking-widest" style={{ color }}>M+J</span>
-          <span className="text-[7px] uppercase tracking-widest font-mono" style={{ color }}>2026</span>
+          <span className="text-[7px] uppercase tracking-widest font-mono" style={{ color }}>{EVERGREEN_CARD_YEAR}</span>
         </div>
       );
     case "floral":
@@ -159,7 +165,11 @@ function CulturalEmblem({ type, color }: { type?: string; color: string }) {
   }
 }
 
-export const WeddingStationeryCard: React.FC<Props> = ({ template }) => {
+export const WeddingStationeryCard: React.FC<Props> = ({
+  template,
+  price = CENTRAL_PRICING.occasionPrices.wedding,
+  originalPrice = CENTRAL_PRICING.occasionOriginalPrices.wedding,
+}) => {
   const shortSlug = template.shortSlug || template.slug.replace("-wedding", "");
   const demoUrl = `/demo/wedding/${shortSlug}`;
   const createUrl = `/dashboard/create?occasion=wedding&collection=${template.slug}`;
@@ -223,7 +233,7 @@ export const WeddingStationeryCard: React.FC<Props> = ({ template }) => {
 
           {/* Bottom Card Footer */}
           <div className="relative z-10 w-full pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-stone-300/80">
-            <span>JAIPUR &bull; 2026</span>
+            <span>JAIPUR &bull; {EVERGREEN_CARD_YEAR}</span>
             <span className="flex items-center gap-1" style={{ color: colorway.accentGold }}>
               <Sparkles size={11} />
               <span>RSVP</span>
@@ -274,10 +284,35 @@ export const WeddingStationeryCard: React.FC<Props> = ({ template }) => {
               <span>{ceremonial.music}</span>
             </span>
           </div>
+          {/* Wedding Pricing, Inclusions & Hosting Disclosure */}
+          <div className="mt-4 pt-3 border-t border-[#EAE3D9]/60 space-y-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-serif text-xl font-bold text-[#211715] tabular-nums">
+                  ₹{price.toLocaleString("en-IN")}
+                </span>
+                {originalPrice > price && (
+                  <span className="text-xs text-[#6B625B] line-through tabular-nums">
+                    ₹{originalPrice.toLocaleString("en-IN")}
+                  </span>
+                )}
+                <span className="text-[11px] text-stone-600">{CENTRAL_PRICING.gstNote}</span>
+              </div>
+              <span className="text-[10px] font-mono text-[#541D2B] font-semibold">
+                Unlimited guests &amp; RSVP
+              </span>
+            </div>
+            <p className="text-[11px] text-stone-600 leading-snug">
+              {CENTRAL_PRICING.hostingSummary} &middot; +{`₹${CENTRAL_PRICING.customDomainPrice.toLocaleString("en-IN")}`} custom domain &middot;{" "}
+              <Link href="/faq#hosting-expiry" className="text-[#541D2B] font-semibold underline">
+                What happens on expiry
+              </Link>
+            </p>
+          </div>
         </div>
 
         {/* 3. TASTEFUL ACTION STRIP */}
-        <div className="mt-6 pt-5 border-t border-[#EAE3D9] flex items-center justify-between gap-3">
+        <div className="mt-4 pt-4 border-t border-[#EAE3D9] flex items-center justify-between gap-3">
           <Link
             href={demoUrl}
             className="inline-flex items-center gap-1.5 text-xs font-serif font-semibold text-stone-700 hover:text-[#541D2B] transition"

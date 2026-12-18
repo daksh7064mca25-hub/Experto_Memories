@@ -200,7 +200,7 @@ const FallbackWeddingExperience: React.FC<Props> = ({ project, previewMode = fal
       {invitationOpened && (
         <button
           onClick={toggleMusic}
-          className={`fixed bottom-6 right-6 z-40 p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
+          className={`em-floating-audio p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
             isPlayingMusic
               ? "bg-[#D4AF37] text-[#2E0B14] border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.5)]"
               : "bg-black/60 text-[#D4AF37] border-[#D4AF37]/50"

@@ -64,7 +64,7 @@ export function LoveBookChapterSurprise({
         ];
 
   return (
-    <div className="relative w-full h-full flex flex-col justify-between p-4 sm:p-7 font-serif text-stone-900 select-text overflow-y-auto">
+    <div className="relative w-full h-full flex flex-col justify-start gap-2 p-4 sm:p-7 font-serif text-stone-900 select-text overflow-y-auto">
       {/* Chapter Title */}
       <div className="mb-3">
         <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest text-amber-800 font-bold block mb-1">
@@ -102,8 +102,8 @@ export function LoveBookChapterSurprise({
             <h3 className="font-serif text-base sm:text-lg font-bold text-[#3a0d15] mb-1">
               {config.giftBoxTitle || "Tap To Unwrap Your Pass"}
             </h3>
-            <p className="text-[11px] font-serif italic text-stone-600 mb-4">
-              Special love vouchers prepared by {senderName} for {recipientName}
+            <p className="text-[11px] font-serif italic text-stone-600 mb-4 [word-spacing:0.08em]">
+              {`Special love vouchers prepared by ${senderName} for ${recipientName}`}
             </p>
 
             <button

@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { CATALOG_PRODUCTS } from "@/config/products";
+import { CENTRAL_PRICING } from "@/config/central-pricing";
+import { BUSINESS_IDENTITY, isConfiguredValue } from "@/config/business-identity";
 
 declare global {
   interface Window {
@@ -37,8 +39,8 @@ export default function CheckoutPage() {
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
 
-  // Payment Selection
-  const [paymentMethod, setPaymentMethod] = useState<"manual_upi" | "razorpay">("manual_upi");
+  // Payment Selection (Razorpay primary, manual UPI fallback)
+  const [paymentMethod, setPaymentMethod] = useState<"manual_upi" | "razorpay">("razorpay");
   const [paymentMethodsAllowed, setPaymentMethodsAllowed] = useState<"both" | "razorpay_only" | "upi_only">("both");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittingMessage, setSubmittingMessage] = useState("");
@@ -576,38 +578,6 @@ export default function CheckoutPage() {
                 <div className="pt-6 border-t border-stone-100">
                   <h2 className="font-serif text-lg font-bold text-stone-900 mb-3">Payment Method</h2>
                   <div className="space-y-3">
-                    {paymentMethodsAllowed !== "razorpay_only" && (
-                      <label
-                        className={`p-4 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
-                          paymentMethod === "manual_upi"
-                            ? "border-rose-500 bg-rose-50/30 ring-2 ring-rose-500/20"
-                            : "border-stone-200 hover:border-stone-300 bg-white"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <input
-                            type="radio"
-                            name="paymentMethod"
-                            checked={paymentMethod === "manual_upi"}
-                            onChange={() => setPaymentMethod("manual_upi")}
-                            className="accent-rose-600"
-                          />
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-serif font-bold text-sm text-stone-900">Direct UPI Transfer</span>
-                              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                                0% Gateway Fee
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-stone-500 mt-0.5">
-                              GPay, PhonePe, Paytm QR code with instant UTR confirmation
-                            </p>
-                          </div>
-                        </div>
-                        <QrCode size={20} className="text-stone-400" />
-                      </label>
-                    )}
-
                     {paymentMethodsAllowed !== "upi_only" && (
                       <label
                         className={`p-4 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
@@ -625,18 +595,52 @@ export default function CheckoutPage() {
                             className="accent-rose-600"
                           />
                           <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-serif font-bold text-sm text-stone-900">Online Payment Gateway</span>
-                              <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full">
-                                Automated
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-serif font-bold text-sm text-stone-900">Instant Checkout via Razorpay</span>
+                              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
+                                Recommended &bull; Instant Auto-Publish
                               </span>
                             </div>
-                            <p className="text-[11px] text-stone-500 mt-0.5">
-                              Credit/Debit Cards, Netbanking, Razorpay UPI
+                            <p className="text-[11px] text-stone-600 mt-0.5">
+                              UPI Intent (GPay, PhonePe, Paytm), Credit/Debit Cards, Netbanking &amp; Wallets
                             </p>
                           </div>
                         </div>
-                        <CreditCard size={20} className="text-stone-400" />
+                        <CreditCard size={20} className="text-rose-500 shrink-0" />
+                      </label>
+                    )}
+
+                    {paymentMethodsAllowed !== "razorpay_only" && (
+                      <label
+                        className={`p-4 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
+                          paymentMethod === "manual_upi"
+                            ? "border-rose-500 bg-rose-50/30 ring-2 ring-rose-500/20"
+                            : "border-stone-200 hover:border-stone-300 bg-white"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            checked={paymentMethod === "manual_upi"}
+                            onChange={() => setPaymentMethod("manual_upi")}
+                            className="accent-rose-600"
+                          />
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-serif font-bold text-sm text-stone-900">Manual Direct UPI (Fallback)</span>
+                              <span className="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">
+                                {isConfiguredValue(BUSINESS_IDENTITY.manualUpiVerificationWindow)
+                                  ? `Verified in ${BUSINESS_IDENTITY.manualUpiVerificationWindow}`
+                                  : "Manual Verification"}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-stone-600 mt-0.5">
+                              Transfer via GPay / PhonePe / Paytm QR &amp; enter 12-digit UTR for manual verification
+                            </p>
+                          </div>
+                        </div>
+                        <QrCode size={20} className="text-stone-400 shrink-0" />
                       </label>
                     )}
                   </div>
@@ -703,11 +707,14 @@ export default function CheckoutPage() {
                     <span className="text-emerald-700 font-bold">Free (Digital Delivery)</span>
                   </div>
                   <div className="flex items-center justify-between text-sm font-bold text-stone-950 pt-2 border-t border-stone-100">
-                    <span>Total Payable</span>
-                    <span className="font-serif text-lg text-rose-600">
+                    <span>Total Payable ({CENTRAL_PRICING.gstNote})</span>
+                    <span className="font-serif text-lg text-rose-600 tabular-nums">
                       ₹{totalAmount.toLocaleString("en-IN")}
                     </span>
                   </div>
+                  <p className="text-[10px] text-stone-500 leading-snug pt-1">
+                    {CENTRAL_PRICING.hostingSummary} &middot; +{`₹${CENTRAL_PRICING.customDomainPrice.toLocaleString("en-IN")}`} optional custom domain.
+                  </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-stone-50 border border-stone-200/60 text-[11px] text-stone-600 space-y-1">

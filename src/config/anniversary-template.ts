@@ -1,4 +1,7 @@
 import { WebsiteProjectData, WebsiteSectionData } from "@/types/website";
+import { getAnniversaryMilestoneStats } from "@/lib/evergreen-dates";
+
+const DEFAULT_ANNIV_STATS = getAnniversaryMilestoneStats("October 14, 2021");
 
 export function stripSectionNumberPrefix(title?: string): string {
   if (!title) return "";
@@ -64,7 +67,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
       buttonText: "Begin Our Story ❤️",
       coupleNames: "Sophia & Lucas",
       anniversaryDate: "October 14th",
-      yearsTogetherText: "3 Beautiful Years",
+      yearsTogetherText: DEFAULT_ANNIV_STATS.yearsLabel,
       couplePhotoUrl: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=80",
       personalMessage: "To the person who makes every ordinary day feel like the sweetest adventure.",
     },
@@ -117,9 +120,9 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
       headline: "Our Time Together",
       subtext: "Counting every heartbeat, laugh, and quiet moment we've shared since the day our paths crossed.",
       relationshipStartDate: "October 14, 2021",
-      nextAnniversaryDate: "October 14, 2025",
+      nextAnniversaryDate: DEFAULT_ANNIV_STATS.nextAnniversaryDate,
       showSeconds: true,
-      milestoneMessage: "3 Beautiful Years and counting...",
+      milestoneMessage: DEFAULT_ANNIV_STATS.milestoneMessage,
     },
   },
   {
@@ -364,7 +367,7 @@ export const createDefaultAnniversaryProject = (
   partner2Name,
   anniversaryDate: "October 14th",
   relationshipStartDate: "October 14, 2021",
-  yearsTogether: 3,
+  yearsTogether: DEFAULT_ANNIV_STATS.completedYears,
   theme: "pink-paradise",
   sections: JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_SECTIONS)),
   audioSettings: {

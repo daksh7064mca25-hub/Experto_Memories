@@ -1,3 +1,5 @@
+import { CENTRAL_PRICING } from "./central-pricing";
+
 export interface ProductThemeOption {
   id: string;
   name: string;
@@ -31,8 +33,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     subtitle: "A Timeless Journey Through Every Chapter of Your Love",
     occasionType: "anniversary",
     category: "anniversary",
-    price: 999,
-    originalPrice: 1999,
+    price: CENTRAL_PRICING.occasionPrices.anniversary,
+    originalPrice: CENTRAL_PRICING.occasionOriginalPrices.anniversary,
     badge: "Bestseller",
     description:
       "An unforgettable, bespoke interactive website celebrating your relationship milestones, couple trivia quizzes, glowing star constellation memories, and a vintage turntable vinyl lounge.",
@@ -80,8 +82,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     subtitle: "When Simple Words Aren't Enough — An Honest Path to Healing",
     occasionType: "apology",
     category: "apology",
-    price: 999,
-    originalPrice: 1999,
+    price: CENTRAL_PRICING.occasionPrices.apology,
+    originalPrice: CENTRAL_PRICING.occasionOriginalPrices.apology,
     badge: "Most Heartfelt",
     description:
       "A tender, respectful, non-coercive interactive website designed to rebuild trust, share earnest promises, revisit cherished memories, and give your partner room to feel truly heard.",
@@ -129,8 +131,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     subtitle: "An Immersive Digital Celebration Made Exclusively for Them",
     occasionType: "birthday",
     category: "birthday",
-    price: 999,
-    originalPrice: 1799,
+    price: CENTRAL_PRICING.occasionPrices.birthday,
+    originalPrice: CENTRAL_PRICING.occasionOriginalPrices.birthday,
     badge: "Celebration",
     description:
       "A joyous celebration of their journey so far. Features birthday milestone highlights, heartfelt tributes from loved ones, interactive gift box unboxings, and confetti explosions.",
@@ -171,8 +173,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     subtitle: "An Intimate Romantic Universe Created Exclusively for One Person",
     occasionType: "love",
     category: "love",
-    price: 999,
-    originalPrice: 1799,
+    price: CENTRAL_PRICING.occasionPrices.love,
+    originalPrice: CENTRAL_PRICING.occasionOriginalPrices.love,
     badge: "Pure Romance",
     description:
       "For Valentine's Day, anniversaries, or 'just because'. A luxurious romantic experience featuring an animated sealed envelope, interactive heart questions, reasons why I love you cards, a celestial starlit universe, a playable love puzzle, memory gallery, wax-sealed love letter, and grand final surprise.",
@@ -222,8 +224,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     subtitle: "A Grand Multi-Event Digital Invitation & Guest RSVP Experience",
     occasionType: "wedding",
     category: "wedding",
-    price: 1499,
-    originalPrice: 2999,
+    price: CENTRAL_PRICING.occasionPrices.wedding,
+    originalPrice: CENTRAL_PRICING.occasionOriginalPrices.wedding,
     badge: "Royal Luxury",
     description:
       "A majestic, culturally authentic digital wedding invitation featuring royal double-door unboxing, shehnai melodies, multi-event itineraries with Google Maps, couple love stories, and interactive guest RSVP tracking.",
@@ -278,8 +280,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     subtitle: "Haute Couture Folio Unboxing, Champagne Romance & Bespoke Elegance",
     occasionType: "wedding",
     category: "wedding",
-    price: 1999,
-    originalPrice: 3999,
+    price: CENTRAL_PRICING.occasionPrices.wedding,
+    originalPrice: CENTRAL_PRICING.occasionOriginalPrices.wedding,
     badge: "Haute Couture",
     description:
       "An ultra-luxury wedding invitation inspired by haute couture stationery, featuring rich ivory, champagne gold, deep burgundy wine accents, and editorial typography.",

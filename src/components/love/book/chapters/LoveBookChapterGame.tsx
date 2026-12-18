@@ -103,7 +103,7 @@ export function LoveBookChapterGame({
   };
 
   return (
-    <div className="relative w-full h-full flex flex-col justify-between p-4 sm:p-7 font-serif text-stone-900 select-text overflow-y-auto">
+    <div className="relative w-full h-full flex flex-col justify-start gap-2 p-4 sm:p-7 font-serif text-stone-900 select-text overflow-y-auto">
       {/* Chapter Title */}
       <div className="mb-3">
         <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest text-amber-800 font-bold block mb-1">

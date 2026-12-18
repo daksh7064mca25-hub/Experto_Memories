@@ -22,6 +22,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { WebsiteProjectData } from "@/types/website";
+import { CENTRAL_PRICING } from "@/config/central-pricing";
+import { BUSINESS_IDENTITY, isConfiguredValue } from "@/config/business-identity";
 
 declare global {
   interface Window {
@@ -908,7 +910,7 @@ export function PublishPricingModal({
                           ₹{experiencePrice.toLocaleString("en-IN")}
                         </span>
                       )}
-                      <p className="hidden sm:block text-[10px] text-stone-400">One-time experience fee</p>
+                      <p className="hidden sm:block text-[10px] text-stone-500">One-time fee &bull; {CENTRAL_PRICING.gstNote}</p>
                     </div>
                   </div>
                 </div>
@@ -956,7 +958,7 @@ export function PublishPricingModal({
                             +₹{customDomainPrice.toLocaleString("en-IN")}
                           </span>
                         )}
-                        <p className="hidden sm:block text-[10px] text-stone-400">Setup &amp; 1st year</p>
+                        <p className="hidden sm:block text-[10px] text-stone-500">Setup &amp; 1st year ({CENTRAL_PRICING.gstNote})</p>
                       </div>
                     </div>
                   </div>
@@ -1067,66 +1069,86 @@ export function PublishPricingModal({
               </div>
 
               {/* Renewal & Hosting Transparency Callout */}
-              <div className="p-3 bg-stone-50 rounded-xl border border-stone-200/80 text-[11px] text-stone-500 flex items-start gap-2">
-                <Info size={14} className="shrink-0 text-stone-400 mt-0.5" />
+              <div className="p-3.5 bg-stone-50 rounded-xl border border-stone-200/80 text-[11px] text-stone-600 flex items-start gap-2 leading-relaxed">
+                <Info size={14} className="shrink-0 text-[#541D2B] mt-0.5" />
                 <span>
-                  <strong>Hosting &amp; Renewal Policy:</strong> {renewalPolicy} We do not promise unrealistic &quot;lifetime&quot; hosting.
+                  <strong>{CENTRAL_PRICING.hostingSummary}:</strong>{" "}
+                  {CENTRAL_PRICING.expiryPolicyShort}{" "}
+                  <a href="/faq#hosting-expiry" target="_blank" rel="noopener noreferrer" className="text-[#541D2B] font-semibold underline">
+                    What happens on expiry
+                  </a>
                 </span>
               </div>
 
               {/* Payment Method Selector */}
-              <div className="pt-2">
-                <p className="text-xs font-bold text-stone-800 mb-2">Select Payment Method</p>
-                <div className={`grid gap-3 ${pricing?.paymentMethodsAllowed === "both" ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
+              <div className="pt-2 space-y-2.5">
+                <p className="text-xs font-bold text-stone-800">Select Payment Method</p>
+                <div className="space-y-2.5">
                   {pricing?.paymentMethodsAllowed !== "upi_only" && (
                     <label
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
+                      className={`p-3.5 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
                         paymentMethod === "razorpay"
                           ? "border-rose-500 bg-rose-50/30 ring-2 ring-rose-500/20"
                           : "border-stone-200 hover:border-stone-300 bg-white"
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-start gap-2.5">
                         <input
                           type="radio"
                           name="payMethod"
                           value="razorpay"
                           checked={paymentMethod === "razorpay"}
                           onChange={() => setPaymentMethod("razorpay")}
-                          className="accent-rose-600"
+                          className="accent-rose-600 mt-1"
                         />
                         <div>
-                          <p className="font-serif font-bold text-xs text-stone-900">Online Gateway</p>
-                          <p className="text-[10px] text-stone-500">Cards, UPI, Netbanking</p>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="font-serif font-bold text-xs text-stone-900">Instant Payment via Razorpay</p>
+                            <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                              Instant Auto-Publish
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-stone-600 mt-0.5">
+                            UPI Intent (GPay, PhonePe, Paytm), Cards, Netbanking &amp; Wallets
+                          </p>
                         </div>
                       </div>
-                      <CreditCard size={18} className="text-stone-400" />
+                      <CreditCard size={18} className="text-rose-500 shrink-0" />
                     </label>
                   )}
 
                   {pricing?.paymentMethodsAllowed !== "razorpay_only" && (
                     <label
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
+                      className={`p-3.5 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
                         paymentMethod === "manual_upi"
                           ? "border-rose-500 bg-rose-50/30 ring-2 ring-rose-500/20"
                           : "border-stone-200 hover:border-stone-300 bg-white"
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-start gap-2.5">
                         <input
                           type="radio"
                           name="payMethod"
                           value="manual_upi"
                           checked={paymentMethod === "manual_upi"}
                           onChange={() => setPaymentMethod("manual_upi")}
-                          className="accent-rose-600"
+                          className="accent-rose-600 mt-1"
                         />
                         <div>
-                          <p className="font-serif font-bold text-xs text-stone-900">Direct UPI Transfer</p>
-                          <p className="text-[10px] text-stone-500">GPay, PhonePe, Paytm QR</p>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="font-serif font-bold text-xs text-stone-900">Manual Direct UPI (Fallback)</p>
+                            <span className="text-[10px] font-semibold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">
+                              {isConfiguredValue(BUSINESS_IDENTITY.manualUpiVerificationWindow)
+                                ? `Verifies in ${BUSINESS_IDENTITY.manualUpiVerificationWindow}`
+                                : "Manual Review"}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-stone-600 mt-0.5">
+                            Transfer via QR &amp; enter 12-digit UTR number for manual check
+                          </p>
                         </div>
                       </div>
-                      <QrCode size={18} className="text-stone-400" />
+                      <QrCode size={18} className="text-stone-400 shrink-0" />
                     </label>
                   )}
                 </div>
@@ -1157,7 +1179,7 @@ export function PublishPricingModal({
                 ) : (
                   <>
                     <span>
-                      Pay &amp; Publish Live • ₹{totalAmount.toLocaleString("en-IN")}
+                      Pay &amp; Publish Live • ₹{totalAmount.toLocaleString("en-IN")} ({CENTRAL_PRICING.gstNote})
                     </span>
                     <ArrowRight size={16} />
                   </>

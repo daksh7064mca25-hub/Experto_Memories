@@ -39,7 +39,7 @@ const DEFAULT_TRACKS: AnniversaryPlaylistTrack[] = [
     id: "track-3",
     title: "Sunday Morning Rain",
     artist: "Coffee & Vinyl Duo",
-    albumArtUrl: "https://images.unsplash.com/photo-1445985543469-433ec45754ac?auto=format&fit=crop&w=300&q=80",
+    albumArtUrl: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=300&q=80",
     spotifyUrl: "https://open.spotify.com",
     notes: "Lazy Sunday mornings in bed with coffee and absolutely nowhere to rush to.",
   },

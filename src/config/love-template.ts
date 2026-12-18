@@ -160,7 +160,7 @@ Wherever this life takes us, remember this: you will never have to face the worl
             id: "rc-4",
             title: "The Way You Hold My Hand",
             message:
-              "A quiet squeeze at crosswalks, fingers interlaced in movie theaters, an anchor that tells me I will never walk alone again.",
+              "A quiet squeeze at crosswalks, fingers interlaced in movie cinemas, an anchor that tells me I will never walk alone again.",
             badge: "Reason #4",
           },
         ],
@@ -185,7 +185,7 @@ Wherever this life takes us, remember this: you will never have to face the worl
         completionMessage:
           "You solved every piece! Just like you completed every piece of my heart.",
         secretRewardText:
-          "SPECIAL REWARD: One spontaneous midnight date with your favorite dessert, zero phone distractions, and endless hugs.",
+          "SPECIAL REWARD: One spontaneous midnight date with your favourite dessert, zero phone distractions, and endless hugs.",
         skipButtonText: "Reveal Reward 🔓",
       },
     },
@@ -207,13 +207,13 @@ Wherever this life takes us, remember this: you will never have to face the worl
           {
             id: "cp-1",
             title: "Spontaneous Midnight Ice Cream Run 🍦",
-            description: "Valid anytime, no questions asked. I'll drive, you pick the flavors.",
+            description: "Valid anytime, no questions asked. I'll drive, you pick the flavours.",
             tag: "Anytime",
           },
           {
             id: "cp-2",
             title: "Master Chef Home Dinner + Movie 🎬",
-            description: "I cook your favorite comfort meal and let you choose every movie.",
+            description: "I cook your favourite comfort meal and let you choose every movie.",
             tag: "VIP Pass",
           },
           {

@@ -1,4 +1,7 @@
 import { PublicHeader } from "@/components/navigation/PublicHeader";
+import { BusinessIdentityNotice } from "@/components/legal/BusinessIdentityNotice";
+import { CENTRAL_PRICING, formatINR } from "@/config/central-pricing";
+import { BUSINESS_IDENTITY, isConfiguredValue } from "@/config/business-identity";
 import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, FileText, CheckCircle2, ShieldAlert } from "lucide-react";
@@ -18,7 +21,7 @@ export default function TermsAndConditionsPage() {
       <PublicHeader />
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-6 py-12 sm:py-16 space-y-12">
+      <main className="max-w-4xl mx-auto px-5 sm:px-6 pt-10 pb-24 sm:py-16 space-y-12">
         {/* Title Header */}
         <div className="space-y-4 border-b border-[#EAE3D9] pb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#541D2B]/8 text-[#541D2B] border border-[#541D2B]/15 text-[11px] font-mono font-bold uppercase tracking-wider">
@@ -34,13 +37,7 @@ export default function TermsAndConditionsPage() {
         </div>
 
         {/* Business Entity Notice */}
-        <div className="p-4 rounded-2xl bg-[#C5A36A]/10 border border-[#C5A36A]/30 text-xs text-[#57534E] leading-relaxed">
-          <p>
-            These Terms &amp; Conditions govern your use of the ExpertoMemories website and gifting platform operated by{" "}
-            <span className="font-semibold text-[#211715]">[Business Entity: ExpertoMemories Studio &bull; Pending Commercial Registration]</span>.
-            By creating, previewing, or publishing a website on ExpertoMemories, you agree to be bound by these terms.
-          </p>
-        </div>
+        <BusinessIdentityNotice />
 
         {/* Section 1: Services Offered */}
         <section className="space-y-4">
@@ -59,28 +56,40 @@ export default function TermsAndConditionsPage() {
           </h2>
           <ul className="list-disc list-inside space-y-2 text-xs sm:text-sm text-[#57534E] leading-relaxed">
             <li><strong>Free Unlimited Previews:</strong> You may customize text, upload photos, change themes, and preview your interactive website across mobile and desktop devices without charge.</li>
-            <li><strong>One-Time Publishing Fee:</strong> When you choose to publish your website live to a permanent public link, a one-time fee applies as set forth at checkout.</li>
-            <li><strong>No Hidden Subscriptions:</strong> ExpertoMemories does not charge automatic recurring monthly subscriptions. Each website includes 12 months of cloud hosting.</li>
+            <li><strong>One-Time Publishing Fee ({CENTRAL_PRICING.gstNote}):</strong> When you choose to publish your website live to a private shareable web link (e.g., <code>expertomemories.shop/gift/...</code>), a one-time publishing fee applies as shown at checkout, inclusive of GST.</li>
+            <li><strong>No Auto-Renewing Subscriptions:</strong> ExpertoMemories does not charge automatic recurring monthly subscriptions.</li>
           </ul>
         </section>
 
         {/* Section 3: Hosting Duration & Renewal Policy */}
         <section className="space-y-4">
           <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#211715]">
-            3. 12-Month Hosting &amp; Renewal Policy
+            3. 12-Month Hosting, Renewal &amp; Expiry Policy
           </h2>
           <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
-            Every published website includes 12 full months of high-speed cloud hosting on global edge infrastructure. ExpertoMemories is transparent about real infrastructure costs and does not promise unrealistic &ldquo;lifetime&rdquo; hosting. Customers may optionally renew their hosting duration annually through the customer dashboard prior to expiration. If not renewed, projects may be archived safely.
+            {CENTRAL_PRICING.hostingSummary}. Every published website includes 12 full months of cloud hosting on global edge infrastructure — not an unrealistic &ldquo;forever free lifetime&rdquo; claim.{" "}
+            {isConfiguredValue(BUSINESS_IDENTITY.renewalPriceText)
+              ? `After 12 months, optional annual renewal is ${BUSINESS_IDENTITY.renewalPriceText}.`
+              : "After 12 months, optional annual renewal applies from your dashboard."}{" "}
+            If you do not renew before expiry, your public gift link pauses safely during{" "}
+            {isConfiguredValue(BUSINESS_IDENTITY.hostingExpiryGraceDays) ? (
+              <>
+                a <strong>{BUSINESS_IDENTITY.hostingExpiryGraceDays}-day grace period</strong>
+              </>
+            ) : (
+              "a post-expiry grace period"
+            )}{" "}
+            so your memories and photos are not immediately deleted and can be restored upon renewal in your dashboard.
           </p>
         </section>
 
         {/* Section 4: Custom Domain Names */}
         <section className="space-y-4">
           <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#211715]">
-            4. Custom Domain Add-Ons
+            4. Custom Domain Add-Ons (+{formatINR(CENTRAL_PRICING.customDomainPrice)} {CENTRAL_PRICING.gstNote})
           </h2>
           <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
-            If you purchase the optional custom domain add-on (e.g., <code>riyaandrahul.com</code>), the first year of domain configuration and SSL mapping to our CNAME (<code>cname.expertomemories.shop</code>) is included. Subsequent domain renewal after Year 1 is managed directly by you with your domain registrar or renewed through our studio.
+            If you select the optional Custom Domain Add-on (+{formatINR(CENTRAL_PRICING.customDomainPrice)} {CENTRAL_PRICING.gstNote}, e.g., <code>riyaandrahul.com</code>), the first year of domain configuration guidance and SSL mapping to our CNAME (<code>{CENTRAL_PRICING.cnameTarget}</code>) is included. Subsequent domain registrar renewal after Year 1 is managed directly by you or renewed at prevailing rates.
           </p>
         </section>
 

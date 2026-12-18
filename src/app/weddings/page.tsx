@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CATALOGUE_TEMPLATES } from "@/config/catalog";
 import { getEffectivePricing } from "@/lib/pricing";
+import { CENTRAL_PRICING, getCentralOccasionPricing } from "@/config/central-pricing";
 import { WeddingCollectionsGrid } from "@/components/wedding/WeddingCollectionsGrid";
 import { PublicHeader } from "@/components/navigation/PublicHeader";
 import { CrossCategoryDiscovery } from "@/components/navigation/CrossCategoryDiscovery";
@@ -32,11 +33,18 @@ export const metadata: Metadata = {
 };
 
 export default async function WeddingsDiscoveryPage() {
+  let occasionPrices: Record<string, number> = {};
   let productsPricing: any[] = [];
   try {
     const { effectivePricing } = await getEffectivePricing();
+    occasionPrices = effectivePricing.occasionPrices || {};
     productsPricing = effectivePricing.products || [];
   } catch (err) {}
+
+  const resolvedWeddingPricing = getCentralOccasionPricing("wedding", {
+    occasionPrices,
+    products: productsPricing,
+  });
 
   const isWeddingActive =
     productsPricing.length > 0
@@ -74,7 +82,7 @@ export default async function WeddingsDiscoveryPage() {
         </p>
 
         {/* Hero Actions */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-6">
           <Link
             href="/dashboard/create?occasion=wedding"
             className="w-full sm:w-auto px-8 py-4 rounded-full text-sm font-serif font-bold bg-[#541D2B] text-[#FAF7F2] hover:bg-[#3E131E] transition shadow-xl shadow-[#541D2B]/15 hover:scale-102 flex items-center justify-center gap-2"
@@ -89,6 +97,24 @@ export default async function WeddingsDiscoveryPage() {
             <Sparkles size={15} className="text-[#C5A36A]" />
             <span>Experience Live Royal Demo</span>
           </Link>
+        </div>
+
+        {/* Transparent Wedding Pricing & Inclusions Bar */}
+        <div className="max-w-2xl mx-auto mb-12 px-4 py-3 rounded-2xl bg-white/85 border border-[#E5D7C6] shadow-2xs text-xs text-stone-700 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <span className="font-serif font-bold text-[#541D2B] tabular-nums">
+            ₹{resolvedWeddingPricing.price.toLocaleString("en-IN")} ({CENTRAL_PRICING.gstNote})
+          </span>
+          {resolvedWeddingPricing.originalPrice > resolvedWeddingPricing.price && (
+            <span className="line-through text-stone-500 tabular-nums">
+              ₹{resolvedWeddingPricing.originalPrice.toLocaleString("en-IN")}
+            </span>
+          )}
+          <span aria-hidden="true">&bull;</span>
+          <span>Unlimited guests &amp; RSVP</span>
+          <span aria-hidden="true">&bull;</span>
+          <span>{CENTRAL_PRICING.hostingSummary}</span>
+          <span aria-hidden="true">&bull;</span>
+          <span>+₹{CENTRAL_PRICING.customDomainPrice.toLocaleString("en-IN")} optional domain</span>
         </div>
 
         {/* Minimal Feature Pillars */}
@@ -140,7 +166,11 @@ export default async function WeddingsDiscoveryPage() {
 
         {/* Clean Luxury Stationery Cards Grid with Cultural Filters */}
         {weddingTemplates.length > 0 ? (
-          <WeddingCollectionsGrid templates={weddingTemplates} />
+          <WeddingCollectionsGrid
+            templates={weddingTemplates}
+            weddingPrice={resolvedWeddingPricing.price}
+            weddingOriginalPrice={resolvedWeddingPricing.originalPrice}
+          />
         ) : (
           <div className="text-center py-16 bg-white rounded-3xl border border-[#EAE3D9] p-8 max-w-md mx-auto">
             <Sparkles size={36} className="mx-auto text-[#C5A36A] mb-3" />
@@ -255,7 +285,7 @@ export default async function WeddingsDiscoveryPage() {
             </Link>
           </div>
           <p className="text-[11px] text-stone-500 font-serif">
-            © 2026 ExpertoMemories Wedding Atelier. All rights reserved. Bespoke Royal Invitations &amp; Stationery.
+            © {new Date().getFullYear()} ExpertoMemories Wedding Atelier. All rights reserved. Bespoke Royal Invitations &amp; Stationery.
           </p>
         </div>
       </footer>

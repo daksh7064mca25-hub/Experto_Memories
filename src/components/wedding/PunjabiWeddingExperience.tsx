@@ -5,6 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { WebsiteProjectData } from "@/types/website";
 import { ExpertoMemoriesBrandSignature } from "@/components/common/ExpertoMemoriesBrandSignature";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const PUNJABI_SCHED = getEvergreenWeddingSchedule(14, "+05:30", "18:00:00");
 import {
   Volume2,
   VolumeX,
@@ -71,9 +74,9 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
   const groomName = coupleSec?.config?.groomName || project.partner2Name || "Harpreet";
   const coupleNames = `${brideName} & ${groomName}`;
   const weddingDateText =
-    openingSec?.config?.weddingDateText || "December 20 – 21, 2026 • Amritsar, Punjab";
+    openingSec?.config?.weddingDateText || `${PUNJABI_SCHED.twoDayRangeText} • Amritsar, Punjab`;
   const venueCity = countdownSec?.config?.venueCity || "Amritsar, Punjab, India";
-  const targetDateStr = countdownSec?.config?.targetDate || "2026-12-20T18:00:00+05:30";
+  const targetDateStr = countdownSec?.config?.targetDate || PUNJABI_SCHED.targetIso;
 
   // Monogram initials
   const brideInitial = brideName.charAt(0).toUpperCase() || "S";
@@ -90,7 +93,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
 
     return {
       ceremonyType,
-      date: eventsSec?.config?.ceremonyDate || "Sunday, December 21, 2026",
+      date: eventsSec?.config?.ceremonyDate || PUNJABI_SCHED.sundayText,
       time: eventsSec?.config?.ceremonyTime || (ceremonyType === "hindu" ? "11:30 AM (Varmala) • 01:15 PM (Pheras)" : "10:30 AM (Baraat) • 11:30 AM (Anand Karaj)"),
       venueName: eventsSec?.config?.ceremonyVenueName,
       address: eventsSec?.config?.ceremonyAddress,
@@ -215,7 +218,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
       {
         id: "evt-roka",
         title: "Roka & Shagan Ceremony",
-        date: "Saturday, December 20, 2026",
+        date: PUNJABI_SCHED.saturdayText,
         time: "11:00 AM onwards",
         venueName: "The Royal Orchid Farms, Amritsar",
         address: "Airport Road, Rajasansi, Amritsar, Punjab 143101",
@@ -230,7 +233,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
       {
         id: "evt-chooda",
         title: "Chooda & Haldi Vatna Ceremony",
-        date: "Sunday, December 21, 2026",
+        date: PUNJABI_SCHED.sundayText,
         time: "09:30 AM onwards",
         venueName: "The Dhillon Courtyard, Amritsar",
         address: "Airport Road, Rajasansi, Amritsar, Punjab 143101",
@@ -245,7 +248,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
       {
         id: "evt-jaggo",
         title: "Jaggo Night & Grand Sangeet",
-        date: "Sunday, December 21, 2026",
+        date: PUNJABI_SCHED.sundayText,
         time: "07:30 PM onwards",
         venueName: "The Grand Heritage Lawn, Amritsar",
         address: "Airport Road, Rajasansi, Amritsar, Punjab 143101",
@@ -260,7 +263,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
       {
         id: "evt-baraat",
         title: "The Grand Shahi Viah & Baraat",
-        date: "Monday, December 22, 2026",
+        date: PUNJABI_SCHED.mondayText,
         time: "11:30 AM (Baraat) • 01:00 PM (Ceremony & Feast)",
         venueName: "The Heritage Haveli Resort, Amritsar",
         address: "GT Road, Amritsar, Punjab 143001",
@@ -275,7 +278,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
       {
         id: "evt-reception",
         title: "Grand Reception & Shahi Dawat",
-        date: "Monday, December 22, 2026",
+        date: PUNJABI_SCHED.mondayText,
         time: "07:30 PM onwards",
         venueName: "The Grand Ballroom, Hyatt Regency Amritsar",
         address: "MBM Farms, GT Road, Amritsar, Punjab 143001",
@@ -400,7 +403,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
         <button
           type="button"
           onClick={toggleMusic}
-          className={`fixed bottom-6 right-6 z-40 p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
+          className={`em-floating-audio p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
             isPlayingMusic
               ? "bg-[#D97706] text-[#2A060E] border-[#FDE68A] shadow-[0_0_25px_rgba(217,119,6,0.6)]"
               : "bg-[#3D0C18]/90 text-[#FFF9F2] border-[#D97706]/40"
@@ -954,7 +957,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
               Confirm Your Attendance
             </h2>
             <p className="text-sm text-amber-200/80 font-serif italic max-w-md mx-auto">
-              Please respond by November 30, 2026 so our family can arrange royal hospitality and feast arrangements for you.
+              Please respond by {PUNJABI_SCHED.rsvpDeadlineDateText} so our family can arrange royal hospitality and feast arrangements for you.
             </p>
           </div>
 

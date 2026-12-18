@@ -1,4 +1,6 @@
 import { PublicHeader } from "@/components/navigation/PublicHeader";
+import { BusinessIdentityNotice } from "@/components/legal/BusinessIdentityNotice";
+import { BUSINESS_IDENTITY, isConfiguredValue } from "@/config/business-identity";
 import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Lock, Eye, Mail, FileText, CheckCircle2 } from "lucide-react";
@@ -18,7 +20,7 @@ export default function PrivacyPolicyPage() {
       <PublicHeader />
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-6 py-12 sm:py-16 space-y-12">
+      <main className="max-w-4xl mx-auto px-5 sm:px-6 pt-10 pb-24 sm:py-16 space-y-12">
         {/* Title Header */}
         <div className="space-y-4 border-b border-[#EAE3D9] pb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#541D2B]/8 text-[#541D2B] border border-[#541D2B]/15 text-[11px] font-mono font-bold uppercase tracking-wider">
@@ -34,16 +36,7 @@ export default function PrivacyPolicyPage() {
         </div>
 
         {/* Notice on Business Details */}
-        <div className="p-4 rounded-2xl bg-[#C5A36A]/10 border border-[#C5A36A]/30 text-xs text-[#57534E] leading-relaxed">
-          <p>
-            <strong>Note to Visitors &amp; Customers:</strong> ExpertoMemories is operated by{" "}
-            <span className="font-semibold text-[#211715]">[Business Entity: ExpertoMemories Studio &bull; Legal Name Pending Commercial Registration]</span>.
-            For all privacy-related questions, data requests, or consent withdrawals, our dedicated privacy team can be reached at{" "}
-            <a href="mailto:support@expertomemories.shop" className="text-[#541D2B] font-semibold underline">
-              support@expertomemories.shop
-            </a>.
-          </p>
-        </div>
+        <BusinessIdentityNotice />
 
         {/* Section 1: Overview & Philosophy */}
         <section className="space-y-4">
@@ -71,7 +64,11 @@ export default function PrivacyPolicyPage() {
               <strong>C. Wedding Guest &amp; RSVP Information:</strong> When guests RSVP to your wedding invitation, we collect their name, attendance status, attendee count, meal preferences, and heartfelt wishes. This data is accessible only by the creator through their customer dashboard.
             </p>
             <p>
-              <strong>D. Billing &amp; Transaction Details:</strong> For online payments, transaction IDs and payment statuses are securely handled by Razorpay (PCI-DSS Level 1 compliant). For direct UPI payments, we record the customer-submitted 12-digit UTR reference number. We do not collect or store full credit card numbers or CVVs on our servers.
+              <strong>D. Billing &amp; Transaction Details:</strong> Primary online checkout is processed securely via{" "}
+              <strong>Razorpay</strong> (PCI-DSS Level 1 compliant) supporting UPI apps, credit/debit cards, netbanking, and wallets, with instant webhook verification and automatic website publishing. Where direct manual UPI fallback is chosen, we store only your order number and submitted 12-digit UTR reference number for manual verification{" "}
+              {isConfiguredValue(BUSINESS_IDENTITY.manualUpiVerificationWindow)
+                ? `within ${BUSINESS_IDENTITY.manualUpiVerificationWindow}`
+                : "during business support hours"}. We never collect or store full card numbers, PINs, or CVVs on our servers.
             </p>
           </div>
         </section>
@@ -83,10 +80,9 @@ export default function PrivacyPolicyPage() {
           </h2>
           <ul className="list-disc list-inside space-y-2 text-xs sm:text-sm text-[#57534E] leading-relaxed">
             <li>To render, publish, and host your private interactive celebration website at your designated slug.</li>
-            <li>To send order confirmation receipts, access tokens, and link delivery notifications via email/WhatsApp.</li>
-            <li>To verify manual UPI bank payments against customer-provided UTR numbers.</li>
+            <li>To confirm Razorpay payments via verified webhooks for instant auto-publishing, and verify fallback manual UPI bank transfers against customer-provided UTR numbers.</li>
             <li>To authenticate customer dashboard sessions and enforce authorized editing rights.</li>
-            <li>To provide customer support and troubleshoot technical delivery issues.</li>
+            <li>To provide customer support and handle privacy/grievance inquiries.</li>
           </ul>
         </section>
 

@@ -5,6 +5,9 @@ import { WebsiteProjectData } from "@/types/website";
 import { RoyalInvitation3DOpening } from "./sections/RoyalInvitation3DOpening";
 import { RoyalIndianEditorialExperience } from "./sections/RoyalIndianEditorialExperience";
 import { Volume2, VolumeX } from "lucide-react";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const ROYAL_SCHED = getEvergreenWeddingSchedule(0, "+05:30", "17:30:00");
 
 interface Props {
   project: WebsiteProjectData;
@@ -39,9 +42,9 @@ export const RoyalIndianWeddingExperience: React.FC<Props> = ({
   const groomName = coupleSec?.config?.groomName || project.partner2Name || "Aarav";
   const coupleNames = `${groomName} & ${brideName}`;
   const weddingDateText =
-    openingSec?.config?.weddingDateText || "December 14 – 15, 2026 • Jaipur, Rajasthan";
+    openingSec?.config?.weddingDateText || `${ROYAL_SCHED.twoDayRangeText} • Jaipur, Rajasthan`;
   const venueCity = countdownSec?.config?.venueCity || "Jaipur, Rajasthan, India";
-  const targetDate = countdownSec?.config?.targetDate || "2026-12-14T17:30:00+05:30";
+  const targetDate = countdownSec?.config?.targetDate || ROYAL_SCHED.targetIso;
 
   const handleOpenInvitation = () => {
     setInvitationOpened(true);
@@ -80,7 +83,7 @@ export const RoyalIndianWeddingExperience: React.FC<Props> = ({
         <button
           type="button"
           onClick={toggleMusic}
-          className={`fixed bottom-6 right-6 z-40 p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
+          className={`em-floating-audio p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
             isPlayingMusic
               ? "bg-[#C5A36A] text-white border-[#D4AF37] shadow-[0_0_20px_rgba(197,163,106,0.6)]"
               : "bg-white/95 text-[#3E141B] border-[#C5A36A]/40"

@@ -1,4 +1,5 @@
 import { WebsiteProjectData, WebsiteSectionData, WeddingRevealStyle } from "@/types/website";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
 
 export const CANONICAL_WEDDING_COLLECTIONS = [
   "royal-indian",
@@ -181,6 +182,22 @@ export function createDefaultWeddingProject(
 ): WebsiteProjectData {
   const collectionKey = normalizeWeddingCollection(collectionSlug) || "royal-indian";
 
+  const collectionDateMeta: Record<string, { offsetDays: number; tz: string; time: string }> = {
+    "royal-indian": { offsetDays: 0, tz: "+05:30", time: "17:30:00" },
+    "traditional-hindu": { offsetDays: 7, tz: "+05:30", time: "18:00:00" },
+    punjabi: { offsetDays: 14, tz: "+05:30", time: "18:00:00" },
+    sikh: { offsetDays: 21, tz: "+05:30", time: "10:00:00" },
+    muslim: { offsetDays: 28, tz: "+05:30", time: "19:00:00" },
+    christian: { offsetDays: 35, tz: "+05:30", time: "16:00:00" },
+    "modern-minimal": { offsetDays: 42, tz: "+05:30", time: "17:00:00" },
+    "floral-garden": { offsetDays: 49, tz: "+05:30", time: "16:30:00" },
+    "luxury-destination": { offsetDays: 56, tz: "+05:30", time: "17:00:00" },
+    "elegant-contemporary": { offsetDays: 63, tz: "+05:30", time: "19:00:00" },
+    "luxury-wedding": { offsetDays: 70, tz: "+02:00", time: "16:30:00" },
+  };
+  const dateMeta = collectionDateMeta[collectionKey] || collectionDateMeta["royal-indian"];
+  const sched = getEvergreenWeddingSchedule(dateMeta.offsetDays, dateMeta.tz, dateMeta.time);
+
   // Default culturally authentic names if not provided
   let defaultBride = "Roshni";
   let defaultGroom = "Aarav";
@@ -188,11 +205,11 @@ export function createDefaultWeddingProject(
   let revealStyle: WeddingRevealStyle = "palace_doors";
   let eyebrow = "With the divine blessings of our families & the Almighty";
   let headline = "Two Hearts, One Royal Union";
-  let weddingDateText = "December 14 – 15, 2026 • Jaipur, Rajasthan";
+  let weddingDateText = `${sched.twoDayRangeText} • Jaipur, Rajasthan`;
   let actionButtonText = "Open Royal Invitation ✨";
   let audioNotice = "Turn up your volume for royal shehnai";
   let backgroundMusicUrl = "https://assets.mixkit.co/music/preview/mixkit-celebration-happiness-565.mp3";
-  let targetDate = "2026-12-14T17:30:00+05:30";
+  let targetDate = sched.targetIso;
   let venueCity = "Jaipur, Rajasthan, India";
   let religiousBlessingText: string | undefined = undefined;
   let culturalSymbol = "monogram";
@@ -209,7 +226,7 @@ export function createDefaultWeddingProject(
     {
       id: "evt-haldi",
       title: "Haldi & Phoolon Ki Holi",
-      date: "Sunday, December 14, 2026",
+      date: sched.saturdayText,
       time: "10:30 AM onwards",
       venueName: "The Sunlit Courtyard, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",
@@ -221,7 +238,7 @@ export function createDefaultWeddingProject(
     {
       id: "evt-mehendi",
       title: "Royal Mehendi & Henna Soiree",
-      date: "Sunday, December 14, 2026",
+      date: sched.saturdayText,
       time: "03:00 PM onwards",
       venueName: "The Heritage Verandah, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",
@@ -233,7 +250,7 @@ export function createDefaultWeddingProject(
     {
       id: "evt-sangeet",
       title: "Grand Sangeet & Cocktail Night",
-      date: "Sunday, December 14, 2026",
+      date: sched.saturdayText,
       time: "07:00 PM onwards",
       venueName: "The Royal Ballroom, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",
@@ -245,7 +262,7 @@ export function createDefaultWeddingProject(
     {
       id: "evt-wedding",
       title: "The Royal Wedding & Pheras",
-      date: "Monday, December 15, 2026",
+      date: sched.sundayText,
       time: "04:30 PM (Baraat) • 06:00 PM (Pheras)",
       venueName: "The Heritage Mandap Lawn, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",
@@ -257,7 +274,7 @@ export function createDefaultWeddingProject(
     {
       id: "evt-reception",
       title: "Royal Gala Dinner & Reception",
-      date: "Monday, December 15, 2026",
+      date: sched.sundayText,
       time: "08:30 PM onwards",
       venueName: "The Palatial Amphitheatre, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",
@@ -277,10 +294,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "kalash";
     eyebrow = "|| श्री गणेशाय नमः ||";
     headline = "The Sacred Vivah Celebration";
-    weddingDateText = "November 28 – 29, 2026 • Varanasi, Uttar Pradesh";
+    weddingDateText = `${sched.twoDayRangeText} • Varanasi, Uttar Pradesh`;
     actionButtonText = "Enter The Sacred Mandap 🪷";
     audioNotice = "Turn on sound for sacred nadaswaram flute";
-    targetDate = "2026-11-28T18:00:00+05:30";
+    targetDate = sched.targetIso;
     venueCity = "Varanasi, Uttar Pradesh, India";
     religiousBlessingText = "वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ। निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥";
     groomTitle = "Son of Smt. Gayatri & Shri Narayana Iyer";
@@ -292,7 +309,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-tilak",
         title: "Tilak & Sagai Ceremony",
-        date: "Saturday, November 28, 2026",
+        date: sched.saturdayText,
         time: "10:00 AM onwards",
         venueName: "The Temple Courtyard, BrijRama Palace",
         address: "Darbhanga Ghat, Varanasi, Uttar Pradesh 221001",
@@ -304,7 +321,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-haldi",
         title: "Mangala Snanam & Haldi",
-        date: "Saturday, November 28, 2026",
+        date: sched.saturdayText,
         time: "03:30 PM onwards",
         venueName: "The Marigold Riverside Terrace, Varanasi",
         address: "Darbhanga Ghat, Varanasi, Uttar Pradesh 221001",
@@ -316,7 +333,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-wedding",
         title: "Shubh Vivah & Saptapadi",
-        date: "Sunday, November 29, 2026",
+        date: sched.sundayText,
         time: "05:30 PM (Kalyana Muhurtham)",
         venueName: "The Mandap Hall, BrijRama Palace",
         address: "Darbhanga Ghat, Varanasi, Uttar Pradesh 221001",
@@ -328,7 +345,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-reception",
         title: "Kalyana Virundhu (Gala Feast)",
-        date: "Sunday, November 29, 2026",
+        date: sched.sundayText,
         time: "08:00 PM onwards",
         venueName: "The Ganga View Pavilion, Varanasi",
         address: "Darbhanga Ghat, Varanasi, Uttar Pradesh 221001",
@@ -346,10 +363,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "dhol";
     eyebrow = "Lakh Lakh Vadhaiyan & Heartfelt Blessings";
     headline = "The Shahi Punjabi Celebration";
-    weddingDateText = "December 20 – 21, 2026 • Amritsar, Punjab";
+    weddingDateText = `${sched.twoDayRangeText} • Amritsar, Punjab`;
     actionButtonText = "Join The Celebrations 🥁";
     audioNotice = "Turn up your volume for high-energy Dhol beats";
-    targetDate = "2026-12-20T18:00:00+05:30";
+    targetDate = sched.targetIso;
     venueCity = "Amritsar, Punjab, India";
     groomTitle = "Son of Smt. Jaspreet & Sardar Gurdeep Singh Dhillon";
     groomBio = "A passionate pilot and foodie whose booming laughter and generosity light up every single room.";
@@ -360,7 +377,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-roka",
         title: "Roka & Shagan Ceremony",
-        date: "Saturday, December 20, 2026",
+        date: sched.saturdayText,
         time: "11:00 AM onwards",
         venueName: "The Royal Orchid Farms, Amritsar",
         address: "Airport Road, Rajasansi, Amritsar, Punjab 143101",
@@ -372,7 +389,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-jaggo",
         title: "Jaggo Night & Grand Sangeet",
-        date: "Saturday, December 20, 2026",
+        date: sched.saturdayText,
         time: "07:30 PM onwards",
         venueName: "The Grand Heritage Lawn, Amritsar",
         address: "Airport Road, Rajasansi, Amritsar, Punjab 143101",
@@ -384,7 +401,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-chooda",
         title: "Chooda & Haldi Vatna Ceremony",
-        date: "Sunday, December 21, 2026",
+        date: sched.sundayText,
         time: "09:30 AM onwards",
         venueName: "The Dhillon Courtyard, Amritsar",
         address: "Airport Road, Rajasansi, Amritsar, Punjab 143101",
@@ -396,7 +413,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-baraat",
         title: "The Grand Shahi Viah & Baraat",
-        date: "Sunday, December 21, 2026",
+        date: sched.sundayText,
         time: "11:30 AM (Baraat) • 01:00 PM (Wedding Ceremony & Feast)",
         venueName: "The Heritage Haveli Resort, Amritsar",
         address: "GT Road, Amritsar, Punjab 143001",
@@ -408,7 +425,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-reception",
         title: "Grand Reception & Shahi Dawat",
-        date: "Sunday, December 21, 2026",
+        date: sched.sundayText,
         time: "07:30 PM onwards",
         venueName: "The Grand Ballroom, Hyatt Regency Amritsar",
         address: "MBM Farms, GT Road, Amritsar, Punjab 143001",
@@ -426,10 +443,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "lotus";
     eyebrow = "Dhan Dhan Sri Guru Ram Das Ji & With Family Blessings";
     headline = "The Sacred Anand Karaj Ceremony";
-    weddingDateText = "October 24 – 25, 2026 • New Delhi, India";
+    weddingDateText = `${sched.twoDayRangeText} • New Delhi, India`;
     actionButtonText = "View Sacred Invitation 🌸";
     audioNotice = "Turn on audio for serene Gurbani Raag flute";
-    targetDate = "2026-10-25T10:00:00+05:30";
+    targetDate = sched.targetIso;
     venueCity = "New Delhi, India";
     religiousBlessingText = "“They are not said to be husband and wife, who merely sit together. Rather, they alone are called husband and wife, who have one soul in two bodies.”";
     groomTitle = "Son of Smt. Harpreet & Sardar Jagjit Singh Bindra";
@@ -441,7 +458,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-kurmai",
         title: "Kurmai & Family Welcome",
-        date: "Saturday, October 24, 2026",
+        date: sched.saturdayText,
         time: "11:00 AM onwards",
         venueName: "The Bindra Family Residence, Greater Kailash",
         address: "Greater Kailash II, New Delhi 110048",
@@ -453,7 +470,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-maiyan",
         title: "Maiyan & Sangeet Soirée",
-        date: "Saturday, October 24, 2026",
+        date: sched.saturdayText,
         time: "06:30 PM onwards",
         venueName: "The Roseate Greens, New Delhi",
         address: "NH-8, D Block, Samalkha, New Delhi 110037",
@@ -465,7 +482,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-anand-karaj",
         title: "The Sacred Anand Karaj (Four Laavan)",
-        date: "Sunday, October 25, 2026",
+        date: sched.sundayText,
         time: "09:30 AM (Asa Di Var) • 10:30 AM (Laavan)",
         venueName: "Gurdwara Sri Guru Singh Sabha",
         address: "Defence Colony, New Delhi 110024",
@@ -477,7 +494,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-reception",
         title: "Evening Wedding Banquet",
-        date: "Sunday, October 25, 2026",
+        date: sched.sundayText,
         time: "07:30 PM onwards",
         venueName: "The Ballroom, The Roseate New Delhi",
         address: "NH-8, D Block, Samalkha, New Delhi 110037",
@@ -495,10 +512,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "arch";
     eyebrow = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
     headline = "The Nikah & Walima Celebration";
-    weddingDateText = "December 05 – 06, 2026 • Hyderabad, Telangana";
+    weddingDateText = `${sched.twoDayRangeText} • Hyderabad, Telangana`;
     actionButtonText = "Unfold Royal Parchment 📜";
     audioNotice = "Turn on sound for traditional Arabian Oud & Santur";
-    targetDate = "2026-12-05T19:00:00+05:30";
+    targetDate = sched.targetIso;
     venueCity = "Hyderabad, Telangana, India";
     religiousBlessingText = "“And among His signs is that He created for you mates from among yourselves, that you may dwell in tranquility with them, and He has put love and mercy between your hearts.”";
     groomTitle = "Son of Begum Sultana & Nawabzada Farhan Ahmed";
@@ -510,7 +527,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-manjha",
         title: "Manjha & Mehendi Celebration",
-        date: "Saturday, December 05, 2026",
+        date: sched.saturdayText,
         time: "04:30 PM onwards",
         venueName: "The Jasmine Courtyard, Taj Falaknuma Palace",
         address: "Engine Bowli, Fatima Nagar, Falaknuma, Hyderabad 500053",
@@ -522,7 +539,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-nikah",
         title: "The Sacred Nikah Ceremony & Ijab-e-Qubool",
-        date: "Saturday, December 05, 2026",
+        date: sched.saturdayText,
         time: "08:00 PM onwards",
         venueName: "The Durbar Hall, Taj Falaknuma Palace",
         address: "Engine Bowli, Fatima Nagar, Falaknuma, Hyderabad 500053",
@@ -534,7 +551,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-walima",
         title: "Grand Walima Feast & Reception",
-        date: "Sunday, December 06, 2026",
+        date: sched.sundayText,
         time: "08:00 PM onwards",
         venueName: "The Grand Royal Banquets, Hyderabad",
         address: "Road No. 1, Banjara Hills, Hyderabad 500034",
@@ -552,10 +569,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "cathedral";
     eyebrow = "With The Grace & Love of God Almighty";
     headline = "The Holy Matrimony Celebration";
-    weddingDateText = "November 14 – 15, 2026 • Goa, India";
+    weddingDateText = `${sched.twoDayRangeText} • Goa, India`;
     actionButtonText = "Untie Ribbon & Enter 🕊️";
     audioNotice = "Turn on sound for classical cathedral choir & organ";
-    targetDate = "2026-11-14T16:00:00+05:30";
+    targetDate = sched.targetIso;
     venueCity = "Goa, India";
     religiousBlessingText = "“Love is patient, love is kind. It does not envy, it does not boast, it is not proud. Love never fails.” — 1 Corinthians 13:4-8";
     groomTitle = "Son of Mrs. Martha & Mr. Joseph D'Souza";
@@ -567,7 +584,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-rehearsal",
         title: "Rehearsal Dinner & Sundowner Toasts",
-        date: "Friday, November 13, 2026",
+        date: sched.fridayText,
         time: "06:30 PM onwards",
         venueName: "The Seaside Verandah, Heritage Villa",
         address: "Candolim Beach Road, North Goa 403515",
@@ -579,7 +596,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-nuptials",
         title: "The Holy Nuptials & Exchange of Vows",
-        date: "Saturday, November 14, 2026",
+        date: sched.saturdayText,
         time: "04:00 PM onwards",
         venueName: "Church of Our Lady of the Mount",
         address: "Old Goa Heritage Complex, Goa 403402",
@@ -591,7 +608,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-reception",
         title: "Banquet Reception, Toast & First Dance",
-        date: "Saturday, November 14, 2026",
+        date: sched.saturdayText,
         time: "07:00 PM onwards",
         venueName: "The Starlit Lawn, Taj Fort Aguada",
         address: "Sinquerim, Candolim, Goa 403515",
@@ -609,10 +626,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "gatefold";
     eyebrow = "Together with their families";
     headline = "The Wedding of Julian & Maya";
-    weddingDateText = "October 10, 2026 • Alibaug, Maharashtra";
+    weddingDateText = `${sched.singleDayText} • Alibaug, Maharashtra`;
     actionButtonText = "Open Editorial Suite 🏛️";
     audioNotice = "Turn on sound for contemporary ambient piano";
-    targetDate = "2026-10-10T17:00:00+05:30";
+    targetDate = sched.targetIso;
     venueCity = "Alibaug, Maharashtra, India";
     groomTitle = "Son of Smt. Anita & Mr. David Miller";
     groomBio = "An industrial designer drawn to clean lines, good coffee, and the quiet brilliance of Maya.";
@@ -623,7 +640,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-welcome",
         title: "Welcome Cocktails & Grazing Table",
-        date: "Saturday, October 10, 2026",
+        date: sched.saturdayText,
         time: "04:00 PM onwards",
         venueName: "The Glass Villa Pavilion, Alibaug",
         address: "Zirad, Alibaug, Maharashtra 402201",
@@ -635,7 +652,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-vows",
         title: "The Ceremony & Exchange of Vows",
-        date: "Saturday, October 10, 2026",
+        date: sched.saturdayText,
         time: "05:30 PM (At Sunset)",
         venueName: "The Reflection Pool Terrace, Alibaug",
         address: "Zirad, Alibaug, Maharashtra 402201",
@@ -647,7 +664,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-dinner",
         title: "Curated Dinner Soirée & Dancing",
-        date: "Saturday, October 10, 2026",
+        date: sched.saturdayText,
         time: "07:30 PM onwards",
         venueName: "The Courtyard Amphitheatre, Alibaug",
         address: "Zirad, Alibaug, Maharashtra 402201",
@@ -665,10 +682,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "floral";
     eyebrow = "Under the open sky and among the blossoms";
     headline = "A Botanical Garden Celebration";
-    weddingDateText = "September 19 – 20, 2026 • Coorg, Karnataka";
+    weddingDateText = `${sched.twoDayRangeText} • Coorg, Karnataka`;
     actionButtonText = "Bloom Invitation 🌿";
     audioNotice = "Turn on sound for acoustic guitar and birdsong";
-    targetDate = "2026-09-19T16:30:00+05:30";
+    targetDate = sched.targetIso;
     venueCity = "Coorg, Karnataka, India";
     groomTitle = "Son of Smt. Nalini & Mr. Thomas Wood";
     groomBio = "A landscape architect and naturalist who fell in love with Chloe's vibrant warmth and free spirit.";
@@ -679,7 +696,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-garden-welcome",
         title: "Botanical High Tea & Mimosas",
-        date: "Saturday, September 19, 2026",
+        date: sched.saturdayText,
         time: "03:30 PM onwards",
         venueName: "The Glasshouse Conservatory, Coorg",
         address: "Madikeri Estate Road, Coorg, Karnataka 571201",
@@ -691,7 +708,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-vows",
         title: "The Open Lawn Ceremony & Vows",
-        date: "Saturday, September 19, 2026",
+        date: sched.saturdayText,
         time: "05:00 PM (Golden Hour)",
         venueName: "The Wildflower Meadow, Coorg",
         address: "Madikeri Estate Road, Coorg, Karnataka 571201",
@@ -703,7 +720,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-starlit-dinner",
         title: "Starlit Long-Table Feast & Bonfire",
-        date: "Saturday, September 19, 2026",
+        date: sched.saturdayText,
         time: "07:30 PM onwards",
         venueName: "The Canopy Lawn & Coffee Grove",
         address: "Madikeri Estate Road, Coorg, Karnataka 571201",
@@ -721,10 +738,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "compass";
     eyebrow = "Your First Class Invitation & Boarding Pass";
     headline = "The Destination Wedding of Kabir & Natasha";
-    weddingDateText = "November 06 – 08, 2026 • South Goa, India";
+    weddingDateText = `${sched.threeDayRangeText} • South Goa, India`;
     actionButtonText = "Open Boarding Pass ✈️";
     audioNotice = "Turn on sound for sunset beach lounge beats";
-    targetDate = "2026-11-07T17:00:00+05:30";
+    targetDate = sched.targetIso;
     venueCity = "South Goa, India";
     groomTitle = "Son of Smt. Ritu & Mr. Sanjeev Mehra";
     groomBio = "A venture investor and avid surfer who found his greatest adventure and true home in Natasha.";
@@ -735,7 +752,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-sundowner",
         title: "Sunset Beach Welcome & Coconut Bar",
-        date: "Friday, November 06, 2026",
+        date: sched.fridayText,
         time: "05:00 PM onwards",
         venueName: "The Beach Shack, The Leela Goa",
         address: "Mobor Beach, Cavelossim, Goa 403731",
@@ -747,7 +764,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-beach-mehendi",
         title: "Coastal Mehendi & Pool Party",
-        date: "Saturday, November 07, 2026",
+        date: sched.saturdayText,
         time: "11:00 AM onwards",
         venueName: "The Lagoon Pavilion, The Leela Goa",
         address: "Mobor Beach, Cavelossim, Goa 403731",
@@ -759,7 +776,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-vows",
         title: "Oceanfront Sunset Vows & Pheras",
-        date: "Saturday, November 07, 2026",
+        date: sched.saturdayText,
         time: "05:15 PM (At Sunset)",
         venueName: "The Ocean View Mandap, The Leela Goa",
         address: "Mobor Beach, Cavelossim, Goa 403731",
@@ -771,7 +788,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-gala",
         title: "The Coastal Gala Night & Fire Dancers",
-        date: "Saturday, November 07, 2026",
+        date: sched.saturdayText,
         time: "08:30 PM onwards",
         venueName: "The Grand Coconut Grove, The Leela Goa",
         address: "Mobor Beach, Cavelossim, Goa 403731",
@@ -783,7 +800,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-brunch",
         title: "Farewell Champagne & Sunshine Brunch",
-        date: "Sunday, November 08, 2026",
+        date: sched.sundayText,
         time: "10:30 AM onwards",
         venueName: "The Riverside Terrace, The Leela Goa",
         address: "Mobor Beach, Cavelossim, Goa 403731",
@@ -801,10 +818,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "velvet";
     eyebrow = "Cordially request the pleasure of your company";
     headline = "A Black-Tie Wedding Gala";
-    weddingDateText = "December 30, 2026 • New Delhi, India";
+    weddingDateText = `${sched.singleDayText} • New Delhi, India`;
     actionButtonText = "Break The Wax Seal 🕯️";
     audioNotice = "Turn on sound for smooth jazz saxophone";
-    targetDate = "2026-12-30T19:00:00+05:30";
+    targetDate = sched.targetIso;
     venueCity = "New Delhi, India";
     groomTitle = "Son of Smt. Shobha & Mr. Arvind Nambiar";
     groomBio = "A criminal defense barrister whose sharp intellect is matched only by his deep devotion to Tara.";
@@ -815,7 +832,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-champagne",
         title: "Champagne Reception & Jazz Hour",
-        date: "Wednesday, December 30, 2026",
+        date: sched.saturdayText,
         time: "07:00 PM onwards",
         venueName: "The Grand Ballroom Foyer, The Imperial New Delhi",
         address: "Janpath, Connaught Place, New Delhi 110001",
@@ -827,7 +844,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-vows",
         title: "The Twilight Vows & Ceremony",
-        date: "Wednesday, December 30, 2026",
+        date: sched.saturdayText,
         time: "08:15 PM onwards",
         venueName: "The Glass Palm Court, The Imperial New Delhi",
         address: "Janpath, Connaught Place, New Delhi 110001",
@@ -839,7 +856,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-dinner",
         title: "Candlelit Gala Dinner & Midnight Toasts",
-        date: "Wednesday, December 30, 2026",
+        date: sched.saturdayText,
         time: "09:30 PM onwards",
         venueName: "The Royal Ballroom, The Imperial New Delhi",
         address: "Janpath, Connaught Place, New Delhi 110001",
@@ -857,10 +874,10 @@ export function createDefaultWeddingProject(
     culturalSymbol = "monogram";
     eyebrow = "Together with their families";
     headline = "A Celebration of Love & Destiny";
-    weddingDateText = "Saturday, September 19, 2026 • Lake Como, Italy";
+    weddingDateText = `${sched.saturdayText} • Lake Como, Italy`;
     actionButtonText = "Unfold Invitation Folio ✨";
     audioNotice = "Turn on sound for classical piano & strings";
-    targetDate = "2026-09-19T16:30:00+02:00";
+    targetDate = sched.targetIso;
     venueCity = "Villa Balbiano, Lake Como, Italy";
     religiousBlessingText = "“Two souls with but a single thought, two hearts that beat as one.” — John Keats";
     groomTitle = "Son of Lady Eleanor & Lord Arthur Sterling";
@@ -872,7 +889,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-welcome-soiree",
         title: "Sunset Welcome Soirée & Bellini Toast",
-        date: "Friday, September 18, 2026",
+        date: sched.fridayText,
         time: "06:00 PM onwards",
         venueName: "The Terrace Gardens, Villa Balbiano",
         address: "Piazza Carducci, Ossuccio, Lake Como, Italy",
@@ -884,7 +901,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-vows",
         title: "The Sacred Vows & Exchange of Rings",
-        date: "Saturday, September 19, 2026",
+        date: sched.saturdayText,
         time: "04:30 PM (At Golden Hour)",
         venueName: "The Lakeside Cypress Lawn, Villa Balbiano",
         address: "Piazza Carducci, Ossuccio, Lake Como, Italy",
@@ -896,7 +913,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-gala-dinner",
         title: "Grand Gala Dinner & Midnight Dance",
-        date: "Saturday, September 19, 2026",
+        date: sched.saturdayText,
         time: "07:30 PM onwards",
         venueName: "The Grand Marquee & Salone, Villa Balbiano",
         address: "Piazza Carducci, Ossuccio, Lake Como, Italy",
@@ -908,7 +925,7 @@ export function createDefaultWeddingProject(
       {
         id: "evt-brunch",
         title: "Farewell Champagne Brunch",
-        date: "Sunday, September 20, 2026",
+        date: sched.sundayText,
         time: "11:00 AM onwards",
         venueName: "The Lakefront Pergola, Grand Hotel Tremezzo",
         address: "Via Regina 8, Tremezzo, Lake Como, Italy",
@@ -999,7 +1016,7 @@ export function createDefaultWeddingProject(
               ceremonyVenueName: "The Heritage Haveli Gurdwara, Amritsar",
               ceremonyAddress: "GT Road, Amritsar, Punjab 143001",
               ceremonyTime: "10:30 AM (Baraat & Swagat) • 11:30 AM (Anand Karaj)",
-              ceremonyDate: "Sunday, December 21, 2026",
+              ceremonyDate: sched.sundayText,
               ceremonyMapsUrl: "https://maps.google.com/?q=Amritsar+Punjab",
               ceremonyReligiousQuote: "ਧਨੁ ਪਿਰੁ ਏਹਿ ਨ ਆਖੀਅਨਿ ਬਹਨਿ ਇਕਠੇ ਹੋਇ ॥ ਏਕ ਜੋਤਿ ਦੁਇ ਮੂਰਤੀ ਧਨੁ ਪਿਰੁ ਕਹੀਐ ਸੋਇ ॥",
               ceremonyDescription: "The sacred Four Laavan uniting two souls into one light in the divine presence of Sri Guru Granth Sahib Ji.",
@@ -1022,7 +1039,7 @@ export function createDefaultWeddingProject(
               ceremonyVenueName: "Gurdwara Sri Guru Singh Sabha",
               ceremonyAddress: "Defence Colony, New Delhi 110024",
               ceremonyTime: "09:30 AM (Asa Di Var) • 10:30 AM (Anand Karaj)",
-              ceremonyDate: "Sunday, October 25, 2026",
+              ceremonyDate: sched.sundayText,
               ceremonyMapsUrl: "https://maps.google.com/?q=Gurdwara+Defence+Colony+Delhi",
               ceremonyReligiousQuote: "ਧਨੁ ਪਿਰੁ ਏਹਿ ਨ ਆਖੀਅਨਿ ਬਹਨਿ ਇਕਠੇ ਹੋਇ ॥ ਏਕ ਜੋਤਿ ਦੁਇ ਮੂਰਤੀ ਧਨੁ ਪਿਰੁ ਕਹੀਐ ਸੋਇ ॥",
               ceremonyDescription: "The sacred Anand Karaj ceremony with Four Laavan uniting two souls in eternal spiritual devotion.",
@@ -1122,7 +1139,7 @@ export function createDefaultWeddingProject(
       config: {
         headline: "Will You Celebrate With Us? 💌",
         subtext: "Your gracious presence and blessings will make our celebrations truly unforgettable. Please confirm your attendance below.",
-        rsvpDeadlineText: "Kindly RSVP by November 15, 2026",
+        rsvpDeadlineText: `Kindly RSVP by ${sched.rsvpDeadlineDateText}`,
         enableMealPreferences: true,
         enablePlusOnes: true,
         enableBlessings: true,
@@ -1179,7 +1196,7 @@ export function createDefaultWeddingProject(
       weddingDate: weddingDateText,
       venueCity,
       collection: collectionKey,
-      rsvpDeadline: "November 15, 2026",
+      rsvpDeadline: sched.rsvpDeadlineDateText,
       guestCountEstimate: 250,
     },
     theme: defaultTheme as any,

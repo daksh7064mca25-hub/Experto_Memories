@@ -65,7 +65,7 @@ export function LoveBookChapterMemories({
       ];
 
   return (
-    <div className="relative w-full h-full flex flex-col justify-between p-4 sm:p-7 md:p-8 font-serif text-stone-900 select-text overflow-y-auto">
+    <div className="relative w-full h-full flex flex-col justify-start gap-2 p-4 sm:p-7 md:p-8 font-serif text-stone-900 select-text overflow-y-auto">
       {/* CHAPTER HEADER */}
       <div className="mb-3 sm:mb-4">
         <div className="flex items-center gap-2 mb-1">

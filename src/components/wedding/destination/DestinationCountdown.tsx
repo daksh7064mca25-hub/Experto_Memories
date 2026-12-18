@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { Clock, Calendar, Sparkles } from "lucide-react";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const DEST_EVERGREEN_TARGET = getEvergreenWeddingSchedule(56, "+05:30", "17:00:00").targetIso;
 
 interface DestinationCountdownProps {
   targetDate?: string;
@@ -12,7 +15,7 @@ interface DestinationCountdownProps {
 }
 
 export const DestinationCountdown: React.FC<DestinationCountdownProps> = ({
-  targetDate = "2026-11-07T17:00:00+05:30",
+  targetDate = DEST_EVERGREEN_TARGET,
   headline = "Counting The Moments To Paradise ⏳",
   subtext = "Until the auspicious hour when Kabir and Natasha unite their lives by the Arabian Sea.",
   venueCity = "South Goa, India",

@@ -6,6 +6,9 @@ import { HinduMandirOpening } from "./sections/HinduMandirOpening";
 import { HinduEditorialInvitation } from "./sections/HinduEditorialInvitation";
 import { getWeddingTheme } from "./weddingThemes";
 import { Volume2, VolumeX } from "lucide-react";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const HINDU_SCHED = getEvergreenWeddingSchedule(7, "+05:30", "18:00:00");
 
 interface Props {
   project: WebsiteProjectData;
@@ -36,9 +39,9 @@ export const HinduWeddingExperience: React.FC<Props> = ({ project, previewMode =
   const brideName = coupleSec?.config?.brideName || project.partner1Name || "Priya";
   const groomName = coupleSec?.config?.groomName || project.partner2Name || "Akshar";
   const coupleNames = `${groomName} & ${brideName}`;
-  const weddingDateText = openingSec?.config?.weddingDateText || "Sunday, 18 October 2026 • New Delhi";
+  const weddingDateText = openingSec?.config?.weddingDateText || `${HINDU_SCHED.sundayText} • New Delhi`;
   const venueCity = countdownSec?.config?.venueCity || "New Delhi, India";
-  const targetDate = countdownSec?.config?.targetDate || "2026-10-18T18:00:00+05:30";
+  const targetDate = countdownSec?.config?.targetDate || HINDU_SCHED.targetIso;
 
   const handleOpenInvitation = () => {
     setInvitationOpened(true);
@@ -77,7 +80,7 @@ export const HinduWeddingExperience: React.FC<Props> = ({ project, previewMode =
         <button
           type="button"
           onClick={toggleMusic}
-          className={`fixed bottom-6 right-6 z-40 p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
+          className={`em-floating-audio p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
             isPlayingMusic
               ? "bg-[#C5A36A] text-white border-[#D4AF37] shadow-[0_0_20px_rgba(197,163,106,0.6)]"
               : "bg-white/95 text-[#3E141B] border-[#C5A36A]/40"

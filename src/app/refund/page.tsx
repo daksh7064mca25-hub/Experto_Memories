@@ -1,4 +1,5 @@
 import { PublicHeader } from "@/components/navigation/PublicHeader";
+import { BusinessIdentityNotice } from "@/components/legal/BusinessIdentityNotice";
 import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, RefreshCw, CheckCircle2, AlertCircle, HelpCircle } from "lucide-react";
@@ -18,7 +19,7 @@ export default function RefundPolicyPage() {
       <PublicHeader />
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-6 py-12 sm:py-16 space-y-12">
+      <main className="max-w-4xl mx-auto px-5 sm:px-6 pt-10 pb-24 sm:py-16 space-y-12">
         {/* Title Header */}
         <div className="space-y-4 border-b border-[#EAE3D9] pb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#541D2B]/8 text-[#541D2B] border border-[#541D2B]/15 text-[11px] font-mono font-bold uppercase tracking-wider">
@@ -39,6 +40,8 @@ export default function RefundPolicyPage() {
             <strong>Our Commitment to Fairness:</strong> ExpertoMemories operates on complete transparency. Because you can design, personalize, and preview 100% of your website before paying a single rupee, you always know exactly what your published experience looks like.
           </p>
         </div>
+
+        <BusinessIdentityNotice />
 
         {/* Section 1: Pre-Payment Guarantee */}
         <section className="space-y-4">

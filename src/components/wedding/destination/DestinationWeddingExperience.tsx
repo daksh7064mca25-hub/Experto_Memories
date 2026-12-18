@@ -16,6 +16,9 @@ import { DestinationClosingSection } from "./DestinationClosingSection";
 import { getWeddingTheme } from "../weddingThemes";
 import { ExpertoMemoriesBrandSignature } from "@/components/common/ExpertoMemoriesBrandSignature";
 import { Volume2, VolumeX, Compass, Calendar, MapPin, Sparkles, Navigation } from "lucide-react";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const DEST_EVERGREEN = getEvergreenWeddingSchedule(56, "+05:30", "17:00:00");
 
 interface Props {
   project: WebsiteProjectData;
@@ -50,7 +53,7 @@ export const DestinationWeddingExperience: React.FC<Props> = ({
   const groomName = coupleSec?.config?.groomName || project.partner2Name || "Kabir";
   const coupleNames = `${brideName} & ${groomName}`;
   const weddingDateText =
-    openingSec?.config?.weddingDateText || "November 06 – 08, 2026 • South Goa, India";
+    openingSec?.config?.weddingDateText || `${DEST_EVERGREEN.threeDayRangeText} • South Goa, India`;
   const venueCity = countdownSec?.config?.venueCity || "South Goa, India";
   const venueName =
     travelSec?.config?.venueName ||
@@ -120,7 +123,7 @@ export const DestinationWeddingExperience: React.FC<Props> = ({
         <button
           type="button"
           onClick={toggleMusic}
-          className={`fixed bottom-6 right-6 z-40 p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
+          className={`em-floating-audio p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
             isPlayingMusic
               ? "bg-[#D4AF37] text-[#0A1826] border-[#F5D061] shadow-[0_0_20px_rgba(212,175,55,0.6)]"
               : "bg-white/95 text-[#0A1826] border-[#D4AF37]/40 shadow-lg"

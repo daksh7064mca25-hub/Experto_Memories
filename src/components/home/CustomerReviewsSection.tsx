@@ -155,25 +155,27 @@ export function CustomerReviewsSection() {
           <div className="inline-flex items-center gap-2">
             <span className="w-4 h-[1px] bg-[#C5A36A]" />
             <span className="text-[11px] font-sans font-semibold tracking-[0.2em] uppercase text-[#541D2B]">
-              Real Celebrations
+              {hasGenuineReviews ? "Customer Reviews" : "Sample Stories Showcase"}
             </span>
             <span className="w-4 h-[1px] bg-[#C5A36A]" />
           </div>
 
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#211715]">
-            Loved by Our Customers
+            {hasGenuineReviews ? "Loved by Our Customers" : "Sample Celebration Stories"}
           </h2>
 
           <p className="text-sm sm:text-base text-[#57534E] font-normal leading-relaxed">
-            Real stories. Real celebrations. Real experiences.
+            {hasGenuineReviews
+              ? "Verified stories shared by ExpertoMemories customers."
+              : "Illustrative example stories showing how personalised gifts feel in practice."}
           </p>
 
           {/* Illustrative Reviews Disclosure (Visible on Both Mobile & Desktop) */}
           {isIllustrative && !hasGenuineReviews && (
             <div className="pt-1">
-              <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-sans font-medium text-[#78716C] bg-white/80 border border-[#E0D8CB] px-3.5 py-1 rounded-full shadow-2xs text-center">
+              <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-sans font-medium text-[#57534E] bg-white/90 border border-[#D8CEBF] px-3.5 py-1.5 rounded-full shadow-2xs text-center">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#C5A36A] shrink-0" />
-                <span>Illustrative Customer Stories • Sample Reviews, Not Verified Testimonials</span>
+                <span>Sample Stories &bull; Illustrative Examples, Not Verified Customer Testimonials</span>
               </span>
             </div>
           )}

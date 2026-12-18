@@ -2,6 +2,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { getPlatformSettings } from "@/models/PlatformSettings";
 import { CatalogueProduct } from "@/models/CatalogueProduct";
 import { CATALOG_PRODUCTS } from "@/config/products";
+import { CENTRAL_PRICING } from "@/config/central-pricing";
 
 export interface OccasionPricingInfo {
   id: string;
@@ -60,24 +61,22 @@ export async function getEffectivePricing(occasionOrSlug?: string): Promise<{
   } catch (err) {
     console.warn("Failed to load PlatformSettings in getEffectivePricing, using defaults:", err);
     settings = {
-      basePrice: 999,
-      customDomainPrice: 1200,
-      currency: "INR",
-      hostingDurationMonths: 12,
-      renewalPolicy:
-        "1 Year hosting included. Annual hosting renewal applies thereafter. Custom domain renewal after Year 1 is managed directly by you with your domain registrar.",
-      cnameTarget: "cname.expertomemories.shop",
+      basePrice: CENTRAL_PRICING.basePrice,
+      customDomainPrice: CENTRAL_PRICING.customDomainPrice,
+      currency: CENTRAL_PRICING.currency,
+      hostingDurationMonths: CENTRAL_PRICING.hostingDurationMonths,
+      renewalPolicy: CENTRAL_PRICING.renewalPolicyFull,
+      cnameTarget: CENTRAL_PRICING.cnameTarget,
+      paymentMethodsAllowed: CENTRAL_PRICING.paymentMethodsAllowed,
     };
   }
 
-  const basePrice = settings.basePrice || 999;
-  const customDomainPrice = settings.customDomainPrice || 1200;
-  const currency = settings.currency || "INR";
-  const hostingDurationMonths = settings.hostingDurationMonths || 12;
-  const renewalPolicy =
-    settings.renewalPolicy ||
-    "1 Year hosting included. Annual hosting renewal applies thereafter. Custom domain renewal after Year 1 is managed directly by you with your domain registrar.";
-  const cnameTarget = settings.cnameTarget || "cname.expertomemories.shop";
+  const basePrice = settings.basePrice || CENTRAL_PRICING.basePrice;
+  const customDomainPrice = settings.customDomainPrice || CENTRAL_PRICING.customDomainPrice;
+  const currency = settings.currency || CENTRAL_PRICING.currency;
+  const hostingDurationMonths = settings.hostingDurationMonths || CENTRAL_PRICING.hostingDurationMonths;
+  const renewalPolicy = settings.renewalPolicy || CENTRAL_PRICING.renewalPolicyFull;
+  const cnameTarget = settings.cnameTarget || CENTRAL_PRICING.cnameTarget;
 
   let dbProducts: any[] = [];
   try {
@@ -111,7 +110,9 @@ export async function getEffectivePricing(occasionOrSlug?: string): Promise<{
 
     // Register by slug, occasionType, and product ID for seamless lookup
     occasionPrices[def.slug.toLowerCase()] = price;
-    occasionPrices[def.occasionType.toLowerCase()] = price;
+    if (occasionPrices[def.occasionType.toLowerCase()] === undefined) {
+      occasionPrices[def.occasionType.toLowerCase()] = price;
+    }
     occasionPrices[def.id.toLowerCase()] = price;
 
     products.push({

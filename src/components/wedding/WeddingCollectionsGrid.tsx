@@ -7,6 +7,8 @@ import { Sparkles, Filter, Check } from "lucide-react";
 
 interface Props {
   templates: CatalogueTemplate[];
+  weddingPrice?: number;
+  weddingOriginalPrice?: number;
 }
 
 type CulturalFilter =
@@ -30,7 +32,7 @@ const FILTER_TABS: { id: CulturalFilter; label: string; count?: number }[] = [
   { id: "destination", label: "Destination & Coastal" },
 ];
 
-export function WeddingCollectionsGrid({ templates }: Props) {
+export function WeddingCollectionsGrid({ templates, weddingPrice, weddingOriginalPrice }: Props) {
   const [activeFilter, setActiveFilter] = useState<CulturalFilter>("all");
 
   const filteredTemplates = useMemo(() => {
@@ -106,7 +108,12 @@ export function WeddingCollectionsGrid({ templates }: Props) {
       {/* Luxury Stationery Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
         {filteredTemplates.map((template) => (
-          <WeddingStationeryCard key={template.id} template={template} />
+          <WeddingStationeryCard
+            key={template.id}
+            template={template}
+            price={weddingPrice}
+            originalPrice={weddingOriginalPrice}
+          />
         ))}
       </div>
     </div>

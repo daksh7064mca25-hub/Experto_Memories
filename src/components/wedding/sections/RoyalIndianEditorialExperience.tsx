@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { WebsiteProjectData, WebsiteSectionData } from "@/types/website";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const ROYAL_SCHED = getEvergreenWeddingSchedule(0, "+05:30", "17:30:00");
 import {
   Sparkles,
   Calendar,
@@ -94,7 +97,7 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
 
   useEffect(() => {
     const calculateTime = () => {
-      const target = new Date(targetDate || "2026-12-14T17:30:00+05:30").getTime();
+      const target = new Date(targetDate || ROYAL_SCHED.targetIso).getTime();
       const now = new Date().getTime();
       const diff = target - now;
 
@@ -295,7 +298,7 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
     {
       id: "evt-haldi",
       title: "Haldi & Phoolon Ki Holi",
-      date: "Sunday, December 14, 2026",
+      date: ROYAL_SCHED.saturdayText,
       time: "10:30 AM onwards",
       venueName: "The Sunlit Courtyard, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",
@@ -306,7 +309,7 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
     {
       id: "evt-mehendi",
       title: "Royal Mehendi & Henna Soiree",
-      date: "Sunday, December 14, 2026",
+      date: ROYAL_SCHED.saturdayText,
       time: "03:00 PM onwards",
       venueName: "The Heritage Verandah, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",
@@ -317,7 +320,7 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
     {
       id: "evt-sangeet",
       title: "Grand Sangeet & Cocktail Night",
-      date: "Sunday, December 14, 2026",
+      date: ROYAL_SCHED.saturdayText,
       time: "07:00 PM onwards",
       venueName: "The Royal Ballroom, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",
@@ -328,7 +331,7 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
     {
       id: "evt-wedding",
       title: "The Royal Wedding & Pheras",
-      date: "Monday, December 15, 2026",
+      date: ROYAL_SCHED.sundayText,
       time: "04:30 PM (Baraat) • 06:00 PM (Pheras)",
       venueName: "The Heritage Mandap Lawn, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",
@@ -339,7 +342,7 @@ export const RoyalIndianEditorialExperience: React.FC<Props> = ({
     {
       id: "evt-reception",
       title: "Royal Gala Dinner & Reception",
-      date: "Monday, December 15, 2026",
+      date: ROYAL_SCHED.sundayText,
       time: "08:30 PM onwards",
       venueName: "The Palatial Amphitheatre, Fairmont Jaipur",
       address: "Riico Industrial Area, Kukas, Jaipur, Rajasthan 302028",

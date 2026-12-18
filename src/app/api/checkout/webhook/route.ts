@@ -148,11 +148,25 @@ export async function POST(req: Request) {
       order.projectId = project._id as any;
 
       if (project && project._id) {
+        const now = new Date();
+        const hostingMonths = project.hostingDurationMonths || 12;
+        const hostingExpiresAt =
+          project.hostingExpiresAt ||
+          new Date(now.getTime() + hostingMonths * 30 * 24 * 3600 * 1000);
+        const canAutoPublish = project.slug
+          ? await projectService.isSlugAvailable(project.slug, project._id)
+          : false;
+
         const projectUpdates: any = {
           paymentStatus: "paid",
-          paidAt: new Date(),
+          paidAt: project.paidAt || now,
           paymentMethod: "razorpay",
+          hostingExpiresAt,
         };
+        if (canAutoPublish && project.status !== "published") {
+          projectUpdates.status = "published";
+          projectUpdates.publishedAt = project.publishedAt || now;
+        }
         if (order.customerId && !project.customerId) {
           projectUpdates.customerId = order.customerId;
         }
@@ -259,11 +273,25 @@ export async function POST(req: Request) {
       order.projectId = project._id as any;
 
       if (project && project._id) {
+        const now = new Date();
+        const hostingMonths = project.hostingDurationMonths || 12;
+        const hostingExpiresAt =
+          project.hostingExpiresAt ||
+          new Date(now.getTime() + hostingMonths * 30 * 24 * 3600 * 1000);
+        const canAutoPublish = project.slug
+          ? await projectService.isSlugAvailable(project.slug, project._id)
+          : false;
+
         const projectUpdates: any = {
           paymentStatus: "paid",
-          paidAt: new Date(),
+          paidAt: project.paidAt || now,
           paymentMethod: "razorpay",
+          hostingExpiresAt,
         };
+        if (canAutoPublish && project.status !== "published") {
+          projectUpdates.status = "published";
+          projectUpdates.publishedAt = project.publishedAt || now;
+        }
         if (order.customerId && !project.customerId) {
           projectUpdates.customerId = order.customerId;
         }

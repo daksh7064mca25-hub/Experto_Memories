@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import { Calendar, Clock, MapPin, Sparkles, Music, Heart, Sun, PartyPopper, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
 import { WeddingEventData } from "@/types/website";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const DEST_SCHED = getEvergreenWeddingSchedule(56, "+05:30", "17:00:00");
 
 interface DestinationItineraryProps {
   events?: WeddingEventData[];
@@ -21,7 +24,7 @@ export const DestinationItinerary: React.FC<DestinationItineraryProps> = ({
     {
       id: "evt-sundowner",
       title: "Sunset Beach Welcome & Coconut Bar",
-      date: "Friday, November 06, 2026",
+      date: DEST_SCHED.fridayText,
       time: "05:00 PM onwards",
       venueName: "The Beach Shack, The Leela Goa",
       address: "Mobor Beach, Cavelossim, Goa 403731",
@@ -33,7 +36,7 @@ export const DestinationItinerary: React.FC<DestinationItineraryProps> = ({
     {
       id: "evt-beach-mehendi",
       title: "Coastal Mehendi & Pool Party",
-      date: "Saturday, November 07, 2026",
+      date: DEST_SCHED.saturdayText,
       time: "11:00 AM onwards",
       venueName: "The Lagoon Pavilion, The Leela Goa",
       address: "Mobor Beach, Cavelossim, Goa 403731",
@@ -45,7 +48,7 @@ export const DestinationItinerary: React.FC<DestinationItineraryProps> = ({
     {
       id: "evt-vows",
       title: "Oceanfront Sunset Vows & Pheras",
-      date: "Saturday, November 07, 2026",
+      date: DEST_SCHED.saturdayText,
       time: "05:15 PM (At Sunset)",
       venueName: "The Ocean View Mandap, The Leela Goa",
       address: "Mobor Beach, Cavelossim, Goa 403731",
@@ -57,7 +60,7 @@ export const DestinationItinerary: React.FC<DestinationItineraryProps> = ({
     {
       id: "evt-gala",
       title: "The Coastal Gala Night & Fire Dancers",
-      date: "Saturday, November 07, 2026",
+      date: DEST_SCHED.saturdayText,
       time: "08:30 PM onwards",
       venueName: "The Grand Coconut Grove, The Leela Goa",
       address: "Mobor Beach, Cavelossim, Goa 403731",
@@ -69,7 +72,7 @@ export const DestinationItinerary: React.FC<DestinationItineraryProps> = ({
     {
       id: "evt-brunch",
       title: "Farewell Champagne & Sunshine Brunch",
-      date: "Sunday, November 08, 2026",
+      date: DEST_SCHED.sundayText,
       time: "10:30 AM onwards",
       venueName: "The Riverside Terrace, The Leela Goa",
       address: "Mobor Beach, Cavelossim, Goa 403731",

@@ -21,7 +21,7 @@ export function LoveRenderer({ project, previewMode = false, viewport }: Props) 
   return (
     <div
       key={replayKey}
-      className="relative min-h-screen w-full flex flex-col items-center justify-between select-none overflow-x-hidden"
+      className="relative min-h-full flex-1 w-full flex flex-col items-center justify-between select-none overflow-x-hidden"
       style={{
         background:
           "radial-gradient(circle at 50% 28%, #FFFDF9 0%, #FDF4ED 40%, #F8E8DF 75%, #F0D9CD 100%)",
@@ -67,7 +67,11 @@ export function LoveRenderer({ project, previewMode = false, viewport }: Props) 
       />
 
       {/* MAIN INTERACTIVE DIGITAL LOVE BOOK */}
-      <main className="relative z-10 w-full flex-1 flex flex-col items-center justify-center py-4 sm:py-8 px-1 sm:px-4">
+      <main
+        className={`relative z-10 w-full flex-1 flex flex-col items-center justify-center px-1 sm:px-4 ${
+          previewMode ? "py-3 sm:py-6" : "pt-3 pb-16 sm:pt-5 sm:pb-16"
+        }`}
+      >
         <LoveBookEngine
           key={`${viewport || "responsive"}-${replayKey}`}
           project={project}

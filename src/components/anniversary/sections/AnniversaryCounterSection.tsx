@@ -276,13 +276,14 @@ export function AnniversaryCounterSection({
   anniversaryDate,
   partner1Name = "Olivia",
   partner2Name = "Liam",
-}: Props) {
+  initialNowMs,
+}: Props & { initialNowMs?: number }) {
   const effectiveStartDateStr =
     config.relationshipStartDate !== undefined
       ? config.relationshipStartDate
       : relationshipStartDate ?? anniversaryDate ?? "October 14, 2021";
 
-  const [nowMs, setNowMs] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState<number | null>(initialNowMs ?? null);
 
   useEffect(() => {
     let timer: NodeJS.Timeout | null = null;

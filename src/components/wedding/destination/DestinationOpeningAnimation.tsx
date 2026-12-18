@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Plane, Compass, Sparkles, MapPin, Calendar, ChevronRight, Volume2, VolumeX } from "lucide-react";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const DEST_EVERGREEN_DATE = getEvergreenWeddingSchedule(56, "+05:30", "17:00:00");
 
 interface DestinationOpeningAnimationProps {
   config: {
@@ -36,7 +39,7 @@ export const DestinationOpeningAnimation: React.FC<DestinationOpeningAnimationPr
   const timerRef = useRef<NodeJS.Timeout[]>([]);
 
   const coupleNames = config.coupleNames || "Kabir & Natasha";
-  const weddingDateText = config.weddingDateText || "November 06 – 08, 2026 • South Goa, India";
+  const weddingDateText = config.weddingDateText || `${DEST_EVERGREEN_DATE.threeDayRangeText} • South Goa, India`;
   const venueCity = config.venueCity || "South Goa, India";
   const monogram = config.monogram || "K & N";
 

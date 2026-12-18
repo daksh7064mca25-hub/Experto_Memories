@@ -31,6 +31,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     }
 
+    if (!user.passwordHash) {
+      return NextResponse.json(
+        { error: "This account uses Google or OTP sign-in. Use Google Sign-In, Email OTP, or Forgot Password." },
+        { status: 401 }
+      );
+    }
+
     const isMatch = await comparePassword(validated.password, user.passwordHash);
     if (!isMatch) {
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });

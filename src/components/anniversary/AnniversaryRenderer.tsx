@@ -32,9 +32,10 @@ import { ExpertoMemoriesBrandSignature } from "@/components/common/ExpertoMemori
 interface Props {
   project: WebsiteProjectData;
   previewMode?: boolean;
+  initialNowMs?: number;
 }
 
-export function AnniversaryRenderer({ project, previewMode = false }: Props) {
+export function AnniversaryRenderer({ project, previewMode = false, initialNowMs }: Props) {
   const [replayKey, setReplayKey] = useState(0);
   // In editor preview mode, start with envelope open so creator can immediately see content
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(previewMode);
@@ -110,6 +111,7 @@ export function AnniversaryRenderer({ project, previewMode = false }: Props) {
             partner1Name={partner1}
             partner2Name={partner2}
             theme={theme}
+            initialNowMs={initialNowMs}
           />
         );
       case "anniversary_reasons":

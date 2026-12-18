@@ -16,6 +16,7 @@ import {
   Gift,
 } from "lucide-react";
 import { EnrichedGiftTemplate, GiftCategoryFilter } from "@/config/gift-presentation";
+import { CENTRAL_PRICING, getCentralOccasionPricing } from "@/config/central-pricing";
 
 export type RelationshipCategoryFilter =
   | "all"
@@ -185,16 +186,12 @@ export function GiftCatalogGrid({
           const { presentation } = template;
           const { badgeStyle } = presentation;
 
-          // Pricing calculation
-          const pricingInfo = productsPricing.find(
-            (p) => p.slug === template.slug || p.occasionType === template.occasionType
-          );
-          const displayPrice =
-            pricingInfo?.price ??
-            occasionPrices[template.occasionType] ??
-            template.price;
-          const originalPrice =
-            pricingInfo?.originalPrice ?? template.originalPrice;
+          const resolvedPricing = getCentralOccasionPricing(template.occasionType, {
+            occasionPrices,
+            products: productsPricing,
+          });
+          const displayPrice = resolvedPricing.price;
+          const originalPrice = resolvedPricing.originalPrice;
 
           return (
             <article
@@ -291,21 +288,31 @@ export function GiftCatalogGrid({
               {/* CARD FOOTER: 7. PRICING & 8. ACTION BUTTONS */}
               <div className="p-6 pt-4 bg-white flex flex-col gap-3">
                 {/* 7. PRICE & HOSTING BADGE */}
-                <div className="flex items-baseline justify-between">
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-serif text-2xl font-bold text-stone-900">
-                      ₹{displayPrice}
-                    </span>
-                    {originalPrice && originalPrice > displayPrice && (
-                      <span className="text-xs text-stone-400 line-through">
-                        ₹{originalPrice}
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-serif text-2xl font-bold text-stone-900 tabular-nums">
+                        ₹{displayPrice.toLocaleString("en-IN")}
                       </span>
-                    )}
+                      {originalPrice > displayPrice && (
+                        <span className="text-xs text-[#6B625B] line-through tabular-nums">
+                          ₹{originalPrice.toLocaleString("en-IN")}
+                        </span>
+                      )}
+                      <span className="text-[11px] text-stone-600 font-medium">
+                        {CENTRAL_PRICING.gstNote}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#541D2B] font-semibold">
+                      +₹{CENTRAL_PRICING.customDomainPrice.toLocaleString("en-IN")} custom domain
+                    </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
-                    <CheckCircle2 size={11} className="text-emerald-600" />
-                    <span>1 Year Free Hosting</span>
-                  </span>
+                  <p className="text-[11px] text-stone-600 leading-snug">
+                    {CENTRAL_PRICING.hostingSummary} &middot;{" "}
+                    <Link href="/faq#hosting-expiry" className="text-[#541D2B] font-semibold underline">
+                      What happens on expiry
+                    </Link>
+                  </p>
                 </div>
 
                 {/* 8. ACTION BUTTONS (Preview Experience & Create Gift) */}

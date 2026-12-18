@@ -49,7 +49,7 @@ export function BirthdayInvitationSection({
       {/* Decorative Badge */}
       <div className="mb-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-serif font-bold tracking-wide backdrop-blur-md bg-white/80 border border-amber-200/80 shadow-sm text-amber-900 animate-bounce">
         <Sparkles size={13} className="text-amber-500" />
-        <span>A Special Surprise For You</span>
+        <span>{config.headline || "A Special Surprise For You"}</span>
         <Sparkles size={13} className="text-amber-500" />
       </div>
 
@@ -81,23 +81,23 @@ export function BirthdayInvitationSection({
           <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-amber-400/30 via-rose-400/30 to-pink-400/30 blur-xl opacity-75 group-hover:opacity-100 transition-opacity animate-pulse" />
 
           {/* Gift Box Container */}
-          <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-gradient-to-tr from-amber-500 via-rose-500 to-pink-500 p-1 shadow-2xl shadow-rose-500/30 flex flex-col items-center justify-center text-white overflow-hidden">
-            {/* Ribbon Horiz */}
-            <div className="absolute inset-x-0 h-7 bg-amber-300/90 shadow-sm z-10 flex items-center justify-center">
-              <span className="text-[10px] font-mono tracking-widest text-amber-950 font-bold uppercase">
-                {isOpened ? "UNWRAPPED ✨" : "TAP TO OPEN"}
-              </span>
-            </div>
-            {/* Ribbon Vert */}
-            <div className="absolute inset-y-0 w-7 bg-amber-300/90 shadow-sm z-10" />
+          <div className="relative w-48 h-48 sm:w-52 sm:h-52 rounded-3xl bg-gradient-to-tr from-amber-500 via-rose-500 to-pink-500 p-1 shadow-2xl shadow-rose-500/30 flex flex-col items-center justify-center text-white overflow-hidden">
+            {/* Ribbon Horiz & Vert */}
+            <div className="absolute inset-x-0 h-6 bg-amber-300/85 shadow-sm z-10 pointer-events-none" />
+            <div className="absolute inset-y-0 w-6 bg-amber-300/85 shadow-sm z-10 pointer-events-none" />
+
+            {/* Unobscured Top Pill */}
+            <span className="relative z-30 mb-2 px-3 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px] font-mono tracking-widest font-bold uppercase shadow-sm">
+              {isOpened ? "UNWRAPPED ✨" : "TAP TO OPEN"}
+            </span>
 
             {/* Gift Icon / Bow */}
-            <div className="relative z-20 w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/40 shadow-inner group-hover:rotate-6 transition-transform">
-              <Gift size={40} className="text-white drop-shadow-md" />
+            <div className="relative z-20 w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-white/25 backdrop-blur-md flex items-center justify-center border border-white/40 shadow-inner group-hover:rotate-6 transition-transform">
+              <Gift size={34} className="text-white drop-shadow-md" />
             </div>
 
             {/* Tap instruction */}
-            <div className="absolute bottom-3 z-20 text-[11px] font-serif font-semibold text-amber-100">
+            <div className="relative z-30 mt-2.5 text-[11px] font-serif font-semibold text-amber-50 px-2">
               {config.envelopePrompt || "Tap to Unbox Your Gift 🎁"}
             </div>
           </div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CATALOGUE_TEMPLATES } from "@/config/catalog";
 import { getEffectivePricing } from "@/lib/pricing";
+import { CENTRAL_PRICING, getCentralOccasionPricing } from "@/config/central-pricing";
 import { PublicHeader } from "@/components/navigation/PublicHeader";
 import { CrossCategoryDiscovery } from "@/components/navigation/CrossCategoryDiscovery";
 import {
@@ -146,33 +147,43 @@ export default async function BirthdaysDiscoveryPage() {
               </div>
 
               {/* Price & Action Row */}
-              <div className="p-6 pt-4 flex items-center justify-between gap-3 bg-white">
+              <div className="p-6 pt-4 flex flex-col gap-3 bg-white">
                 {(() => {
-                  const pricingInfo = productsPricing.find(
-                    (p) => p.slug === template.slug || p.occasionType === template.occasionType
-                  );
-                  const displayPrice = pricingInfo?.price ?? occasionPrices[template.occasionType] ?? template.price;
-                  const originalPrice = pricingInfo?.originalPrice ?? template.originalPrice;
+                  const resolved = getCentralOccasionPricing("birthday", {
+                    occasionPrices,
+                    products: productsPricing,
+                  });
+                  const displayPrice = resolved.price;
+                  const originalPrice = resolved.originalPrice;
                   return (
-                    <div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="font-serif text-xl font-bold text-stone-900">
-                          ₹{displayPrice}
-                        </span>
-                        {originalPrice && originalPrice > displayPrice && (
-                          <span className="text-xs text-stone-400 line-through">
-                            ₹{originalPrice}
+                    <div className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-serif text-xl font-bold text-stone-900 tabular-nums">
+                            ₹{displayPrice.toLocaleString("en-IN")}
                           </span>
-                        )}
+                          {originalPrice > displayPrice && (
+                            <span className="text-xs text-[#6B625B] line-through tabular-nums">
+                              ₹{originalPrice.toLocaleString("en-IN")}
+                            </span>
+                          )}
+                          <span className="text-[11px] text-stone-600">{CENTRAL_PRICING.gstNote}</span>
+                        </div>
+                        <span className="text-[10px] font-mono text-[#541D2B] font-semibold">
+                          +₹{CENTRAL_PRICING.customDomainPrice.toLocaleString("en-IN")} custom domain
+                        </span>
                       </div>
-                      <span className="text-[10px] text-emerald-700 font-semibold">
-                        1 Year Free Hosting Included
-                      </span>
+                      <p className="text-[11px] text-stone-600">
+                        {CENTRAL_PRICING.hostingSummary} &middot;{" "}
+                        <Link href="/faq#hosting-expiry" className="text-[#541D2B] font-semibold underline">
+                          What happens on expiry
+                        </Link>
+                      </p>
                     </div>
                   );
                 })()}
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-end gap-2">
                   <Link
                     href={template.demoUrl}
                     className="p-2.5 rounded-xl border border-stone-300 text-stone-700 hover:border-[#541D2B] hover:text-[#541D2B] transition"

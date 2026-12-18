@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { WebsiteProjectData, WebsiteSectionData } from "@/types/website";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const HINDU_SCHED = getEvergreenWeddingSchedule(7, "+05:30", "18:00:00");
 import {
   Sparkles,
   Calendar,
@@ -89,7 +92,7 @@ export const HinduEditorialInvitation: React.FC<Props> = ({
 
   useEffect(() => {
     const calculateTime = () => {
-      const target = new Date(targetDate || "2026-10-18T18:00:00+05:30").getTime();
+      const target = new Date(targetDate || HINDU_SCHED.targetIso).getTime();
       const now = new Date().getTime();
       const diff = Math.max(0, target - now);
 
@@ -131,7 +134,7 @@ export const HinduEditorialInvitation: React.FC<Props> = ({
     (e.title && e.title.toLowerCase().includes("haldi"))
   ) || {
     title: "Haldi & Phoolon Ki Holi",
-    date: "Friday, 16 October 2026",
+    date: HINDU_SCHED.fridayText,
     time: "10.00 Onwards",
     venueName: "The Sunlit Courtyard, The Leela Palace",
     address: "Diplomatic Enclave, Chanakyapuri, New Delhi 110023",
@@ -146,7 +149,7 @@ export const HinduEditorialInvitation: React.FC<Props> = ({
     (e.title && e.title.toLowerCase().includes("henna"))
   ) || {
     title: "Mehendi & Henna Soiree",
-    date: "Friday, 16 October 2026",
+    date: HINDU_SCHED.fridayText,
     time: "15.00 Onwards",
     venueName: "The Royal Verandah, The Leela Palace",
     address: "Diplomatic Enclave, Chanakyapuri, New Delhi 110023",
@@ -161,7 +164,7 @@ export const HinduEditorialInvitation: React.FC<Props> = ({
     (e.title && e.title.toLowerCase().includes("ring"))
   ) || {
     title: "Ring Ceremony & Sangeet",
-    date: "Saturday, 17 October 2026",
+    date: HINDU_SCHED.saturdayText,
     time: "18.30 Onwards",
     venueName: "The Royal Ballroom, The Leela Palace",
     address: "Diplomatic Enclave, Chanakyapuri, New Delhi 110023",
@@ -176,7 +179,7 @@ export const HinduEditorialInvitation: React.FC<Props> = ({
     (e.title && (e.title.toLowerCase().includes("vivah") || e.title.toLowerCase().includes("wedding") || e.title.toLowerCase().includes("phera")))
   ) || {
     title: "Shubh Vivah & Saptapadi",
-    date: "Sunday, 18 October 2026",
+    date: HINDU_SCHED.sundayText,
     time: "16.30 (Baraat) • 18.00 (Pheras)",
     venueName: "The Heritage Mandap Lawn, The Leela Palace",
     address: "Diplomatic Enclave, Chanakyapuri, New Delhi 110023",
@@ -191,7 +194,7 @@ export const HinduEditorialInvitation: React.FC<Props> = ({
     (e.title && e.title.toLowerCase().includes("dinner"))
   ) || {
     title: "Grand Reception & Gala Dinner",
-    date: "Sunday, 18 October 2026",
+    date: HINDU_SCHED.sundayText,
     time: "20.00 Onwards",
     venueName: "Grand Ballroom, The Leela Palace",
     address: "Diplomatic Enclave, Chanakyapuri, New Delhi 110023",

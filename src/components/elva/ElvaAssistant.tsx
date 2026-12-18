@@ -40,7 +40,7 @@ export function ElvaAssistant() {
     createInitialConversationState(pageContext, INITIAL_PRICING)
   );
 
-  // Show gentle one-time session intro bubble after first paint
+  // Show gentle one-time session intro bubble after delay, then auto-dismiss cleanly
   useEffect(() => {
     if (!pageContext.shouldShow || typeof window === "undefined") return;
     try {
@@ -50,10 +50,21 @@ export function ElvaAssistant() {
       return;
     }
 
-    const timer = setTimeout(() => {
+    let autoHideTimer: ReturnType<typeof setTimeout> | null = null;
+    const showTimer = setTimeout(() => {
       setShowIntroBubble(true);
-    }, 900);
-    return () => clearTimeout(timer);
+      autoHideTimer = setTimeout(() => {
+        setShowIntroBubble(false);
+        try {
+          sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
+        } catch {}
+      }, 5000);
+    }, 5000);
+
+    return () => {
+      clearTimeout(showTimer);
+      if (autoHideTimer) clearTimeout(autoHideTimer);
+    };
   }, [pageContext.shouldShow]);
 
   // Lazily fetch authoritative live pricing when the user opens Elva (avoids redundant calls on every page load)

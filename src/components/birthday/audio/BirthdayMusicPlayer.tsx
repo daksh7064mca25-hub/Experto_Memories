@@ -78,7 +78,7 @@ export function BirthdayMusicPlayer({ audioSettings, previewMode = false }: Prop
   if (!isEnabled) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)]">
+    <div className="em-floating-audio max-w-[calc(100vw-2rem)]">
       <div
         onClick={togglePlay}
         role="button"

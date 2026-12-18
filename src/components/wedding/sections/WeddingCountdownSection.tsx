@@ -4,6 +4,9 @@ import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { WeddingCountdownConfig } from "@/types/website";
 import { WeddingThemeStyles } from "../weddingThemes";
 import { Calendar, MapPin, Sparkles, Heart } from "lucide-react";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const COUNTDOWN_FALLBACK_TARGET = getEvergreenWeddingSchedule(7, "+05:30", "18:00:00").targetIso;
 
 const emptySubscribe = () => () => {};
 
@@ -31,7 +34,7 @@ export const WeddingCountdownSection: React.FC<Props> = ({ config, theme }) => {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {
-    const target = new Date(config.targetDate || "2026-11-28T18:00:00+05:30").getTime();
+    const target = new Date(config.targetDate || COUNTDOWN_FALLBACK_TARGET).getTime();
 
     const calculate = () => {
       const now = new Date().getTime();

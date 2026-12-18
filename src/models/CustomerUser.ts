@@ -2,9 +2,15 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface ICustomerUserDoc extends Document {
   email: string;
-  passwordHash: string;
+  passwordHash?: string;
   name: string;
   phone?: string;
+  authProvider?: "password" | "google" | "otp";
+  googleId?: string;
+  otpCodeHash?: string;
+  otpExpiresAt?: Date;
+  resetTokenHash?: string;
+  resetTokenExpiresAt?: Date;
   isSuspended?: boolean;
   suspendedAt?: Date;
   suspendedReason?: string;
@@ -24,7 +30,8 @@ const CustomerUserSchema = new Schema<ICustomerUserDoc>(
     },
     passwordHash: {
       type: String,
-      required: true,
+      required: false,
+      default: "",
     },
     name: {
       type: String,
@@ -34,6 +41,27 @@ const CustomerUserSchema = new Schema<ICustomerUserDoc>(
     phone: {
       type: String,
       trim: true,
+    },
+    authProvider: {
+      type: String,
+      enum: ["password", "google", "otp"],
+      default: "password",
+    },
+    googleId: {
+      type: String,
+      trim: true,
+    },
+    otpCodeHash: {
+      type: String,
+    },
+    otpExpiresAt: {
+      type: Date,
+    },
+    resetTokenHash: {
+      type: String,
+    },
+    resetTokenExpiresAt: {
+      type: Date,
     },
     isSuspended: {
       type: Boolean,

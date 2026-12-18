@@ -115,7 +115,7 @@ export default async function WeddingCollectionDemoPage({ params, searchParams }
   const isPreviewOpened = search?.opened === "true";
 
   return (
-    <div className="relative">
+    <div data-demo-page="true" className="relative pb-20 sm:pb-0">
       <WeddingDemoHeader currentCollection={normalizedCollection} />
       <WeddingRenderer project={demoProject} previewMode={isPreviewOpened} />
     </div>

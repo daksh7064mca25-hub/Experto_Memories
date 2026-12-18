@@ -112,7 +112,11 @@ export async function proxy(request: NextRequest) {
   }
 
   // 2. CUSTOMER ROUTES: /dashboard, /dashboard/*, /editor, /editor/*
-  if (pathname.startsWith("/dashboard") || pathname.startsWith("/editor")) {
+  // Allow unauthenticated guests to access /dashboard/create and /editor/guest for free draft & preview
+  const isGuestAccessibleStudioRoute =
+    pathname === "/dashboard/create" || pathname === "/editor/guest";
+
+  if (!isGuestAccessibleStudioRoute && (pathname.startsWith("/dashboard") || pathname.startsWith("/editor"))) {
     const customerCookie = request.cookies.get(AUTH_CUSTOMER_COOKIE)?.value;
     if (!customerCookie) {
       const loginUrl = request.nextUrl.clone();

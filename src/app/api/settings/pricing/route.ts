@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getEffectivePricing } from "@/lib/pricing";
+import { CENTRAL_PRICING } from "@/config/central-pricing";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -37,22 +38,19 @@ export async function GET() {
       {
         success: true,
         pricing: {
-          basePrice: 999,
-          customDomainPrice: 1200,
-          currency: "INR",
-          hostingDurationMonths: 12,
-          renewalPolicy:
-            "1 Year hosting included. Annual hosting renewal applies thereafter. Custom domain renewal after Year 1 is managed directly by you with your domain registrar.",
-          cnameTarget: "cname.expertomemories.shop",
-          occasionPrices: {
-            anniversary: 299,
-            apology: 349,
-            birthday: 351,
-            love: 349,
-            wedding: 999,
-          },
-          products: [],
-          paymentMethodsAllowed: "both",
+          basePrice: CENTRAL_PRICING.basePrice,
+          customDomainPrice: CENTRAL_PRICING.customDomainPrice,
+          currency: CENTRAL_PRICING.currency,
+          hostingDurationMonths: CENTRAL_PRICING.hostingDurationMonths,
+          renewalPolicy: CENTRAL_PRICING.renewalPolicyFull,
+          cnameTarget: CENTRAL_PRICING.cnameTarget,
+          occasionPrices: { ...CENTRAL_PRICING.occasionPrices },
+          products: CENTRAL_PRICING.products.map((p) => ({
+            ...p,
+            isCustomPrice: false,
+            isActive: true,
+          })),
+          paymentMethodsAllowed: CENTRAL_PRICING.paymentMethodsAllowed,
         },
       },
       {

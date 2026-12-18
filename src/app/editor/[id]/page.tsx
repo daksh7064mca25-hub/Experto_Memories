@@ -43,6 +43,12 @@ import { THEMES } from "@/config/themes";
 import { ANNIVERSARY_THEMES, getThemeConfig } from "@/config/anniversary-themes";
 import { LOVE_THEMES } from "@/config/love-themes";
 import { MediaUploader } from "@/components/studio/editor/MediaUploader";
+import {
+  buildGuestDraftProject,
+  clearGuestDraft,
+  loadGuestDraft,
+  saveGuestDraft,
+} from "@/lib/guest-draft";
 
 const RendererLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-[#FAF5F0] text-stone-500 font-serif text-xs">
@@ -168,8 +174,13 @@ export default function CustomerVisualEditorPage({ params }: Props) {
       : "") ||
     "";
 
+  const isGuestMode = id === "guest";
+  const [guestGoogleEnabled, setGuestGoogleEnabled] = useState(false);
   const [project, setProject] = useState<WebsiteProjectData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [isGuestAuthModalOpen, setIsGuestAuthModalOpen] = useState(false);
+  const [guestAuthIntent, setGuestAuthIntent] = useState<"claim" | "publish">("publish");
+  const [isClaimingGuestDraft, setIsClaimingGuestDraft] = useState(false);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [viewport, setViewport] = useState<"mobile" | "desktop">("mobile");
   const [activeEditorTab, setActiveEditorTab] = useState<
@@ -293,11 +304,102 @@ export default function CustomerVisualEditorPage({ params }: Props) {
     return () => window.removeEventListener("preview-opening", handlePreviewOpening);
   }, []);
 
-  // Fetch initial project
+  // Fetch initial project (or initialize/claim guest draft from localStorage)
   useEffect(() => {
     const load = async () => {
       try {
         setLoadError(null);
+
+        if (isGuestMode) {
+          const existingDraft =
+            loadGuestDraft() ||
+            buildGuestDraftProject({
+              title: "My Personalized Gift",
+              occasionType: "love",
+              recipientName: "My Love",
+              senderName: "Forever Yours",
+              theme: "burgundy-velvet",
+            });
+          saveGuestDraft(existingDraft);
+
+          const urlParams =
+            typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+          const actionParam = urlParams?.get("action");
+
+          fetch("/api/auth/customer/providers", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((pData) => {
+              if (pData && typeof pData.googleEnabled === "boolean") {
+                setGuestGoogleEnabled(pData.googleEnabled);
+              }
+            })
+            .catch(() => {});
+
+          // If signed in and returning to /editor/guest?action=claim|publish, auto-sync to cloud
+          try {
+            const meRes = await fetch("/api/auth/customer/me", {
+              credentials: "include",
+              cache: "no-store",
+            });
+            const meData = await meRes.json().catch(() => null);
+            if (meData?.authenticated && (actionParam === "claim" || actionParam === "publish")) {
+              setIsClaimingGuestDraft(true);
+              const createRes = await fetch("/api/projects", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                  title: existingDraft.title,
+                  occasionType: existingDraft.occasionType,
+                  recipientName: existingDraft.recipientName,
+                  senderName: existingDraft.senderName,
+                  partner1Name: existingDraft.partner1Name,
+                  partner2Name: existingDraft.partner2Name,
+                  anniversaryDate: existingDraft.anniversaryDate,
+                  birthdayDate: existingDraft.birthdayDate,
+                  recipientType: existingDraft.recipientType,
+                  subcategoryId: existingDraft.subcategoryId,
+                  weddingDetails: existingDraft.weddingDetails,
+                  theme: existingDraft.theme,
+                }),
+              });
+              const createData = await createRes.json().catch(() => null);
+              if (createRes.ok && createData?.project?._id) {
+                const newId = createData.project._id;
+                const { _id: _omitId, slug: _omitSlug, ...syncPayload } = existingDraft as any;
+                await fetch(`/api/projects/${newId}`, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  credentials: "include",
+                  body: JSON.stringify({
+                    ...syncPayload,
+                    slug: createData.project.slug,
+                  }),
+                });
+                clearGuestDraft();
+                router.replace(
+                  actionParam === "publish" ? `/editor/${newId}?openPublish=1` : `/editor/${newId}`
+                );
+                return;
+              }
+              setIsClaimingGuestDraft(false);
+            }
+          } catch {
+            setIsClaimingGuestDraft(false);
+          }
+
+          projectRef.current = existingDraft;
+          undoStackRef.current = [];
+          lastUndoGroupRef.current = null;
+          if (undoGroupTimerRef.current) clearTimeout(undoGroupTimerRef.current);
+          setUndoCount(0);
+          setProject(existingDraft);
+          if (existingDraft.sections && existingDraft.sections.length > 0) {
+            setSelectedSectionId((prev) => prev || existingDraft.sections[0].id);
+          }
+          return;
+        }
+
         const res = await fetch(`/api/projects/${id}`, { credentials: "include" });
         if (res.status === 401) {
           router.push(`/customer/login?redirect=/editor/${id}&reason=session_expired`);
@@ -317,13 +419,19 @@ export default function CustomerVisualEditorPage({ params }: Props) {
         if (data.project.sections && data.project.sections.length > 0) {
           setSelectedSectionId((prev) => prev || data.project.sections[0].id);
         }
+        if (typeof window !== "undefined") {
+          const openPub = new URLSearchParams(window.location.search).get("openPublish");
+          if (openPub === "1" && data.project.paymentStatus !== "paid") {
+            setIsPricingModalOpen(true);
+          }
+        }
       } catch (err) {
         console.error("Failed to load project:", err);
         setLoadError("Network error loading website project. Please retry.");
       }
     };
     load();
-  }, [id, router]);
+  }, [id, isGuestMode, router]);
 
   const scrollSectionIntoView = (sectionId: string) => {
     try {
@@ -343,8 +451,14 @@ export default function CustomerVisualEditorPage({ params }: Props) {
     }
   };
 
-  // Debounced autosave
+  // Debounced autosave (localStorage for guest drafts, cloud API for authenticated accounts)
   const triggerAutosave = (updatedProj: WebsiteProjectData) => {
+    if (isGuestMode) {
+      const ok = saveGuestDraft(updatedProj);
+      setSaveStatus(ok ? "saved" : "error");
+      return;
+    }
+
     setSaveStatus("unsaved");
     if (saveTimerRef.current) {
       clearTimeout(saveTimerRef.current);
@@ -373,6 +487,13 @@ export default function CustomerVisualEditorPage({ params }: Props) {
 
   const handleManualSave = async () => {
     if (!project) return;
+    if (isGuestMode) {
+      saveGuestDraft(project);
+      setSaveStatus("saved");
+      setGuestAuthIntent("claim");
+      setIsGuestAuthModalOpen(true);
+      return;
+    }
     if (saveTimerRef.current) {
       clearTimeout(saveTimerRef.current);
     }
@@ -553,6 +674,13 @@ export default function CustomerVisualEditorPage({ params }: Props) {
   const handleTogglePublish = async () => {
     if (!project) return;
 
+    if (isGuestMode) {
+      saveGuestDraft(project);
+      setGuestAuthIntent("publish");
+      setIsGuestAuthModalOpen(true);
+      return;
+    }
+
     // If unpaid, trigger payment/publishing modal
     if (project.paymentStatus !== "paid") {
       setIsPricingModalOpen(true);
@@ -632,10 +760,12 @@ export default function CustomerVisualEditorPage({ params }: Props) {
     );
   }
 
-  if (!project) {
+  if (isClaimingGuestDraft || !project) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-rose-50/40 text-rose-500 font-serif">
-        Loading Visual Studio Editor...
+      <div className="min-h-screen flex items-center justify-center bg-rose-50/40 text-rose-600 font-serif text-sm p-6 text-center">
+        {isClaimingGuestDraft
+          ? "Saving your draft to your ExpertoMemories cloud account..."
+          : "Loading Visual Studio Editor..."}
       </div>
     );
   }
@@ -700,9 +830,9 @@ export default function CustomerVisualEditorPage({ params }: Props) {
       <header className="h-16 bg-white border-b border-stone-200 px-2 sm:px-4 flex items-center justify-between shrink-0 z-30">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Link
-            href="/dashboard"
+            href={isGuestMode ? "/dashboard/create" : "/dashboard"}
             className="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center"
-            title="Return to Customer Dashboard"
+            title={isGuestMode ? "Back to Gift Creation" : "Return to Customer Dashboard"}
           >
             <ArrowLeft size={18} />
           </Link>
@@ -789,14 +919,24 @@ export default function CustomerVisualEditorPage({ params }: Props) {
           >
             <Save size={13} className={saveStatus === "saving" ? "animate-spin text-amber-500" : "text-stone-500"} />
             <span className="hidden sm:inline">
-              {saveStatus === "saving" ? "Saving..." : saveStatus === "unsaved" ? "Save Now" : "Saved"}
+              {isGuestMode
+                ? "Save to Cloud"
+                : saveStatus === "saving"
+                ? "Saving..."
+                : saveStatus === "unsaved"
+                ? "Save Now"
+                : "Saved"}
             </span>
           </button>
 
           {/* Autosave Status */}
           <div className="text-[11px] font-mono text-stone-500 hidden md:block">
             {saveStatus === "saving" && <span className="text-amber-600 animate-pulse">Saving...</span>}
-            {saveStatus === "saved" && <span className="text-emerald-600">Saved ✓</span>}
+            {saveStatus === "saved" && (
+              <span className="text-emerald-600">
+                {isGuestMode ? "Saved on device ✓" : "Saved ✓"}
+              </span>
+            )}
             {saveStatus === "unsaved" && <span className="text-stone-400">Unsaved</span>}
             {saveStatus === "error" && <span className="text-rose-600">Save Failed</span>}
           </div>
@@ -2089,6 +2229,48 @@ export default function CustomerVisualEditorPage({ params }: Props) {
               ) : (
                 <ApologyRenderer key={openingPreviewKey} project={project} previewMode={false} />
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GUEST CLOUD SAVE / PUBLISH AUTHENTICATION MODAL */}
+      {isGuestAuthModalOpen && (
+        <div
+          className="fixed inset-0 z-[90] bg-stone-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setIsGuestAuthModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-stone-200 space-y-5 text-center font-sans"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-[#541D2B]/10 text-[#541D2B] flex items-center justify-center mx-auto">
+              <ShieldCheck size={24} />
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+                {guestAuthIntent === "publish"
+                  ? "Sign In to Publish Live"
+                  : "Save Your Draft to Cloud"}
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                Your edits and photos are safely saved on this device. Sign in or create a free ExpertoMemories account now — your gift draft will sync automatically right back into the studio.
+              </p>
+            </div>
+            <div className="space-y-2.5 pt-1">
+              <Link
+                href={`/customer/login?redirect=${encodeURIComponent(`/editor/guest?action=${guestAuthIntent}`)}`}
+                className="w-full py-3.5 px-5 rounded-full font-serif font-bold text-xs sm:text-sm bg-[#541D2B] hover:bg-[#3E131E] text-white shadow-lg flex items-center justify-center gap-2 transition"
+              >
+                <span>{guestGoogleEnabled ? "Continue with Email / Google" : "Continue with Email"}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setIsGuestAuthModalOpen(false)}
+                className="w-full py-2.5 rounded-full text-xs font-semibold text-stone-600 hover:bg-stone-100 transition"
+              >
+                Keep Editing as Guest
+              </button>
             </div>
           </div>
         </div>

@@ -62,7 +62,7 @@ export function LoveBookChapterBegan({
   const primaryPhoto = items.find((i) => i.photoUrl)?.photoUrl || items[0]?.photoUrl;
 
   return (
-    <div className="relative w-full h-full flex flex-col justify-between p-4 sm:p-7 md:p-8 font-serif text-stone-900 select-text overflow-y-auto">
+    <div className="relative w-full h-full flex flex-col justify-start gap-2 p-4 sm:p-7 md:p-8 font-serif text-stone-900 select-text overflow-y-auto">
       {/* VINTAGE POSTAGE STAMP IN TOP RIGHT CORNER */}
       <div className="absolute top-3 right-4 sm:top-5 sm:right-6 pointer-events-none select-none z-10 flex items-center gap-1.5">
         {/* Postmark cancellation mark (circular stamp with wavy lines) */}

@@ -2,6 +2,9 @@
 
 import React, { useState } from "react";
 import { Plane, Compass, Sparkles, User, Calendar, MapPin, Share2, Check, Download, Bookmark } from "lucide-react";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const DEST_YEAR = getEvergreenWeddingSchedule(56, "+05:30", "17:00:00").year;
 
 interface DestinationBoardingPassProps {
   groomName: string;
@@ -177,7 +180,7 @@ export const DestinationBoardingPass: React.FC<DestinationBoardingPassProps> = (
           <div className="mt-3 sm:mt-5 pt-2.5 sm:pt-3 border-t border-dashed border-stone-300 flex items-center justify-between gap-2 overflow-hidden">
             <div className="flex items-center gap-1 font-mono tracking-widest text-[8px] sm:text-[9px] text-stone-400 truncate">
               <span className="truncate">||||||| | ||||| |||| | |||||||| || |</span>
-              <span className="hidden sm:inline font-mono">EM-DEST-2026</span>
+              <span className="hidden sm:inline font-mono">EM-DEST-{DEST_YEAR}</span>
             </div>
             <span className="text-[8px] sm:text-[9px] font-mono text-[#A47E3B] uppercase tracking-wider shrink-0">
               OFFICIALLY ISSUED

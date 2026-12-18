@@ -1,5 +1,8 @@
 import { WebsiteProjectData, AnniversaryThemeId } from "@/types/website";
 import { createDefaultAnniversaryProject } from "./anniversary-template";
+import { getAnniversaryMilestoneStats } from "@/lib/evergreen-dates";
+
+const DEMO_ANNIV_STATS = getAnniversaryMilestoneStats("October 14, 2021");
 
 export const ANNIVERSARY_DEMO_PROJECT_BASE: WebsiteProjectData = {
   ...createDefaultAnniversaryProject("demo-anniversary", "Sophia", "Lucas"),
@@ -13,7 +16,7 @@ export const ANNIVERSARY_DEMO_PROJECT_BASE: WebsiteProjectData = {
   theme: "pink-paradise",
   anniversaryDate: "October 14th",
   relationshipStartDate: "October 14, 2021",
-  yearsTogether: 3,
+  yearsTogether: DEMO_ANNIV_STATS.completedYears,
 };
 
 /**

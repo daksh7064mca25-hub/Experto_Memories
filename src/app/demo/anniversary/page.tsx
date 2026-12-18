@@ -1,6 +1,7 @@
 import { Metadata, Viewport } from "next";
 import { AnniversaryDemoExperience } from "@/components/anniversary/AnniversaryDemoExperience";
 import { AnniversaryThemeId } from "@/types/website";
+import { getServerSnapshotMs } from "@/lib/evergreen-dates";
 
 interface Props {
   searchParams: Promise<{
@@ -38,6 +39,8 @@ const VALID_THEMES: AnniversaryThemeId[] = [
   "sunset-love",
 ];
 
+export const dynamic = "force-dynamic";
+
 export default async function AnniversaryDemoPage({ searchParams }: Props) {
   const { theme, embed } = await searchParams;
 
@@ -47,7 +50,14 @@ export default async function AnniversaryDemoPage({ searchParams }: Props) {
       : "pink-paradise";
 
   const isEmbedded = embed === "true";
+  const initialNowMs = getServerSnapshotMs();
 
-  return <AnniversaryDemoExperience initialTheme={validTheme} isEmbedded={isEmbedded} />;
+  return (
+    <AnniversaryDemoExperience
+      initialTheme={validTheme}
+      isEmbedded={isEmbedded}
+      initialNowMs={initialNowMs}
+    />
+  );
 }
 

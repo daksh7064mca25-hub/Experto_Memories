@@ -5,6 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { WebsiteProjectData } from "@/types/website";
 import { ExpertoMemoriesBrandSignature } from "@/components/common/ExpertoMemoriesBrandSignature";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const LUXURY_SCHED = getEvergreenWeddingSchedule(70, "+02:00", "16:30:00");
 import {
   Volume2,
   VolumeX,
@@ -63,9 +66,9 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
   const groomName = coupleSec?.config?.groomName || project.partner2Name || "Alexander";
   const coupleNames = `${brideName} & ${groomName}`;
   const weddingDateText =
-    openingSec?.config?.weddingDateText || "Saturday, September 19, 2026 • Lake Como, Italy";
+    openingSec?.config?.weddingDateText || `${LUXURY_SCHED.saturdayText} • Lake Como, Italy`;
   const venueCity = countdownSec?.config?.venueCity || "Villa Balbiano, Lake Como, Italy";
-  const targetDateStr = countdownSec?.config?.targetDate || "2026-09-19T16:30:00+02:00";
+  const targetDateStr = countdownSec?.config?.targetDate || LUXURY_SCHED.targetIso;
 
   // Monogram
   const brideInitial = brideName.charAt(0).toUpperCase() || "S";
@@ -178,7 +181,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
       {
         id: "evt-welcome-soiree",
         title: "Sunset Welcome Soirée & Bellini Toast",
-        date: "Friday, September 18, 2026",
+        date: LUXURY_SCHED.fridayText,
         time: "06:00 PM onwards",
         venueName: "The Terrace Gardens, Villa Balbiano",
         address: "Piazza Carducci, Ossuccio, Lake Como, Italy",
@@ -191,7 +194,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
       {
         id: "evt-vows",
         title: "The Sacred Vows & Exchange of Rings",
-        date: "Saturday, September 19, 2026",
+        date: LUXURY_SCHED.saturdayText,
         time: "04:30 PM (At Golden Hour)",
         venueName: "The Lakeside Cypress Lawn, Villa Balbiano",
         address: "Piazza Carducci, Ossuccio, Lake Como, Italy",
@@ -204,7 +207,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
       {
         id: "evt-gala-dinner",
         title: "Grand Gala Dinner & Midnight Dance",
-        date: "Saturday, September 19, 2026",
+        date: LUXURY_SCHED.saturdayText,
         time: "07:30 PM onwards",
         venueName: "The Grand Marquee & Salone, Villa Balbiano",
         address: "Piazza Carducci, Ossuccio, Lake Como, Italy",
@@ -217,7 +220,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
       {
         id: "evt-brunch",
         title: "Farewell Champagne Brunch",
-        date: "Sunday, September 20, 2026",
+        date: LUXURY_SCHED.sundayText,
         time: "11:00 AM onwards",
         venueName: "The Lakefront Pergola, Grand Hotel Tremezzo",
         address: "Via Regina 8, Tremezzo, Lake Como, Italy",
@@ -335,7 +338,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
         <button
           type="button"
           onClick={toggleMusic}
-          className={`fixed bottom-6 right-6 z-40 p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
+          className={`em-floating-audio p-3.5 rounded-full border shadow-2xl backdrop-blur-md transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer ${
             isPlayingMusic
               ? "bg-[#D4AF37] text-[#1A140F] border-[#E8D49E] shadow-[0_0_25px_rgba(212,175,55,0.6)]"
               : "bg-[#1E1712]/90 text-[#FAF5ED] border-[#D4AF37]/40"
@@ -513,7 +516,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
 
             <div className="inline-flex items-center gap-2 text-xs text-stone-300 font-sans">
               <Calendar size={13} className="text-[#D4AF37]" />
-              <span>Saturday, September 19, 2026 &bull; Lake Como, Italy</span>
+              <span>{LUXURY_SCHED.saturdayText} &bull; Lake Como, Italy</span>
             </div>
           </div>
         </section>
@@ -832,7 +835,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
               Confirm Your Attendance
             </h2>
             <p className="text-sm text-stone-400 font-serif italic max-w-md mx-auto">
-              Please respond by August 15, 2026 to ensure our culinary and concierge teams prepare for your stay.
+              Please respond by {LUXURY_SCHED.rsvpDeadlineDateText} to ensure our culinary and concierge teams prepare for your stay.
             </p>
           </div>
 
@@ -1057,7 +1060,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
               {monogram}
             </div>
             <p className="font-serif italic text-stone-300">
-              {coupleNames} &bull; September 19, 2026 &bull; Villa Balbiano, Lake Como
+              {coupleNames} &bull; {LUXURY_SCHED.singleDayText} &bull; Villa Balbiano, Lake Como
             </p>
             <ExpertoMemoriesBrandSignature />
           </div>

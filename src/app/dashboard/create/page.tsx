@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { ALL_THEME_IDS } from "@/lib/validations/project.schema";
 import { normalizeWeddingCollection } from "@/config/wedding-template";
+import { buildGuestDraftProject, saveGuestDraft } from "@/lib/guest-draft";
 
 export const WEDDING_COLLECTION_OPTIONS = [
   {
@@ -247,10 +248,16 @@ function CreateCustomerWebsiteInner() {
     validOccasion === "wedding" ? initialWeddingOption.theme : initialMeta.defaultTheme
   );
   const [loading, setLoading] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [productVisibility, setProductVisibility] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
+    fetch("/api/auth/customer/me", { credentials: "include", cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setIsAuthenticated(Boolean(d?.authenticated)))
+      .catch(() => setIsAuthenticated(false));
+
     fetch("/api/settings/pricing", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
@@ -338,7 +345,30 @@ function CreateCustomerWebsiteInner() {
     setLoading(true);
     setErrorMsg("");
 
+    const launchGuestEditor = () => {
+      const guestDraft = buildGuestDraftProject({
+        title: title.trim() || `${finalRecipient}'s Gift Website`,
+        occasionType,
+        recipientName: finalRecipient,
+        senderName: finalSender,
+        partner1Name: partner1Name.trim() || finalRecipient,
+        partner2Name: partner2Name.trim() || finalSender,
+        anniversaryDate: anniversaryDate.trim() || undefined,
+        birthdayDate: birthdayDate.trim() || undefined,
+        recipientType: occasionType === "birthday" ? recipientType : undefined,
+        subcategoryId: occasionType === "wedding" ? weddingCollection : undefined,
+        theme,
+      });
+      saveGuestDraft(guestDraft);
+      router.push("/editor/guest");
+    };
+
     try {
+      if (isAuthenticated !== true) {
+        launchGuestEditor();
+        return;
+      }
+
       const res = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -366,6 +396,11 @@ function CreateCustomerWebsiteInner() {
         credentials: "include",
       });
 
+      if (res.status === 401) {
+        launchGuestEditor();
+        return;
+      }
+
       const data = await res.json();
       if (!res.ok || !data.project) {
         throw new Error(data.error || "Failed to create gift website");
@@ -380,13 +415,13 @@ function CreateCustomerWebsiteInner() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full font-sans">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 sm:py-10 w-full font-sans">
       <Link
-        href="/dashboard"
-        className="inline-flex items-center gap-1.5 text-xs text-stone-500 hover:text-stone-800 font-serif mb-6 transition-colors"
+        href={isAuthenticated ? "/dashboard" : "/"}
+        className="inline-flex items-center gap-1.5 text-xs text-stone-600 hover:text-stone-900 font-serif mb-6 transition-colors"
       >
         <ChevronLeft size={14} />
-        <span>Back to My Websites</span>
+        <span>{isAuthenticated ? "Back to My Websites" : "Back to Showcase"}</span>
       </Link>
 
       {/* Main Header */}
@@ -399,7 +434,7 @@ function CreateCustomerWebsiteInner() {
           Create Your Personalized Gift Website
         </h1>
         <p className="text-sm sm:text-base text-stone-600 mt-2 max-w-2xl leading-relaxed">
-          Choose the occasion you are celebrating, add your names, and start creating something unforgettable. Customize and preview everything for free before publishing.
+          No account required to start. Choose an occasion, add names and photos, and preview live for free — sign in only when you want to save to cloud or publish.
         </p>
       </div>
 
@@ -957,8 +992,8 @@ function CreateCustomerWebsiteInner() {
 
           {/* Action Row */}
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-stone-100">
-            <span className="text-[11px] text-stone-500 font-serif text-center sm:text-left">
-              ✓ Free to create &bull; Free to preview on mobile &amp; desktop &bull; No payment required upfront
+            <span className="text-[11px] text-stone-600 font-serif text-center sm:text-left">
+              ✓ No sign-up required to start &bull; Auto-saves on your device &bull; Free mobile &amp; desktop preview
             </span>
 
             <button

@@ -72,6 +72,55 @@ export function MediaUploader({
 
     const contentType = file.type || (isAudio ? "audio/mpeg" : "image/jpeg");
 
+    // 1b. Guest local preview image compression helper (keeps guest drafts lightweight in localStorage)
+    const compressGuestImageToDataUrl = (imgFile: File): Promise<string> =>
+      new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image"));
+        reader.onload = () => {
+          const img = new window.Image();
+          img.onerror = () => reject(new Error("Invalid image format"));
+          img.onload = () => {
+            const maxDim = 960;
+            const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              resolve(String(reader.result || ""));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(imgFile);
+      });
+
+    // If explicitly in guest draft mode, store image locally for instant free preview without auth wall
+    const isGuestContext =
+      typeof window !== "undefined" &&
+      (window.location.pathname.includes("/editor/guest") || projectSlug?.startsWith("guest"));
+
+    if (isGuestContext && !isAudio && file.type.startsWith("image/")) {
+      try {
+        setStatusText("Optimizing photo for guest preview...");
+        const dataUrl = await compressGuestImageToDataUrl(file);
+        setProgress(100);
+        setStatus("success");
+        setStatusText("Added to guest draft!");
+        onUploadSuccess(dataUrl);
+        setTimeout(() => {
+          setStatus("idle");
+          setStatusText("");
+          setLocalPreview(null);
+        }, 1200);
+        return;
+      } catch {}
+    }
+
     // Create immediate local preview for images
     if (!isAudio && file.type.startsWith("image/")) {
       const blobUrl = URL.createObjectURL(file);

@@ -1,4 +1,6 @@
 import { GIFT_PRESENTATION_MAP } from "@/config/gift-presentation";
+import { CENTRAL_PRICING, getCentralOccasionPricing } from "@/config/central-pricing";
+import { BUSINESS_IDENTITY } from "@/config/business-identity";
 import {
   ElvaEngineContext,
   ElvaFlowNode,
@@ -46,23 +48,13 @@ function formatCurrency(amount: number, currency = "INR"): string {
 
 function getLiveOccasionPriceText(ctx: ElvaEngineContext, occasionKey: string): string {
   const { pricing } = ctx;
-  if (pricing.status === "loading" || pricing.status === "idle") {
-    return "Live pricing is loading from our catalogue configuration.";
-  }
-  if (pricing.status !== "loaded") {
-    return "I cannot confirm the live price right now — please check the experience card or Publishing & Pricing modal before paying.";
-  }
-  const matchedProduct = pricing.products?.find(
-    (p) =>
-      p.occasionType?.toLowerCase() === occasionKey.toLowerCase() ||
-      p.slug?.toLowerCase() === occasionKey.toLowerCase()
+  const resolved = getCentralOccasionPricing(
+    occasionKey,
+    pricing.status === "loaded" ? pricing : null
   );
-  const price = matchedProduct?.price ?? pricing.occasionPrices?.[occasionKey.toLowerCase()];
-  if (typeof price !== "number" || price <= 0) {
-    return "Please view the Publishing & Pricing modal in your studio editor to confirm the current one-time publishing fee.";
-  }
-  const months = pricing.hostingDurationMonths || 12;
-  return `Current one-time publishing fee: ${formatCurrency(price, pricing.currency)} (includes ${months} months of cloud hosting — free to create, edit & preview).`;
+  const currency = pricing.currency || CENTRAL_PRICING.currency;
+  const months = pricing.hostingDurationMonths || CENTRAL_PRICING.hostingDurationMonths;
+  return `One-time publishing fee: ${formatCurrency(resolved.price, currency)} (${CENTRAL_PRICING.gstNote} · includes ${months} months hosting, renewal ${CENTRAL_PRICING.renewalPriceText} · optional custom domain +${formatCurrency(pricing.customDomainPrice ?? CENTRAL_PRICING.customDomainPrice, currency)}). Free to create, edit & preview.`;
 }
 
 export const ELVA_FLOW_NODES: Record<string, ElvaFlowNode> = {
@@ -819,7 +811,7 @@ export const ELVA_FLOW_NODES: Record<string, ElvaFlowNode> = {
   help_publish: {
     id: "help_publish",
     getMessage: () => ({
-      text: "When your preview feels just right:\n1. Click Publish & Pay inside the Visual Studio Editor.\n2. Choose optional Website Password Protection (Free) or Custom Domain Add-on if desired.\n3. Complete the one-time publishing payment.\n4. Once confirmed, your permanent private /gift/your-slug link goes live with a 1-click WhatsApp share button and printable QR gift card.",
+      text: "When your preview feels just right:\n1. Click Publish & Pay inside the Visual Studio Editor.\n2. Choose optional Website Password Protection (Free) or Custom Domain Add-on (+₹1,200 incl. GST) if desired.\n3. Complete the one-time publishing payment via Razorpay (UPI, cards, netbanking) for instant auto-publishing.\n4. Your private /gift/your-slug link goes live immediately with a 1-click WhatsApp share button and printable QR gift card.",
     }),
     getReplies: () => [
       { id: "hp-host", label: "What Hosting Includes", action: "reply", nextNodeId: "help_hosting" },
@@ -887,13 +879,13 @@ export const ELVA_FLOW_NODES: Record<string, ElvaFlowNode> = {
           links: [{ label: "View Checkout / Publishing", href: "/dashboard" }],
         };
       }
-      const mode = pricing.paymentMethodsAllowed || "upi_only";
+      const mode = pricing.paymentMethodsAllowed || "both";
       const methodDesc =
         mode === "upi_only"
-          ? "ExpertoMemories currently accepts Direct UPI payments (scan the verified QR code or use any UPI app such as GPay, PhonePe, Paytm, or BHIM, then submit your 12-digit UTR reference number for verification)."
+          ? `Direct UPI payments are active (use GPay, PhonePe, Paytm, or scan the QR and submit your 12-digit UTR reference; verification takes ${BUSINESS_IDENTITY.manualUpiVerificationWindow}).`
           : mode === "razorpay_only"
-          ? "Payments are processed securely via our online payment gateway during checkout."
-          : "You can complete payment securely using Direct UPI (QR + 12-digit UTR verification) or supported checkout methods.";
+          ? "Payments are processed securely via Razorpay (UPI apps, credit/debit cards, netbanking, and wallets) with instant webhook confirmation and auto-publishing."
+          : `Primary checkout uses Razorpay (UPI apps, cards, netbanking & wallets) for instant webhook confirmation and automatic publishing. Manual Direct UPI + 12-digit UTR is also available as a fallback (verification within ${BUSINESS_IDENTITY.manualUpiVerificationWindow}).`;
       return {
         text: `${methodDesc}\n\nYour gift only needs a one-time payment when you're ready to publish live — creating and previewing is always free.`,
       };
@@ -922,20 +914,6 @@ export const ELVA_FLOW_NODES: Record<string, ElvaFlowNode> = {
     id: "help_pricing",
     getMessage: (ctx) => {
       const { pricing } = ctx;
-      if (pricing.status !== "loaded") {
-        return {
-          text:
-            pricing.status === "loading"
-              ? "I'm fetching live pricing from our platform configuration now..."
-              : "I couldn't confirm live pricing right now. Please view each gift collection page or the Publishing & Pricing modal in your editor for exact current prices.",
-          links: [
-            { label: "Relationship Gifts", href: "/gifts" },
-            { label: "Birthdays", href: "/birthdays" },
-            { label: "Weddings", href: "/weddings" },
-          ],
-        };
-      }
-
       const occasions: Array<{ label: string; key: string }> = [
         { label: "Anniversary Experience", key: "anniversary" },
         { label: "Birthday Wonderland", key: "birthday" },
@@ -944,23 +922,19 @@ export const ELVA_FLOW_NODES: Record<string, ElvaFlowNode> = {
         { label: "Digital Wedding Atelier", key: "wedding" },
       ];
 
-      const lines = occasions
-        .map((item) => {
-          const val = pricing.occasionPrices?.[item.key];
-          return typeof val === "number" && val > 0
-            ? `• ${item.label}: ${formatCurrency(val, pricing.currency)}`
-            : null;
-        })
-        .filter(Boolean);
+      const snap = pricing.status === "loaded" ? pricing : null;
+      const currency = snap?.currency || CENTRAL_PRICING.currency;
+      const lines = occasions.map((item) => {
+        const resolved = getCentralOccasionPricing(item.key, snap);
+        return `• ${item.label}: ${formatCurrency(resolved.price, currency)} (${CENTRAL_PRICING.gstNote})`;
+      });
 
-      const months = pricing.hostingDurationMonths || 12;
-      const domainLine =
-        typeof pricing.customDomainPrice === "number"
-          ? `\n• Optional Custom Domain Add-on: +${formatCurrency(pricing.customDomainPrice, pricing.currency)}`
-          : "";
+      const months = snap?.hostingDurationMonths || CENTRAL_PRICING.hostingDurationMonths;
+      const domainPrice = snap?.customDomainPrice ?? CENTRAL_PRICING.customDomainPrice;
+      const domainLine = `\n• Optional Custom Domain Add-on: +${formatCurrency(domainPrice, currency)} (${CENTRAL_PRICING.gstNote})`;
 
       return {
-        text: `Here is our current live one-time publishing pricing (each includes ${months} months of cloud hosting; drafting & previewing are free):\n\n${lines.join("\n")}${domainLine}`,
+        text: `Here is our transparent one-time publishing pricing (${CENTRAL_PRICING.gstNote}; ${months} months hosting included · Renewal ${CENTRAL_PRICING.renewalPriceText}; creating & previewing are free):\n\n${lines.join("\n")}${domainLine}`,
       };
     },
     getReplies: () => [

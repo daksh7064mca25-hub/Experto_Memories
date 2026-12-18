@@ -83,8 +83,8 @@ export function LoveBookBackCover({
 
         <div className="w-16 sm:w-20 h-0.5 mx-auto bg-gradient-to-r from-transparent via-[#E5C158] to-transparent my-2 sm:my-3" />
 
-        <p className="font-serif text-[10px] sm:text-[11px] text-[#E5C158]/90">
-          With all my heart, {senderName}
+        <p className="font-serif text-[10px] sm:text-[11px] text-[#E5C158]/90 [word-spacing:0.08em]">
+          {`With all my heart, ${senderName}`}
         </p>
       </div>
 

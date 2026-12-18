@@ -24,24 +24,28 @@ import { KeepsakeAtelierSection } from "@/components/home/KeepsakeAtelierSection
 import { HowItWorksSection } from "@/components/home/HowItWorksSection";
 import { CustomerReviewsSection } from "@/components/home/CustomerReviewsSection";
 import { PublicHeader } from "@/components/navigation/PublicHeader";
+import { CENTRAL_PRICING, getCentralOccasionPricing } from "@/config/central-pricing";
+import { BUSINESS_IDENTITY, isConfiguredValue } from "@/config/business-identity";
 
 export default function ExpertoMemoriesStorefront() {
 
-  // Dynamic Storefront Pricing and Visibility from Authoritative Engine
+  // Dynamic Storefront Pricing initialized directly from Central Pricing Config (zero mismatch/flicker)
   const [pricing, setPricing] = useState<{
     basePrice: number;
+    customDomainPrice?: number;
     occasionPrices: Record<string, number>;
     products: Array<{ slug: string; occasionType: string; price: number; originalPrice?: number; isActive?: boolean }>;
   }>({
-    basePrice: 999,
-    occasionPrices: {
-      anniversary: 299,
-      apology: 349,
-      birthday: 351,
-      love: 349,
-      wedding: 999,
-    },
-    products: [],
+    basePrice: CENTRAL_PRICING.basePrice,
+    customDomainPrice: CENTRAL_PRICING.customDomainPrice,
+    occasionPrices: { ...CENTRAL_PRICING.occasionPrices },
+    products: CENTRAL_PRICING.products.map((p) => ({
+      slug: p.slug,
+      occasionType: p.occasionType,
+      price: p.price,
+      originalPrice: p.originalPrice,
+      isActive: true,
+    })),
   });
 
   useEffect(() => {
@@ -61,27 +65,23 @@ export default function ExpertoMemoriesStorefront() {
     return prodMatch ? prodMatch.isActive !== false : true;
   };
 
-  const getOccasionPricing = (occasionOrSlug: string, fallbackPrice = 999, fallbackOriginal = 1999) => {
-    const key = occasionOrSlug.toLowerCase();
-    const activePrice = pricing.occasionPrices?.[key] ?? fallbackPrice;
-    const prodMatch = pricing.products?.find(
-      (p) => p.slug.toLowerCase() === key || p.occasionType.toLowerCase() === key
-    );
-    const originalPrice = prodMatch?.originalPrice ?? fallbackOriginal;
+  const getOccasionPricing = (occasionOrSlug: string) => {
+    const resolved = getCentralOccasionPricing(occasionOrSlug, pricing);
     return {
-      price: activePrice,
-      originalPrice: originalPrice > activePrice ? originalPrice : null,
+      price: resolved.price,
+      originalPrice: resolved.originalPrice > resolved.price ? resolved.originalPrice : null,
     };
   };
 
   const activePrices = Object.values(pricing.occasionPrices || {}).filter((p) => typeof p === "number" && p > 0);
-  const minPrice = activePrices.length > 0 ? Math.min(...activePrices) : 299;
+  const minPrice = activePrices.length > 0 ? Math.min(...activePrices) : CENTRAL_PRICING.minPrice;
+  const customDomainPrice = pricing.customDomainPrice ?? CENTRAL_PRICING.customDomainPrice;
 
-  const apologyPricing = getOccasionPricing("apology", 349, 1999);
-  const anniversaryPricing = getOccasionPricing("anniversary", 299, 1999);
-  const birthdayPricing = getOccasionPricing("birthday", 351, 1799);
-  const lovePricing = getOccasionPricing("love", 349, 1799);
-  const weddingPricing = getOccasionPricing("wedding", 999, 2999);
+  const apologyPricing = getOccasionPricing("apology");
+  const anniversaryPricing = getOccasionPricing("anniversary");
+  const birthdayPricing = getOccasionPricing("birthday");
+  const lovePricing = getOccasionPricing("love");
+  const weddingPricing = getOccasionPricing("wedding");
 
   const handleViewLiveDemosClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Allow standard browser modifier behavior (open in new tab, etc.)
@@ -178,7 +178,7 @@ export default function ExpertoMemoriesStorefront() {
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={14} className="text-emerald-700" />
-                <span>12 Months Cloud Hosting</span>
+                <span>From ₹{minPrice} ({CENTRAL_PRICING.gstNote}) &bull; {CENTRAL_PRICING.hostingSummary}</span>
               </div>
             </div>
           </div>
@@ -329,14 +329,19 @@ export default function ExpertoMemoriesStorefront() {
                 <span className="inline-block px-3 py-1 rounded-full text-[10px] font-sans font-bold uppercase tracking-wider bg-[#F9ECEF] text-[#541D2B] border border-[#F0D5DC]">
                   Apology Experience
                 </span>
-                <span className="font-serif font-bold text-base text-[#211715]">
-                  ₹{apologyPricing.price.toLocaleString("en-IN")}{" "}
-                  {apologyPricing.originalPrice && (
-                    <span className="text-xs text-stone-400 line-through font-normal">
-                      ₹{apologyPricing.originalPrice.toLocaleString("en-IN")}
-                    </span>
-                  )}
-                </span>
+                <div className="text-right">
+                  <span className="font-serif font-bold text-base text-[#211715] tabular-nums">
+                    ₹{apologyPricing.price.toLocaleString("en-IN")}{" "}
+                    {apologyPricing.originalPrice && (
+                      <span className="text-xs text-[#6B625B] line-through font-normal">
+                        ₹{apologyPricing.originalPrice.toLocaleString("en-IN")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-[10px] font-sans text-[#57534E]">
+                    Total payable &bull; {CENTRAL_PRICING.gstNote}
+                  </span>
+                </div>
               </div>
 
               <div>
@@ -400,14 +405,19 @@ export default function ExpertoMemoriesStorefront() {
                 <span className="inline-block px-3 py-1 rounded-full text-[10px] font-sans font-bold uppercase tracking-wider bg-[#F5EFE6] text-[#8C6D3B] border border-[#E8DCBF]">
                   Anniversary Experience
                 </span>
-                <span className="font-serif font-bold text-base text-[#211715]">
-                  ₹{anniversaryPricing.price.toLocaleString("en-IN")}{" "}
-                  {anniversaryPricing.originalPrice && (
-                    <span className="text-xs text-stone-400 line-through font-normal">
-                      ₹{anniversaryPricing.originalPrice.toLocaleString("en-IN")}
-                    </span>
-                  )}
-                </span>
+                <div className="text-right">
+                  <span className="font-serif font-bold text-base text-[#211715] tabular-nums">
+                    ₹{anniversaryPricing.price.toLocaleString("en-IN")}{" "}
+                    {anniversaryPricing.originalPrice && (
+                      <span className="text-xs text-[#6B625B] line-through font-normal">
+                        ₹{anniversaryPricing.originalPrice.toLocaleString("en-IN")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-[10px] font-sans text-[#57534E]">
+                    Total payable &bull; {CENTRAL_PRICING.gstNote}
+                  </span>
+                </div>
               </div>
 
               <div>
@@ -471,14 +481,19 @@ export default function ExpertoMemoriesStorefront() {
                 <span className="inline-block px-3 py-1 rounded-full text-[10px] font-sans font-bold uppercase tracking-wider bg-[#F3EEF9] text-[#6B3FA0] border border-[#E0D2F0]">
                   Birthday Experience
                 </span>
-                <span className="font-serif font-bold text-base text-[#211715]">
-                  ₹{birthdayPricing.price.toLocaleString("en-IN")}{" "}
-                  {birthdayPricing.originalPrice && (
-                    <span className="text-xs text-stone-400 line-through font-normal">
-                      ₹{birthdayPricing.originalPrice.toLocaleString("en-IN")}
-                    </span>
-                  )}
-                </span>
+                <div className="text-right">
+                  <span className="font-serif font-bold text-base text-[#211715] tabular-nums">
+                    ₹{birthdayPricing.price.toLocaleString("en-IN")}{" "}
+                    {birthdayPricing.originalPrice && (
+                      <span className="text-xs text-[#6B625B] line-through font-normal">
+                        ₹{birthdayPricing.originalPrice.toLocaleString("en-IN")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-[10px] font-sans text-[#57534E]">
+                    Total payable &bull; {CENTRAL_PRICING.gstNote}
+                  </span>
+                </div>
               </div>
 
               <div>
@@ -542,14 +557,19 @@ export default function ExpertoMemoriesStorefront() {
                 <span className="inline-block px-3 py-1 rounded-full text-[10px] font-sans font-bold uppercase tracking-wider bg-[#FBEBED] text-[#B82D4F] border border-[#F4CCD3]">
                   Love &amp; Romance
                 </span>
-                <span className="font-serif font-bold text-base text-[#211715]">
-                  ₹{lovePricing.price.toLocaleString("en-IN")}{" "}
-                  {lovePricing.originalPrice && (
-                    <span className="text-xs text-stone-400 line-through font-normal">
-                      ₹{lovePricing.originalPrice.toLocaleString("en-IN")}
-                    </span>
-                  )}
-                </span>
+                <div className="text-right">
+                  <span className="font-serif font-bold text-base text-[#211715] tabular-nums">
+                    ₹{lovePricing.price.toLocaleString("en-IN")}{" "}
+                    {lovePricing.originalPrice && (
+                      <span className="text-xs text-[#6B625B] line-through font-normal">
+                        ₹{lovePricing.originalPrice.toLocaleString("en-IN")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-[10px] font-sans text-[#57534E]">
+                    Total payable &bull; {CENTRAL_PRICING.gstNote}
+                  </span>
+                </div>
               </div>
 
               <div>
@@ -620,14 +640,22 @@ export default function ExpertoMemoriesStorefront() {
                     <Sparkles size={11} className="text-[#D4AF37]" />
                     <span>The Wedding Atelier &bull; 7 Traditions</span>
                   </div>
-                  <span className="font-serif font-bold text-base text-[#FAF7F2]">
-                    ₹{weddingPricing.price}{" "}
-                    {weddingPricing.originalPrice && weddingPricing.originalPrice > weddingPricing.price && (
-                      <span className="text-xs text-stone-400 line-through font-normal ml-1">
-                        ₹{weddingPricing.originalPrice}
+                  <div className="text-right">
+                    <span className="font-serif font-bold text-base text-[#FAF7F2] tabular-nums">
+                      ₹{weddingPricing.price.toLocaleString("en-IN")}{" "}
+                      {weddingPricing.originalPrice && weddingPricing.originalPrice > weddingPricing.price && (
+                        <span className="text-xs text-[#D6CBC0] line-through font-normal ml-1">
+                          ₹{weddingPricing.originalPrice.toLocaleString("en-IN")}
+                        </span>
+                      )}
+                      <span className="text-[11px] font-sans font-normal text-[#E6D9C8]/90 ml-1">
+                        ({CENTRAL_PRICING.gstNote})
                       </span>
-                    )}
-                  </span>
+                    </span>
+                    <span className="block text-[10px] font-sans text-[#E6D9C8]/85">
+                      Total payable &bull; {CENTRAL_PRICING.gstNote}
+                    </span>
+                  </div>
                 </div>
 
                 <div>
@@ -745,8 +773,22 @@ export default function ExpertoMemoriesStorefront() {
       <CustomerReviewsSection />
 
       {/* 6. MINIMAL FOOTER */}
-      <footer className="w-full bg-[#211715] text-[#A8A29E] py-16 px-6 sm:px-10 border-t border-[#3A2D2A] text-xs font-sans">
-        <div className="max-w-7xl mx-auto space-y-12">
+      <footer className="w-full bg-[#211715] text-[#C8C2BC] pt-14 pb-[calc(8.5rem+env(safe-area-inset-bottom))] sm:pb-16 px-6 sm:px-10 border-t border-[#3A2D2A] text-xs font-sans">
+        <div className="max-w-7xl mx-auto space-y-10">
+          {/* Transparent Hosting & Domain Strip */}
+          <div className="rounded-2xl bg-[#2B1E1C] border border-[#3E2F2C] px-4 py-3.5 text-[11px] text-[#E5DDD5] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <p>
+              <strong className="text-[#FAF7F2]">Transparent Hosting:</strong>{" "}
+              {CENTRAL_PRICING.hostingSummary} &middot;{" "}
+              <Link href="/faq#hosting-expiry" className="text-[#E6C687] underline font-semibold">
+                What happens on expiry
+              </Link>
+            </p>
+            <p className="text-[#D4AF37]">
+              Optional Custom Domain: +₹{customDomainPrice.toLocaleString("en-IN")} ({CENTRAL_PRICING.gstNote})
+            </p>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
             {/* Brand column */}
             <div className="lg:col-span-5 space-y-4">
@@ -762,14 +804,32 @@ export default function ExpertoMemoriesStorefront() {
                   />
                 </div>
                 <span className="font-serif font-bold text-xl sm:text-2xl tracking-tight text-[#FAF7F2] block leading-none">
-                  ExpertoMemories
+                  {BUSINESS_IDENTITY.brandName}
                 </span>
               </Link>
-              <p className="text-xs text-[#A8A29E] leading-relaxed max-w-sm font-normal">
+              <p className="text-xs text-[#C8C2BC] leading-relaxed max-w-sm font-normal">
                 Crafting bespoke interactive digital gift websites that turn feelings, photographs, and memories into unforgettable keepsakes.
               </p>
-              <div className="text-[11px] text-[#78716C]">
-                From ₹{minPrice} per published website. Includes 12 months cloud hosting.
+              <div className="text-[11px] text-[#B8B0A8] space-y-1">
+                <p>From ₹{minPrice} ({CENTRAL_PRICING.gstNote}) &bull; {CENTRAL_PRICING.hostingSummary}</p>
+                {(isConfiguredValue(BUSINESS_IDENTITY.legalBusinessName) ||
+                  isConfiguredValue(BUSINESS_IDENTITY.gstin)) && (
+                  <p>
+                    {isConfiguredValue(BUSINESS_IDENTITY.legalBusinessName)
+                      ? `Legal Entity: ${BUSINESS_IDENTITY.legalBusinessName}`
+                      : ""}
+                    {isConfiguredValue(BUSINESS_IDENTITY.legalBusinessName) &&
+                    isConfiguredValue(BUSINESS_IDENTITY.gstin)
+                      ? " • "
+                      : ""}
+                    {isConfiguredValue(BUSINESS_IDENTITY.gstin)
+                      ? `GSTIN: ${BUSINESS_IDENTITY.gstin}`
+                      : ""}
+                  </p>
+                )}
+                {isConfiguredValue(BUSINESS_IDENTITY.registeredAddress) && (
+                  <p>Address: {BUSINESS_IDENTITY.registeredAddress}</p>
+                )}
               </div>
             </div>
 
@@ -841,10 +901,10 @@ export default function ExpertoMemoriesStorefront() {
               </ul>
             </div>
 
-            {/* Legal Links */}
+            {/* Legal & Grievance Links */}
             <div className="lg:col-span-3 space-y-3">
               <p className="text-[11px] font-sans font-bold tracking-widest text-[#FAF7F2] uppercase">
-                Legal &amp; Trust
+                Legal &amp; Grievance Desk
               </p>
               <ul className="space-y-2 text-xs">
                 <li>
@@ -863,20 +923,41 @@ export default function ExpertoMemoriesStorefront() {
                   </Link>
                 </li>
               </ul>
-              <div className="pt-2">
-                <p className="text-[10px] text-[#78716C] leading-relaxed">
-                  Support concierge:{" "}
-                  <a href="mailto:support@expertomemories.shop" className="text-[#C5A36A] hover:underline">
-                    support@expertomemories.shop
+              <div className="pt-2 space-y-1 text-[11px] text-[#B8B0A8] leading-relaxed">
+                <p>
+                  Support:{" "}
+                  <a href={`mailto:${BUSINESS_IDENTITY.supportEmail}`} className="text-[#E6C687] hover:underline">
+                    {BUSINESS_IDENTITY.supportEmail}
                   </a>
                 </p>
+                {isConfiguredValue(BUSINESS_IDENTITY.phoneWhatsApp) && (
+                  <p>Phone / WhatsApp: {BUSINESS_IDENTITY.phoneWhatsApp}</p>
+                )}
+                {(isConfiguredValue(BUSINESS_IDENTITY.grievanceOfficerName) ||
+                  isConfiguredValue(BUSINESS_IDENTITY.grievanceOfficerEmail)) && (
+                  <p>
+                    Grievance Officer:{" "}
+                    {isConfiguredValue(BUSINESS_IDENTITY.grievanceOfficerName)
+                      ? BUSINESS_IDENTITY.grievanceOfficerName
+                      : ""}
+                    {isConfiguredValue(BUSINESS_IDENTITY.grievanceOfficerEmail) && (
+                      <>
+                        {isConfiguredValue(BUSINESS_IDENTITY.grievanceOfficerName) ? " (" : ""}
+                        <a href={`mailto:${BUSINESS_IDENTITY.grievanceOfficerEmail}`} className="text-[#E6C687] hover:underline">
+                          {BUSINESS_IDENTITY.grievanceOfficerEmail}
+                        </a>
+                        {isConfiguredValue(BUSINESS_IDENTITY.grievanceOfficerName) ? ")" : ""}
+                      </>
+                    )}
+                  </p>
+                )}
               </div>
             </div>
           </div>
 
-          <div className="pt-8 border-t border-[#3A2D2A] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#78716C]">
-            <p>&copy; {new Date().getFullYear()} ExpertoMemories Studio. All rights reserved.</p>
-            <p className="font-serif italic text-xs text-[#A8A29E]">
+          <div className="pt-8 border-t border-[#3A2D2A] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#B8B0A8]">
+            <p>&copy; {new Date().getFullYear()} {BUSINESS_IDENTITY.brandName}. All rights reserved.</p>
+            <p className="font-serif italic text-xs text-[#C8C2BC]">
               &ldquo;Some moments deserve more than a message.&rdquo;
             </p>
           </div>

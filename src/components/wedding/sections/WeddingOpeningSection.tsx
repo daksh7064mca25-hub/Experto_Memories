@@ -5,6 +5,9 @@ import { WeddingOpeningConfig, WeddingRevealStyle } from "@/types/website";
 import { WeddingThemeStyles } from "../weddingThemes";
 import { Sparkles, Volume2, ArrowDown, Heart, Compass, Send, Flame, Feather, Music } from "lucide-react";
 import { HinduMandirOpening } from "./HinduMandirOpening";
+import { getEvergreenWeddingSchedule } from "@/lib/evergreen-dates";
+
+const OPENING_YEAR = getEvergreenWeddingSchedule().year;
 
 interface Props {
   config: WeddingOpeningConfig;
@@ -177,7 +180,7 @@ export const WeddingOpeningSection: React.FC<Props> = ({
               <span className="text-2xl sm:text-3xl font-mono font-bold tracking-tight my-1 text-white">
                 {config.monogram || "M + J"}
               </span>
-              <span className="text-[9px] font-mono tracking-widest text-stone-400">2026</span>
+              <span className="text-[9px] font-mono tracking-widest text-stone-400">{OPENING_YEAR}</span>
             </div>
           </div>
         </div>

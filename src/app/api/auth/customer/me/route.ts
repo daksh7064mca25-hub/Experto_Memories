@@ -94,18 +94,20 @@ export async function PATCH(req: Request) {
 
     // Password change
     if (validated.newPassword) {
-      if (!validated.currentPassword) {
-        return NextResponse.json(
-          { error: "Current password is required to set a new password." },
-          { status: 400 }
-        );
-      }
-      const isMatch = await comparePassword(validated.currentPassword, user.passwordHash);
-      if (!isMatch) {
-        return NextResponse.json(
-          { error: "Current password does not match." },
-          { status: 400 }
-        );
+      if (user.passwordHash) {
+        if (!validated.currentPassword) {
+          return NextResponse.json(
+            { error: "Current password is required to set a new password." },
+            { status: 400 }
+          );
+        }
+        const isMatch = await comparePassword(validated.currentPassword, user.passwordHash);
+        if (!isMatch) {
+          return NextResponse.json(
+            { error: "Current password does not match." },
+            { status: 400 }
+          );
+        }
       }
       user.passwordHash = await hashPassword(validated.newPassword);
     }
