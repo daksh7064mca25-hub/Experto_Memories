@@ -32,7 +32,7 @@ import type { OrderData, OrderItem, AuditTrailEntry, PaymentStatus, OrderStatus 
 export default function AdminOrderDetailPage({
   params,
 }: {
-  params?: Promise<{ id: string }> | { id: string };
+  params?: Promise<{ id: string }>;
 }) {
   const router = useRouter();
   const routeParams = useParams();

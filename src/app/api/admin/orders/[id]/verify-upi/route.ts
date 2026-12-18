@@ -7,7 +7,7 @@ import { projectService } from "@/services/project.service";
 import { logAdminAction } from "@/lib/audit";
 
 interface Context {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export async function POST(req: Request, context: Context) {

@@ -29,6 +29,13 @@ eslint_all.json
 # Netlify Build Output
 /.netlify/
 
+# OpenNext & Cloudflare Wrangler
+/.open-next/
+/.wrangler/
+.dev.vars*
+!.dev.vars.example
+/cloudflare-env.d.ts
+
 # Production Build
 /build
 /dist

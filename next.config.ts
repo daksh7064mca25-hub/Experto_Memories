@@ -14,6 +14,10 @@ const allowedOrigins = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
+    // Serve images directly without /_next/image optimization: avoids Cloudflare Images
+    // transformation charges on the free tier and prevents /api/media/view URLs from
+    // being intercepted by env.ASSETS.fetch in the OpenNext image handler.
+    unoptimized: true,
     localPatterns: [
       {
         pathname: "/api/media/**",
@@ -91,3 +95,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+import("@opennextjs/cloudflare").then((m) => m.initOpenNextCloudflareForDev());

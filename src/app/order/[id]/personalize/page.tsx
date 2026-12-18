@@ -39,7 +39,7 @@ interface UploadedMedia {
 export default function PersonalizePage({
   params,
 }: {
-  params?: Promise<{ id: string }> | { id: string };
+  params?: Promise<{ id: string }>;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();

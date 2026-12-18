@@ -25,7 +25,7 @@ import { ALL_THEME_IDS } from "@/lib/validations/project.schema";
 import { normalizeWeddingCollection } from "@/config/wedding-template";
 import { buildGuestDraftProject, saveGuestDraft } from "@/lib/guest-draft";
 
-export const WEDDING_COLLECTION_OPTIONS = [
+const WEDDING_COLLECTION_OPTIONS = [
   {
     id: "luxury-wedding",
     label: "The Luxury Atelier",
