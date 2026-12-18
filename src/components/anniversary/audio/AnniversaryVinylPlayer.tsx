@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Music, Play, Pause, Volume2, Sparkles, Disc } from "lucide-react";
 import { AudioSettings } from "@/types/website";
 
@@ -22,6 +22,12 @@ export function AnniversaryVinylPlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
+      queueMicrotask(() => setIsMinimized(true));
+    }
+  }, []);
 
   const audioUrl =
     customAudioUrl ||
@@ -85,12 +91,12 @@ export function AnniversaryVinylPlayer({
           )}
         </button>
       ) : (
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 max-w-[calc(100vw-1.5rem)]">
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? `Pause ${songTitle}` : `Play romantic soundtrack: ${songTitle}`}
-            className="flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-amber-200/80 dark:border-purple-800 shadow-xl shadow-amber-900/10 hover:scale-105 active:scale-95 transition-all text-xs font-medium group min-h-[44px]"
+            className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-amber-200/80 dark:border-purple-800 shadow-xl shadow-amber-900/10 hover:scale-105 active:scale-95 transition-all text-xs font-medium group min-h-[44px] min-w-0"
           >
             {/* Animated Rotating Vinyl Icon */}
             <div
@@ -139,7 +145,7 @@ export function AnniversaryVinylPlayer({
             type="button"
             onClick={() => setIsMinimized(true)}
             aria-label="Minimize soundtrack player"
-            className="w-7 h-7 rounded-full bg-white/90 dark:bg-stone-800/90 border border-stone-200 text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center text-xs shadow-xs transition-colors"
+            className="shrink-0 w-8 h-8 rounded-full bg-white/95 dark:bg-stone-800/95 border border-stone-200 text-stone-500 hover:text-stone-800 hover:bg-stone-100 flex items-center justify-center text-xs shadow-sm transition-colors"
             title="Minimize player"
           >
             ✕

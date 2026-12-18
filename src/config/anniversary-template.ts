@@ -68,7 +68,7 @@ export const DEFAULT_ANNIVERSARY_SECTIONS: WebsiteSectionData[] = [
       coupleNames: "Sophia & Lucas",
       anniversaryDate: "October 14th",
       yearsTogetherText: DEFAULT_ANNIV_STATS.yearsLabel,
-      couplePhotoUrl: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=80",
+      couplePhotoUrl: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80",
       personalMessage: "To the person who makes every ordinary day feel like the sweetest adventure.",
     },
   },

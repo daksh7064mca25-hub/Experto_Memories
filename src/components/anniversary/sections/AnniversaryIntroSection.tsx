@@ -40,7 +40,7 @@ export function AnniversaryIntroSection({
   const personalMessage = config.personalMessage;
   const couplePhoto =
     config.couplePhotoUrl ||
-    "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=80";
+    "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80";
 
   const handleScrollToNext = () => {
     confetti({
@@ -111,12 +111,7 @@ export function AnniversaryIntroSection({
       </motion.div>
 
       {/* Prominent Couple Photograph Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.5 }}
-        className="relative w-full max-w-xs sm:max-w-md mx-auto mb-6 sm:mb-8"
-      >
+      <div className="relative w-full max-w-xs sm:max-w-md mx-auto mb-6 sm:mb-8">
         <div className="relative p-2.5 sm:p-3 bg-white rounded-3xl border border-[#E8B4B8]/80 shadow-2xl shadow-[#6B2D38]/12 transform transition-transform duration-500 hover:scale-[1.01]">
           <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-br from-[#FFF5F6] via-[#FAF0F2] to-[#F4D9DE]">
             {!imgFailed ? (
@@ -144,7 +139,7 @@ export function AnniversaryIntroSection({
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Supporting Romantic Message */}
       <motion.div

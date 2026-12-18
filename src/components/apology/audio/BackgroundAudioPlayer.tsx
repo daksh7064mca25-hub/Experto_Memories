@@ -16,6 +16,12 @@ export function BackgroundAudioPlayer({
   const [hasInteracted, setHasInteracted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
+      queueMicrotask(() => setIsMinimized(true));
+    }
+  }, []);
+
   const audioUrl =
     audioSettings?.backgroundMusicUrl ||
     "https://cdn.freesound.org/previews/612/612095_11861866-lq.mp3";
@@ -62,7 +68,7 @@ export function BackgroundAudioPlayer({
           )}
         </button>
       ) : (
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 max-w-[calc(100vw-1.5rem)]">
           <button
             type="button"
             onClick={togglePlay}

@@ -58,14 +58,18 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
       return cached.conn;
     }
     // On Cloudflare Workers, sockets created inside an earlier finished HTTP request
-    // cannot be reused across request contexts. Verify with a fast ping; if canceled, reconnect cleanly.
+    // cannot be reused across request contexts and awaiting them can hang indefinitely.
+    // Race a fast 50ms ping; if it fails or hangs, reset without awaiting disconnect().
     try {
-      await cached.conn.connection.db?.admin().ping();
+      await Promise.race([
+        cached.conn.connection.db?.admin().ping() ?? Promise.resolve(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("ping_timeout")), 50)),
+      ]);
       return cached.conn;
     } catch {
       cached.conn = null;
       cached.promise = null;
-      await mongoose.disconnect().catch(() => {});
+      void mongoose.disconnect().catch(() => {});
     }
   }
 
@@ -83,9 +87,11 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
       bufferCommands: false,
       serverSelectionTimeoutMS: 5000,
       connectTimeoutMS: 10000,
-      maxPoolSize: isCloudflareWorkers ? 3 : 10,
+      maxPoolSize: isCloudflareWorkers ? 1 : 10,
       minPoolSize: 0,
-      maxIdleTimeMS: isCloudflareWorkers ? 10000 : undefined,
+      maxIdleTimeMS: isCloudflareWorkers ? 5000 : undefined,
+      serverMonitoringMode: isCloudflareWorkers ? "poll" : "auto",
+      heartbeatFrequencyMS: isCloudflareWorkers ? 60000 : 10000,
     };
 
     cached.promise = (async () => {

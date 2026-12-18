@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Sparkles, X } from "lucide-react";
 import { ElvaAvatar } from "./ElvaAvatar";
 
@@ -21,11 +22,37 @@ export function ElvaFloatingButton({
   onOpen,
   onDismissIntro,
 }: ElvaFloatingButtonProps) {
+  const pathname = usePathname();
+  const [isScrollingMobile, setIsScrollingMobile] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    const onScroll = () => {
+      if (window.innerWidth >= 640) return;
+      setIsScrollingMobile(true);
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => setIsScrollingMobile(false), 650);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (idleTimer) clearTimeout(idleTimer);
+    };
+  }, []);
+
   if (isOpen) return null;
+  const isDemoRoute = pathname?.startsWith("/demo");
 
   return (
     <div
-      className={`fixed right-3 sm:right-6 flex flex-col items-end gap-2.5 pointer-events-none ${
+      className={`fixed right-3 sm:right-6 flex flex-col items-end gap-2.5 pointer-events-none transition-all duration-200 ${
+        isDemoRoute ? "hidden sm:flex" : ""
+      } ${
+        isScrollingMobile
+          ? "opacity-0 scale-75 translate-y-2 sm:opacity-100 sm:scale-100 sm:translate-y-0"
+          : "opacity-100 scale-100 translate-y-0"
+      } ${
         isEditorRoute
           ? "bottom-[74px] lg:bottom-6 z-[35]"
           : "bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6 z-[38]"

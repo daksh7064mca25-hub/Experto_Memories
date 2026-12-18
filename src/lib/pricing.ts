@@ -35,6 +35,12 @@ export interface EffectivePricingResult {
   };
 }
 
+const PRICING_CACHE_TTL_MS = 60_000;
+let cachedEffectivePricing: {
+  expiresAt: number;
+  data: EffectivePricingResult;
+} | null = null;
+
 /**
  * Computes authoritative server-side pricing by merging:
  * 1. Global PlatformSettings (basePrice, customDomainPrice)
@@ -49,6 +55,32 @@ export async function getEffectivePricing(occasionOrSlug?: string): Promise<{
   customDomainPrice: number;
   effectivePricing: EffectivePricingResult;
 }> {
+  const now = Date.now();
+  if (cachedEffectivePricing && now < cachedEffectivePricing.expiresAt) {
+    const cached = cachedEffectivePricing.data;
+    let productPrice = cached.basePrice;
+    if (occasionOrSlug) {
+      const key = occasionOrSlug.toLowerCase().trim();
+      if (cached.occasionPrices[key] !== undefined) {
+        productPrice = cached.occasionPrices[key];
+      } else {
+        const found = cached.products.find(
+          (p) =>
+            p.slug.toLowerCase() === key ||
+            p.occasionType.toLowerCase() === key ||
+            p.id.toLowerCase() === key
+        );
+        if (found) productPrice = found.price;
+      }
+    }
+    return {
+      productPrice,
+      basePrice: cached.basePrice,
+      customDomainPrice: cached.customDomainPrice,
+      effectivePricing: cached,
+    };
+  }
+
   try {
     await connectToDatabase();
   } catch (err: any) {
@@ -147,21 +179,28 @@ export async function getEffectivePricing(occasionOrSlug?: string): Promise<{
     }
   }
 
+  const effectivePricing: EffectivePricingResult = {
+    basePrice,
+    customDomainPrice,
+    currency,
+    hostingDurationMonths,
+    renewalPolicy,
+    cnameTarget,
+    occasionPrices,
+    products,
+    paymentMethodsAllowed: (settings?.paymentMethodsAllowed as any) || "both",
+    manualUpiConfig: settings?.manualUpiConfig,
+  };
+
+  cachedEffectivePricing = {
+    expiresAt: Date.now() + PRICING_CACHE_TTL_MS,
+    data: effectivePricing,
+  };
+
   return {
     productPrice,
     basePrice,
     customDomainPrice,
-    effectivePricing: {
-      basePrice,
-      customDomainPrice,
-      currency,
-      hostingDurationMonths,
-      renewalPolicy,
-      cnameTarget,
-      occasionPrices,
-      products,
-      paymentMethodsAllowed: (settings?.paymentMethodsAllowed as any) || "both",
-      manualUpiConfig: settings?.manualUpiConfig,
-    },
+    effectivePricing,
   };
 }

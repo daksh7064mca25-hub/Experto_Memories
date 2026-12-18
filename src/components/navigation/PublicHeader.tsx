@@ -144,10 +144,10 @@ export function PublicHeader({ showAnnouncement = true }: PublicHeaderProps) {
 
       {/* 2. UNIVERSAL EDITORIAL HEADER */}
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 z-40 transition-all duration-300 bg-[#FAF7F2] ${
           isScrolled
-            ? "bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E8E2D8] shadow-sm py-3.5"
-            : "bg-[#FAF7F2] border-b border-[#EFE9DF] py-5"
+            ? "border-b border-[#E8E2D8] shadow-sm py-3.5"
+            : "border-b border-[#EFE9DF] py-5"
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-10 flex items-center justify-between">
