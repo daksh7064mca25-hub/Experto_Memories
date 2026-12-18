@@ -8,7 +8,7 @@ import { logAdminAction } from "@/lib/audit";
 import { ReviewCategory } from "@/types/review";
 
 interface Context {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const UpdateReviewSchema = z.object({

@@ -1,8 +1,12 @@
 import mongoose from "mongoose";
 import dns from "dns";
 
+const isCloudflareWorkers =
+  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
 // Ensure Node can resolve MongoDB SRV records when the local DNS resolver (e.g. 127.0.0.1 or Windows loopback) does not support SRV lookups
 function ensurePublicDns(): void {
+  if (isCloudflareWorkers) return;
   try {
     const currentServers = dns.getServers();
     const hasLoopback = currentServers.some((s) => s.startsWith("127.") || s === "::1");
@@ -50,7 +54,26 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
   }
 
   if (cached.conn && cached.conn.connection.readyState === 1) {
-    return cached.conn;
+    if (!isCloudflareWorkers) {
+      return cached.conn;
+    }
+    // On Cloudflare Workers, sockets created inside an earlier finished HTTP request
+    // cannot be reused across request contexts. Verify with a fast ping; if canceled, reconnect cleanly.
+    try {
+      await cached.conn.connection.db?.admin().ping();
+      return cached.conn;
+    } catch {
+      cached.conn = null;
+      cached.promise = null;
+      await mongoose.disconnect().catch(() => {});
+    }
+  }
+
+  // If a previously cached connection was dropped/disconnected (e.g. isolate/request lifecycle),
+  // clear both conn and the resolved promise so connectToDatabase establishes a fresh socket.
+  if (cached.conn && cached.conn.connection.readyState !== 1 && cached.conn.connection.readyState !== 2) {
+    cached.conn = null;
+    cached.promise = null;
   }
 
   if (!cached.promise) {
@@ -60,8 +83,9 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
       bufferCommands: false,
       serverSelectionTimeoutMS: 5000,
       connectTimeoutMS: 10000,
-      maxPoolSize: 10,
-      minPoolSize: 1,
+      maxPoolSize: isCloudflareWorkers ? 3 : 10,
+      minPoolSize: 0,
+      maxIdleTimeMS: isCloudflareWorkers ? 10000 : undefined,
     };
 
     cached.promise = (async () => {
@@ -70,7 +94,7 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
       } catch (firstErr: any) {
         const msg = firstErr?.message || String(firstErr);
         // If DNS SRV query refused or failed on local Windows resolver, force public DNS and retry once
-        if (msg.includes("querySrv") || msg.includes("ECONNREFUSED") || msg.includes("ENOTFOUND")) {
+        if (!isCloudflareWorkers && (msg.includes("querySrv") || msg.includes("ECONNREFUSED") || msg.includes("ENOTFOUND"))) {
           try {
             dns.setServers(["8.8.8.8", "1.1.1.1", "8.8.4.4"]);
             await new Promise((r) => setTimeout(r, 200));

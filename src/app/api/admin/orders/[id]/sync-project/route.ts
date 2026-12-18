@@ -6,7 +6,7 @@ import { getAdminSession } from "@/lib/auth";
 import { syncPersonalizationToProject } from "@/services/personalization-sync.service";
 
 interface Context {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export async function POST(req: Request, context: Context) {

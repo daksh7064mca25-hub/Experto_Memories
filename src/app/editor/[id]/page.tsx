@@ -148,7 +148,7 @@ class CanvasErrorBoundary extends React.Component<
 }
 
 interface Props {
-  params?: Promise<{ id: string }> | { id: string };
+  params?: Promise<{ id: string }>;
 }
 
 export default function CustomerVisualEditorPage({ params }: Props) {

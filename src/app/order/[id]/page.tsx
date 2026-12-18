@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 interface Props {
-  params?: Promise<{ id: string }> | { id: string };
+  params?: Promise<{ id: string }>;
 }
 
 export default function OrderStatusPage({ params }: Props) {
