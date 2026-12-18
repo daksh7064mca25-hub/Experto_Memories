@@ -14,7 +14,7 @@ export const WeddingStorySection: React.FC<Props> = ({ config, theme }) => {
   const quote = config.quote || (config as any).romanticQuote;
   const subtext =
     config.subtext ||
-    "Every love story is sacred, but ours is our favorite blessing.";
+    "Every love story is sacred, but ours is our favourite blessing.";
   const paragraphs = config.storyParagraphs || [];
 
   return (

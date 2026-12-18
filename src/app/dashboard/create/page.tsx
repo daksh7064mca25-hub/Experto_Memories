@@ -431,7 +431,7 @@ function CreateCustomerWebsiteInner() {
           <span>EXPERTO MEMORIES STUDIO</span>
         </div>
         <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-stone-900 tracking-tight">
-          Create Your Personalized Gift Website
+          Create Your Personalised Gift Website
         </h1>
         <p className="text-sm sm:text-base text-stone-600 mt-2 max-w-2xl leading-relaxed">
           No account required to start. Choose an occasion, add names and photos, and preview live for free — sign in only when you want to save to cloud or publish.
@@ -450,7 +450,7 @@ function CreateCustomerWebsiteInner() {
                 Choose Your Experience
               </h2>
               <p className="text-xs sm:text-sm text-stone-600 mt-1">
-                Pick the celebration that matches your moment to begin personalizing.
+                Pick the celebration that matches your moment to begin personalising.
               </p>
             </div>
             <div className="inline-flex items-center gap-2 self-start sm:self-end px-3.5 py-1.5 rounded-full bg-[#FAF1F0] border border-[#E7C68C] text-xs text-stone-700 shadow-2xs shrink-0">
@@ -677,7 +677,7 @@ function CreateCustomerWebsiteInner() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-100">
             <div>
               <span className="text-[11px] font-mono font-bold tracking-widest text-[#541D2B] uppercase block">
-                STEP 2 &bull; PERSONALIZATION
+                STEP 2 &bull; PERSONALISATION
               </span>
               <h2 className="font-serif font-bold text-lg sm:text-xl text-stone-900 mt-0.5">
                 Add Names &amp; Gift Details
@@ -816,7 +816,7 @@ function CreateCustomerWebsiteInner() {
             <div className="space-y-5">
               <div>
                 <label className="block text-xs font-serif font-semibold text-stone-700 mb-1.5">
-                  Who Are You Celebrating? <span className="text-stone-400 font-sans font-normal">(Personalizes your cards &amp; wishes)</span>
+                  Who Are You Celebrating? <span className="text-stone-400 font-sans font-normal">(Personalises your cards &amp; wishes)</span>
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[

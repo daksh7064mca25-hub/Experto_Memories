@@ -134,7 +134,7 @@ export function SecretHeartSection({ config, theme }: Props) {
               <Sparkles size={16} /> Secret Revealed <Sparkles size={16} />
             </div>
             <p className="font-handwriting text-2xl sm:text-3xl text-rose-950 dark:text-pink-100 leading-snug">
-              &ldquo;{config.hiddenSecret || "Every single day with you is my favorite day. I promise to keep working on being the partner you truly deserve."}&rdquo;
+              &ldquo;{config.hiddenSecret || "Every single day with you is my favourite day. I promise to keep working on being the partner you truly deserve."}&rdquo;
             </p>
           </div>
         ) : (

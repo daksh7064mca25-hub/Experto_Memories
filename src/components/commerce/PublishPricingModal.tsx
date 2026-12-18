@@ -460,7 +460,7 @@ export function PublishPricingModal({
                 🎉 Your Website Is Now Published!
               </h3>
               <p className="text-sm text-stone-600 max-w-md mx-auto">
-                Your recipient can now view their personalized interactive gift experience anywhere in the world.
+                Your recipient can now view their personalised interactive gift experience anywhere in the world.
               </p>
 
               <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 max-w-lg mx-auto flex items-center justify-between gap-3 text-left">
@@ -894,7 +894,7 @@ export function PublishPricingModal({
                     <ul className="text-xs text-stone-600 space-y-1 list-disc list-inside leading-relaxed">
                       <li className="break-words">Included: ExpertoMemories hosted URL (e.g. <code className="break-all">/gift/{project.slug}</code>)</li>
                       <li>Included: {hostingDurationMonths} Months high-speed cloud hosting &amp; SSL</li>
-                      <li>Included: Interactive music, photo gallery, personalized notes &amp; animations</li>
+                      <li>Included: Interactive music, photo gallery, personalised notes &amp; animations</li>
                     </ul>
                   </div>
                   <div className="flex items-baseline justify-between sm:block sm:text-right shrink-0 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-rose-200/60">

@@ -242,7 +242,7 @@ export function AnniversarySoundtrackSection({ config, theme = "pink-paradise" }
           </div>
         ) : (
           <p className="text-xs font-serif italic text-[#6B2D38]/80 mb-6">
-            Listen on your favorite streaming service:
+            Listen on your favourite streaming service:
           </p>
         )}
 

@@ -6,6 +6,7 @@ import { PublicHeader } from "@/components/navigation/PublicHeader";
 import { getEnrichedRelationshipTemplates } from "@/config/gift-presentation";
 import { GiftCatalogGrid } from "@/components/gifts/GiftCatalogGrid";
 import { CrossCategoryDiscovery } from "@/components/navigation/CrossCategoryDiscovery";
+import { LegalFooter } from "@/components/navigation/LegalFooter";
 import {
   Sparkles,
   Heart,
@@ -22,7 +23,7 @@ export const revalidate = 0;
 export const metadata: Metadata = {
   title: "Love & Relationship Gifts | ExpertoMemories Studio",
   description:
-    "Explore bespoke interactive digital gift websites for Love & Romance, Anniversaries, and Apologies. Personalized with your photos, music, secret letters, and memories.",
+    "Explore bespoke interactive digital gift websites for Love & Romance, Anniversaries, and Apologies. Personalised with your photos, music, secret letters, and memories.",
   openGraph: {
     title: "Love & Relationship Gifts | ExpertoMemories",
     description:
@@ -76,7 +77,7 @@ export default async function GiftsDiscoveryPage() {
 
         {/* Subtitle */}
         <p className="text-sm sm:text-lg text-stone-700 font-serif italic max-w-2xl mx-auto leading-relaxed mb-8">
-          Personalized interactive gift websites crafted to celebrate love milestones, mend hearts, and commemorate anniversaries with unforgettable digital elegance.
+          Personalised interactive gift websites crafted to celebrate love milestones, mend hearts, and commemorate anniversaries with unforgettable digital elegance.
         </p>
 
         {/* Trust & Guarantee Badges */}
@@ -143,10 +144,10 @@ export default async function GiftsDiscoveryPage() {
                 Step 02
               </span>
               <h3 className="font-serif text-lg font-bold text-stone-900 mb-2">
-                Personalize Every Detail
+                Personalise Every Detail
               </h3>
               <p className="text-xs text-stone-600 leading-relaxed">
-                Add your favorite couple photos, background song, love letters, relationship dates, and custom surprise games in our intuitive studio.
+                Add your favourite couple photos, background song, love letters, relationship dates, and custom surprise games in our intuitive studio.
               </p>
             </div>
 
@@ -159,7 +160,7 @@ export default async function GiftsDiscoveryPage() {
                 Deliver Magic Instantly
               </h3>
               <p className="text-xs text-stone-600 leading-relaxed">
-                Get a private, personalized link (and optional QR code) to send over WhatsApp, email, or a surprise card on the special day.
+                Get a private, personalised link (and optional QR code) to send over WhatsApp, email, or a surprise card on the special day.
               </p>
             </div>
           </div>
@@ -170,43 +171,7 @@ export default async function GiftsDiscoveryPage() {
       <CrossCategoryDiscovery currentCategory="relationship" />
 
       {/* FOOTER */}
-      <footer className="border-t border-stone-200 bg-[#FAF7F2] py-12 px-4 text-center">
-        <div className="max-w-4xl mx-auto space-y-4">
-          <div className="flex items-center justify-center">
-            <Link href="/" className="inline-flex items-center gap-2.5 group" aria-label="ExpertoMemories Home">
-              <div className="relative h-7 w-auto shrink-0 flex items-center">
-                <Image
-                  src="/branding/expertomemories-monogram.png"
-                  alt="ExpertoMemories EM Monogram"
-                  width={505}
-                  height={321}
-                  className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-              <span className="font-serif font-bold text-base text-[#211715]">
-                ExpertoMemories
-              </span>
-            </Link>
-          </div>
-
-          {/* Subtle ExpertoMemories Brand Attribution */}
-          <div className="text-xs sm:text-sm text-stone-600 font-serif">
-            <span>Made with love by </span>
-            <a
-              href="https://expertomemories.shop"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold text-[#541D2B] hover:underline underline-offset-4 transition-colors focus:outline-none focus:ring-1 focus:ring-[#541D2B] rounded"
-            >
-              ExpertoMemories
-            </a>
-          </div>
-
-          <p className="text-[11px] text-stone-400 font-sans">
-            © 2026 ExpertoMemories Studio. All rights reserved. Bespoke Love &amp; Relationship Gifting Experiences.
-          </p>
-        </div>
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

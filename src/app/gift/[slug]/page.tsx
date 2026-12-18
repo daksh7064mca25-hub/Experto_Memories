@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (project.occasionType === "birthday") {
     const title = project.title || `Happy Birthday, ${project.recipientName}! 🎂✨`;
-    const description = `A magical personalized birthday celebration created with love by ${project.senderName}.`;
+    const description = `A magical personalised birthday celebration created with love by ${project.senderName}.`;
 
     return {
       title,
@@ -84,7 +84,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const p1 = project.partner1Name || project.recipientName || "My Love";
     const p2 = project.partner2Name || project.senderName || "Forever Love";
     const title = project.title || `Our Forever Story — ${p1} & ${p2}`;
-    const description = `A personalized interactive anniversary journey celebrating every beautiful chapter of ${p1} & ${p2}.`;
+    const description = `A personalised interactive anniversary journey celebrating every beautiful chapter of ${p1} & ${p2}.`;
 
     return {
       title,
@@ -99,7 +99,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `A Little Sorry, A Lot of Love for ${project.recipientName}`,
-    description: `A personalized interactive digital apology created with love by ${project.senderName}.`,
+    description: `A personalised interactive digital apology created with love by ${project.senderName}.`,
     openGraph: {
       title: `A Message for ${project.recipientName} ❤️`,
       description: `Someone has something special to tell you...`,

@@ -558,11 +558,11 @@ export default function AdminOrderDetailPage({
             )}
           </div>
 
-          {/* Customer Personalization & Media Inspection Card */}
+          {/* Customer Personalisation & Media Inspection Card */}
           <div className="bg-white rounded-2xl p-6 border border-rose-200/80 shadow-sm space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h3 className="text-sm font-bold uppercase tracking-wider text-rose-950 flex items-center gap-2">
-                <FileText size={16} className="text-rose-500" /> Customer Personalization & Memories
+                <FileText size={16} className="text-rose-500" /> Customer Personalisation & Memories
               </h3>
               {projectIdStr && (
                 <button
@@ -782,7 +782,7 @@ export default function AdminOrderDetailPage({
                 className="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50/30 text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500"
               >
                 <option value="placed">Placed (New)</option>
-                <option value="personalizing">Customer Personalizing</option>
+                <option value="personalising">Customer Personalising</option>
                 <option value="in_review">In Review / Preparing</option>
                 <option value="completed">Completed / Delivered</option>
                 <option value="cancelled">Cancelled</option>

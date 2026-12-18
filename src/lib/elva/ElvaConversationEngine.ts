@@ -128,6 +128,71 @@ export function goBackConversation(
   };
 }
 
+export function answerFreeTextQuery(
+  state: ElvaConversationState,
+  rawQuery: string,
+  pageContext: ElvaPageContextInfo,
+  pricing: ElvaPricingSnapshot
+): ElvaConversationState {
+  const query = rawQuery.trim();
+  if (!query) return state;
+
+  const q = query.toLowerCase();
+  let targetNodeId = "help_menu";
+  if (/price|cost|rupee|₹|gst|discount|how much/.test(q)) {
+    targetNodeId = "help_pricing";
+  } else if (/domain|cname|custom link/.test(q)) {
+    targetNodeId = "help_domain";
+  } else if (/wedding|royal|hindu|punjabi|muslim|christian|destination|rsvp/.test(q)) {
+    targetNodeId = "wedding_tradition";
+  } else if (/love|book|anniversary|birthday|apology|sorry|gift/.test(q)) {
+    targetNodeId = "choose_occasion";
+  } else if (/upi|pay|checkout|utr|refund|cancel/.test(q)) {
+    targetNodeId = "help_payment";
+  } else if (/host|renew|expir|month|year|valid|link/.test(q)) {
+    targetNodeId = "help_hosting";
+  } else if (/free|preview|demo/.test(q)) {
+    targetNodeId = "help_preview";
+  } else if (/edit|photo|music|password|customis|customiz/.test(q)) {
+    targetNodeId = "help_customise";
+  }
+
+  const nextNode = ELVA_FLOW_NODES[targetNodeId] || ELVA_FLOW_NODES.help_menu;
+  const userMsg: ElvaChatMessage = {
+    id: nextMsgId("user"),
+    role: "user",
+    text: query,
+    createdAt: Date.now(),
+  };
+
+  const elvaPayload = nextNode.getMessage({
+    pageContext,
+    answers: state.answers,
+    pricing,
+  });
+
+  const elvaMsg: ElvaChatMessage = {
+    id: nextMsgId("elva"),
+    role: "elva",
+    createdAt: Date.now(),
+    ...elvaPayload,
+  };
+
+  return {
+    currentNodeId: nextNode.id,
+    answers: state.answers,
+    messages: [...state.messages, userMsg, elvaMsg],
+    history: [
+      ...state.history,
+      {
+        nodeId: state.currentNodeId,
+        answers: state.answers,
+        messagesLength: state.messages.length,
+      },
+    ],
+  };
+}
+
 export function createRestartedConversationState(
   pageContext: ElvaPageContextInfo,
   pricing: ElvaPricingSnapshot

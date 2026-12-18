@@ -277,7 +277,7 @@ export function LovePuzzleSection({ config, theme }: Props) {
                 </h4>
                 <p className="font-serif text-xs sm:text-sm text-stone-700 italic leading-relaxed max-w-xs mb-3">
                   {config.secretRewardText ||
-                    "SPECIAL REWARD: One spontaneous midnight date with your favorite dessert, zero phone distractions, and endless hugs."}
+                    "SPECIAL REWARD: One spontaneous midnight date with your favourite dessert, zero phone distractions, and endless hugs."}
                 </p>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-[10px] font-mono font-bold text-amber-900">
                   <CheckCircle2 size={12} className="text-emerald-600" />

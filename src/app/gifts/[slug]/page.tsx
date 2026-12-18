@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${product.title} | ExpertoMemories Digital Gifts`,
     description: product.description,
     openGraph: {
-      title: `${product.title} — Personalized Digital Gift`,
+      title: `${product.title} — Personalised Digital Gift`,
       description: product.subtitle,
       type: "website",
     },
@@ -273,7 +273,7 @@ export default async function ProductDetailsPage({ params }: Props) {
                 ExpertoMemories
               </span>
               <span className="text-[11px] text-stone-500">
-                Personalized interactive digital gifts delivered via a private link.
+                Personalised interactive digital gifts delivered via a private link.
               </span>
             </div>
           </Link>

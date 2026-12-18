@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { getElvaPageContext } from "@/lib/elva/ElvaPageContext";
 import {
   advanceConversation,
+  answerFreeTextQuery,
   createInitialConversationState,
   createRestartedConversationState,
   getRepliesForCurrentNode,
@@ -162,6 +163,13 @@ export function ElvaAssistant() {
     [handleNavigate, pageContext, pricing]
   );
 
+  const handleSendFreeText = useCallback(
+    (text: string) => {
+      setConversation((prev) => answerFreeTextQuery(prev, text, pageContext, pricing));
+    },
+    [pageContext, pricing]
+  );
+
   const currentReplies = useMemo(
     () => getRepliesForCurrentNode(conversation, pageContext, pricing),
     [conversation, pageContext, pricing]
@@ -189,6 +197,7 @@ export function ElvaAssistant() {
         replies={currentReplies}
         canGoBack={conversation.history.length > 0}
         onSelectReply={handleSelectReply}
+        onSendFreeText={handleSendFreeText}
         onNavigate={handleNavigate}
         onBack={handleBack}
         onRestart={handleRestart}

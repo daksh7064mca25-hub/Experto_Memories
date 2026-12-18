@@ -7,6 +7,7 @@ import { CENTRAL_PRICING, getCentralOccasionPricing } from "@/config/central-pri
 import { WeddingCollectionsGrid } from "@/components/wedding/WeddingCollectionsGrid";
 import { PublicHeader } from "@/components/navigation/PublicHeader";
 import { CrossCategoryDiscovery } from "@/components/navigation/CrossCategoryDiscovery";
+import { LegalFooter } from "@/components/navigation/LegalFooter";
 import {
   Sparkles,
   ArrowRight,
@@ -266,29 +267,7 @@ export default async function WeddingsDiscoveryPage() {
       <CrossCategoryDiscovery currentCategory="wedding" />
 
       {/* FOOTER */}
-      <footer className="border-t border-[#EAE3D9] bg-[#FAF7F2] py-12 px-4 text-center">
-        <div className="max-w-4xl mx-auto space-y-3">
-          <div className="flex items-center justify-center">
-            <Link href="/" className="inline-flex items-center gap-2.5 group" aria-label="ExpertoMemories Home">
-              <div className="relative h-7 w-auto shrink-0 flex items-center">
-                <Image
-                  src="/branding/expertomemories-monogram.png"
-                  alt="ExpertoMemories EM Monogram"
-                  width={505}
-                  height={321}
-                  className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-              <span className="font-serif font-bold text-base text-[#211715]">
-                ExpertoMemories
-              </span>
-            </Link>
-          </div>
-          <p className="text-[11px] text-stone-500 font-serif">
-            © {new Date().getFullYear()} ExpertoMemories Wedding Atelier. All rights reserved. Bespoke Royal Invitations &amp; Stationery.
-          </p>
-        </div>
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

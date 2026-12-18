@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Frequently Asked Questions | ExpertoMemories Digital Gifting Studio",
   description:
-    "Everything you need to know about creating, customizing, previewing, and publishing personalized interactive gift websites on ExpertoMemories.",
+    "Everything you need to know about creating, customizing, previewing, and publishing personalised interactive gift websites on ExpertoMemories.",
   openGraph: {
     title: "Frequently Asked Questions — ExpertoMemories",
     description:
@@ -65,7 +65,7 @@ export default function FaqPage() {
 
             {/* Short Supporting Description */}
             <p className="text-sm sm:text-base md:text-lg text-[#57534E] font-normal leading-relaxed max-w-2xl mx-auto pt-1">
-              Clear, transparent answers about creating, personalizing, previewing, and publishing your private digital gift website.
+              Clear, transparent answers about creating, personalising, previewing, and publishing your private digital gift website.
             </p>
           </div>
         </section>

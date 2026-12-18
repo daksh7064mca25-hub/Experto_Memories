@@ -189,7 +189,7 @@ export const DestinationWeddingExperience: React.FC<Props> = ({
             onNavigateToSection={scrollToSection}
           />
 
-          {/* 2. Personalized Boarding Pass Keepsake */}
+          {/* 2. Personalised Boarding Pass Keepsake */}
           <DestinationBoardingPass
             groomName={groomName}
             brideName={brideName}

@@ -860,7 +860,7 @@ function CustomerDashboardContent() {
         ) : (
           <>
             {/* ========================================================================= */}
-            {/* TAB: HOME (Personalized Hero, Product Discovery, Featured, Drafts, Orders) */}
+            {/* TAB: HOME (Personalised Hero, Product Discovery, Featured, Drafts, Orders) */}
             {/* ========================================================================= */}
             {activeTab === "home" && (
               <div className="space-y-12 animate-fade-in">
@@ -953,7 +953,7 @@ function CustomerDashboardContent() {
                         Curated Collections for Life&rsquo;s Moments
                       </h2>
                       <p className="text-xs sm:text-sm text-[#6B5E57] mt-1 max-w-xl">
-                        Choose a celebration format to begin personalizing with your own photographs, heartfelt letters, private secrets, and background soundtrack.
+                        Choose a celebration format to begin personalising with your own photographs, heartfelt letters, private secrets, and background soundtrack.
                       </p>
                     </div>
 
@@ -1291,7 +1291,7 @@ function CustomerDashboardContent() {
                       Made for the Moments That Matter
                     </h2>
                     <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
-                      Unlike generic greeting cards that get tucked away in a drawer, an ExpertoMemories keepsake is an interactive web experience your recipient can carry on their phone forever. Add your favorite song, private pictures, and personal jokes.
+                      Unlike generic greeting cards that get tucked away in a drawer, an ExpertoMemories keepsake is an interactive web experience your recipient can carry on their phone forever. Add your favourite song, private pictures, and personal jokes.
                     </p>
                     <div className="pt-2 flex items-center gap-3">
                       <Link
@@ -1874,7 +1874,7 @@ function CustomerDashboardContent() {
                       Your First Creation Is Waiting
                     </h3>
                     <p className="text-xs sm:text-sm text-[#6B5E57] mb-8 leading-relaxed max-w-md mx-auto">
-                      Create an unforgettable interactive digital gift website for someone you love. Personalize letters, photographs, music, quizzes, and private secrets.
+                      Create an unforgettable interactive digital gift website for someone you love. Personalise letters, photographs, music, quizzes, and private secrets.
                     </p>
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                       <Link
@@ -2957,7 +2957,7 @@ function CustomerDashboardContent() {
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Our anniversary year or favorite restaurant"
+                      placeholder="e.g. Our anniversary year or favourite restaurant"
                       value={newPasswordHint}
                       onChange={(e) => setNewPasswordHint(e.target.value)}
                       className="w-full px-4 py-2.5 rounded-xl border border-[#EFE7DE] text-xs focus:outline-none focus:ring-2 focus:ring-[#C5A36A]/50 focus:border-[#C5A36A]"

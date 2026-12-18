@@ -101,14 +101,14 @@ export function AnniversaryDemoExperience({
             </Link>
 
             {/* Theme selector */}
-            <div className="flex items-center gap-1 bg-rose-50/80 border border-rose-200/80 px-2 py-1 rounded-xl max-w-[135px] sm:max-w-none">
+            <div className="flex items-center gap-1 bg-rose-50/80 border border-rose-200/80 px-2 py-1 rounded-xl shrink-0">
               <Palette size={12} className="text-rose-500 shrink-0" />
               <label htmlFor="anniv-demo-theme-select" className="sr-only">Choose Theme</label>
               <select
                 id="anniv-demo-theme-select"
                 value={theme}
                 onChange={(e) => setTheme(e.target.value as AnniversaryThemeId)}
-                className="bg-transparent text-rose-900 font-serif font-semibold text-[11px] sm:text-xs focus:outline-none cursor-pointer truncate max-w-full"
+                className="bg-transparent text-rose-900 font-serif font-semibold text-[11px] sm:text-xs focus:outline-none cursor-pointer"
               >
                 <option value="pink-paradise">Pink Paradise 🎀</option>
                 <option value="golden-forever">Golden Forever ✨</option>

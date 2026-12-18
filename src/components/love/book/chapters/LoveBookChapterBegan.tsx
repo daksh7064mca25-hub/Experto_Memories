@@ -141,7 +141,7 @@ export function LoveBookChapterBegan({
               </div>
 
               {/* Handwritten Polaroid Caption */}
-              <p className="font-handwriting text-stone-800 text-[10px] sm:text-[11px] text-center mt-2 font-bold truncate">
+              <p className="font-handwriting text-stone-800 text-[10px] sm:text-[11px] text-center mt-2 font-bold leading-tight line-clamp-2">
                 {items[0]?.tag || "Day One ✨"}
               </p>
             </div>

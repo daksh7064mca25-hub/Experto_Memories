@@ -38,7 +38,7 @@ export default function RefundPolicyPage() {
         {/* Philosophy Callout */}
         <div className="p-4 rounded-2xl bg-[#C5A36A]/10 border border-[#C5A36A]/30 text-xs text-[#57534E] leading-relaxed">
           <p>
-            <strong>Our Commitment to Fairness:</strong> ExpertoMemories operates on complete transparency. Because you can design, personalize, and preview 100% of your website before paying a single rupee, you always know exactly what your published experience looks like.
+            <strong>Our Commitment to Fairness:</strong> ExpertoMemories operates on complete transparency. Because you can design, personalise, and preview 100% of your website before paying a single rupee, you always know exactly what your published experience looks like.
           </p>
         </div>
 

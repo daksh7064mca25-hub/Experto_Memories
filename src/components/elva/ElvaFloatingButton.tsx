@@ -90,7 +90,7 @@ export function ElvaFloatingButton({
         aria-expanded={isOpen}
         className="pointer-events-auto group relative flex items-center justify-center rounded-full p-0.5 bg-gradient-to-br from-[#792B49] via-[#92385B] to-[#792B49] shadow-xl shadow-[#792B49]/30 ring-2 ring-[#E7C68C]/85 hover:ring-[#E7C68C] hover:scale-105 active:scale-95 transition-all duration-200 motion-reduce:transition-none focus:outline-none focus-visible:ring-4 focus-visible:ring-[#E7C68C] cursor-pointer"
       >
-        <ElvaAvatar size="lg" priority className="sm:w-[60px] sm:h-[60px] border-[#E7C68C]" />
+        <ElvaAvatar size="md" priority className="sm:w-[58px] sm:h-[58px] border-[#E7C68C]" />
 
         {/* Subtle Champagne Gold Companion Sparkle Pill */}
         <span

@@ -17,7 +17,7 @@ const DEFAULT_OPTIONS: AnniversaryWheelOption[] = [
   {
     id: "opt-1",
     label: "Candlelight Dinner",
-    description: "A romantic dinner at your favorite restaurant — dessert and drinks on me!",
+    description: "A romantic dinner at your favourite restaurant — dessert and drinks on me!",
     color: "#6B2D38",
     icon: "🕯️",
   },

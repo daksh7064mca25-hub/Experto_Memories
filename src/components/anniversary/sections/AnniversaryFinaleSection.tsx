@@ -132,7 +132,7 @@ export function AnniversaryFinaleSection({
               </button>
             ) : (
               <div className="p-4 rounded-2xl bg-white border border-[#E8B4B8] text-xs sm:text-sm font-serif italic text-[#3D262A] mb-5 animate-in fade-in leading-relaxed shadow-xs">
-                &ldquo;You will always be my favorite hello, my hardest goodbye, and my happiest forever.&rdquo; — With all my love, always. ❤️
+                &ldquo;You will always be my favourite hello, my hardest goodbye, and my happiest forever.&rdquo; — With all my love, always. ❤️
               </div>
             )}
 

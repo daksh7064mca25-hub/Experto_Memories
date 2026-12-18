@@ -6,6 +6,7 @@ import { getEffectivePricing } from "@/lib/pricing";
 import { CENTRAL_PRICING, getCentralOccasionPricing } from "@/config/central-pricing";
 import { PublicHeader } from "@/components/navigation/PublicHeader";
 import { CrossCategoryDiscovery } from "@/components/navigation/CrossCategoryDiscovery";
+import { LegalFooter } from "@/components/navigation/LegalFooter";
 import {
   Sparkles,
   ArrowRight,
@@ -23,7 +24,7 @@ export const revalidate = 0;
 export const metadata: Metadata = {
   title: "Birthday Wonderlands & Celebrations | ExpertoMemories Studio",
   description:
-    "Explore magical personalized birthday celebration websites with interactive 3D cakes, candle blowing, balloon wishes, scrapbook memories, and celebratory games.",
+    "Explore magical personalised birthday celebration websites with interactive 3D cakes, candle blowing, balloon wishes, scrapbook memories, and celebratory games.",
   openGraph: {
     title: "Birthday Wonderlands | ExpertoMemories",
     description: "Celebrate their special day with interactive 3D cake, candle blowing, wishes & music.",
@@ -227,28 +228,7 @@ export default async function BirthdaysDiscoveryPage() {
       <CrossCategoryDiscovery currentCategory="birthday" />
 
       {/* FOOTER */}
-      <footer className="border-t border-stone-200 py-10 text-center text-xs text-stone-500">
-        <div className="flex items-center justify-center mb-3">
-          <Link href="/" className="inline-flex items-center gap-2.5 group" aria-label="ExpertoMemories Home">
-            <div className="relative h-7 w-auto shrink-0 flex items-center">
-              <Image
-                src="/branding/expertomemories-monogram.png"
-                alt="ExpertoMemories EM Monogram"
-                width={505}
-                height={321}
-                className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-              />
-            </div>
-            <span className="font-serif font-bold text-base text-stone-800">
-              ExpertoMemories
-            </span>
-          </Link>
-        </div>
-        <p>© 2026 ExpertoMemories Studio. All rights reserved.</p>
-        <p className="mt-1">
-          Bespoke Digital Gifting, Wedding Invitations &amp; Celebration Experiences.
-        </p>
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

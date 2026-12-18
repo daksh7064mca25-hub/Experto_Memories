@@ -276,7 +276,7 @@ export const DestinationRSVPSection: React.FC<DestinationRSVPSectionProps> = ({
               <textarea
                 id="destBlessing"
                 rows={3}
-                placeholder="Share your heartfelt wishes, happy advice, or favorite memory..."
+                placeholder="Share your heartfelt wishes, happy advice, or favourite memory..."
                 value={formData.personalBlessing}
                 onChange={(e) => setFormData({ ...formData, personalBlessing: e.target.value })}
                 className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl bg-stone-50 border border-stone-300 text-[#0F2336] placeholder-stone-400 focus:outline-none focus:border-[#D4AF37] focus:bg-white text-xs sm:text-sm"

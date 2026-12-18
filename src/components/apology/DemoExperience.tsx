@@ -92,14 +92,14 @@ export function DemoExperience({ initialTheme = "cotton-candy", isEmbedded = fal
             </Link>
 
             {/* Theme selector */}
-            <div className="flex items-center gap-1 bg-rose-50/80 border border-rose-200/80 px-2 py-1 rounded-xl max-w-[140px] sm:max-w-none">
+            <div className="flex items-center gap-1 bg-rose-50/80 border border-rose-200/80 px-2 py-1 rounded-xl shrink-0">
               <Palette size={12} className="text-rose-500 shrink-0" />
               <label htmlFor="demo-theme-select" className="sr-only">Choose Theme</label>
               <select
                 id="demo-theme-select"
                 value={theme}
                 onChange={(e) => setTheme(e.target.value as ApologyThemeId)}
-                className="bg-transparent text-rose-900 font-serif font-semibold text-[11px] sm:text-xs focus:outline-none cursor-pointer truncate max-w-full"
+                className="bg-transparent text-rose-900 font-serif font-semibold text-[11px] sm:text-xs focus:outline-none cursor-pointer"
               >
                 <option value="cotton-candy">Cotton Candy</option>
                 <option value="lavender-dreams">Lavender Dreams</option>

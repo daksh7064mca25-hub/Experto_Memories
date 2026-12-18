@@ -431,7 +431,7 @@ function CustomerAuthContent({
                       <button
                         type="button"
                         onClick={() => switchMode("forgot")}
-                        className="text-xs font-semibold text-[#541D2B] hover:underline py-0.5"
+                        className="text-xs font-semibold text-[#541D2B] hover:underline py-2 px-1 -my-1.5 min-h-[36px] inline-flex items-center"
                       >
                         Forgot password?
                       </button>
@@ -452,13 +452,13 @@ function CustomerAuthContent({
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-stone-100 flex items-center justify-center transition-colors"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 flex items-center justify-center transition-colors"
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
                   {mode === "register" && (
-                    <p className="text-[11px] text-stone-500 mt-1">Minimum 8 characters</p>
+                    <p className="text-[11px] text-stone-600 mt-1">Minimum 8 characters</p>
                   )}
                 </div>
 
@@ -705,9 +705,17 @@ function CustomerAuthContent({
               )
             )}
 
-            <div className="pt-4 border-t border-stone-100 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
-              <ShieldCheck size={14} className="text-emerald-600" />
-              <span>256-Bit SSL Encrypted Customer Session</span>
+            <div className="pt-3 border-t border-stone-100 space-y-2.5 text-center">
+              <Link
+                href="/dashboard/create"
+                className="inline-flex items-center justify-center min-h-[44px] w-full rounded-full border border-[#E0D8CB] bg-[#FAF7F2] hover:bg-[#F3ECE2] text-xs font-semibold text-[#541D2B] transition-colors"
+              >
+                Continue as Guest (Free Preview)
+              </Link>
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-stone-600">
+                <ShieldCheck size={14} className="text-emerald-700" />
+                <span>256-Bit SSL Encrypted Customer Session</span>
+              </div>
             </div>
           </div>
         </div>

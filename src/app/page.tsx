@@ -315,7 +315,7 @@ export default function ExpertoMemoriesStorefront() {
             Featured Signature Experiences
           </h2>
           <p className="text-sm sm:text-base text-[#57534E] font-normal leading-relaxed">
-            Every template is a complete, interactive world. Preview a live sample or start personalizing yours for free.
+            Every template is a complete, interactive world. Preview a live sample or start personalising yours for free.
           </p>
         </div>
 
@@ -773,7 +773,7 @@ export default function ExpertoMemoriesStorefront() {
       <CustomerReviewsSection />
 
       {/* 6. MINIMAL FOOTER */}
-      <footer className="w-full bg-[#211715] text-[#C8C2BC] pt-14 pb-[calc(8.5rem+env(safe-area-inset-bottom))] sm:pb-16 px-6 sm:px-10 border-t border-[#3A2D2A] text-xs font-sans">
+      <footer className="w-full bg-[#211715] text-[#C8C2BC] pt-14 pb-[calc(8.5rem+env(safe-area-inset-bottom))] sm:pb-24 px-6 sm:px-10 border-t border-[#3A2D2A] text-xs font-sans">
         <div className="max-w-7xl mx-auto space-y-10">
           {/* Transparent Hosting & Domain Strip */}
           <div className="rounded-2xl bg-[#2B1E1C] border border-[#3E2F2C] px-4 py-3.5 text-[11px] text-[#E5DDD5] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -863,6 +863,21 @@ export default function ExpertoMemoriesStorefront() {
                   <a href="#how-it-works" className="hover:text-white transition-colors">
                     How It Works
                   </a>
+                </li>
+                <li>
+                  <Link href="/pricing" className="hover:text-white transition-colors">
+                    Pricing &amp; Hosting
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/about" className="hover:text-white transition-colors">
+                    About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="hover:text-white transition-colors">
+                    Contact Support
+                  </Link>
                 </li>
                 <li>
                   <Link href="/faq" className="hover:text-white transition-colors">
@@ -955,7 +970,7 @@ export default function ExpertoMemoriesStorefront() {
             </div>
           </div>
 
-          <div className="pt-8 border-t border-[#3A2D2A] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#B8B0A8]">
+          <div className="pt-8 sm:pr-20 border-t border-[#3A2D2A] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#B8B0A8]">
             <p>&copy; {new Date().getFullYear()} {BUSINESS_IDENTITY.brandName}. All rights reserved.</p>
             <p className="font-serif italic text-xs text-[#C8C2BC]">
               &ldquo;Some moments deserve more than a message.&rdquo;

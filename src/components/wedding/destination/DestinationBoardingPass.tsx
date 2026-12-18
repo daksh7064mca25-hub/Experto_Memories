@@ -44,7 +44,7 @@ export const DestinationBoardingPass: React.FC<DestinationBoardingPassProps> = (
     <section
       id="sec-boarding-pass"
       className="relative w-full max-w-4xl mx-auto px-3 sm:px-4 py-8 sm:py-16"
-      aria-label="Personalized Destination Wedding Boarding Pass"
+      aria-label="Personalised Destination Wedding Boarding Pass"
     >
       <div className="text-center mb-6 sm:mb-8">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#D4AF37]/50 bg-[#0E2437]/80 text-[#E5C378] text-[10px] sm:text-[11px] font-mono tracking-widest uppercase mb-2 sm:mb-3 shadow-xs">
@@ -52,10 +52,10 @@ export const DestinationBoardingPass: React.FC<DestinationBoardingPassProps> = (
           <span>BESPOKE KEEPSAKE</span>
         </div>
         <h2 className="text-2xl sm:text-4xl font-serif text-[#0F2336] tracking-wide">
-          Your Personalized Boarding Pass
+          Your Personalised Boarding Pass
         </h2>
         <p className="mt-1.5 text-xs sm:text-sm font-serif italic text-stone-600 max-w-md mx-auto px-2">
-          Personalize your digital souvenir and save it as your personal pass to our wedding celebration.
+          Personalise your digital souvenir and save it as your personal pass to our wedding celebration.
         </p>
       </div>
 
@@ -86,7 +86,7 @@ export const DestinationBoardingPass: React.FC<DestinationBoardingPassProps> = (
             </div>
           </div>
 
-          {/* Passenger Name Section (Editable for Personalization) */}
+          {/* Passenger Name Section (Editable for Personalisation) */}
           <div className="mb-4 sm:mb-6 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white border border-stone-200 shadow-xs flex items-center justify-between gap-2">
             <div className="flex-1 min-w-0">
               <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-widest text-stone-400 block mb-0.5">
@@ -106,7 +106,7 @@ export const DestinationBoardingPass: React.FC<DestinationBoardingPassProps> = (
                 <div
                   onClick={() => setIsEditingName(true)}
                   className="text-sm sm:text-lg font-serif font-semibold text-[#0F2336] cursor-pointer hover:text-[#C5A36A] flex items-center gap-1.5 truncate group"
-                  title="Click to personalize name"
+                  title="Click to personalise name"
                 >
                   <span className="truncate">{guestName}</span>
                   <span className="text-[9px] font-mono text-[#C5A36A] opacity-0 group-hover:opacity-100 transition-opacity shrink-0">

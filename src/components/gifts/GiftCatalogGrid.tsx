@@ -101,11 +101,11 @@ export function GiftCatalogGrid({
     <div className="w-full">
       {/* 1. CATEGORY FILTER NAVIGATION TABS */}
       <div className="mb-10 sm:mb-12">
-        <div className="flex items-center justify-start sm:justify-center">
+        <div className="relative flex items-center justify-start sm:justify-center">
           <div
             role="tablist"
             aria-label="Filter gifts by occasion"
-            className="flex items-center gap-1.5 sm:gap-2 p-1.5 bg-[#FAF1F0]/90 backdrop-blur-md rounded-2xl border border-[#E7C68C]/60 max-w-full overflow-x-auto no-scrollbar scroll-smooth shadow-sm"
+            className="flex items-center gap-1.5 sm:gap-2 p-1.5 pr-8 sm:pr-1.5 bg-[#FAF1F0]/90 backdrop-blur-md rounded-2xl border border-[#E7C68C]/60 max-w-full overflow-x-auto no-scrollbar scroll-smooth shadow-sm"
           >
             {FILTER_TABS.map((tab) => {
               const TabIcon = tab.icon;
@@ -160,7 +160,15 @@ export function GiftCatalogGrid({
               );
             })}
           </div>
+          {/* Mobile right-edge scroll fade & hint so Love & Apology tabs are clearly discoverable */}
+          <div
+            aria-hidden="true"
+            className="sm:hidden pointer-events-none absolute right-0 inset-y-0 w-10 rounded-r-2xl bg-gradient-to-l from-[#FAF1F0] via-[#FAF1F0]/80 to-transparent"
+          />
         </div>
+        <p className="sm:hidden text-[11px] font-sans text-stone-600 mt-1.5 pl-1">
+          Swipe tabs for Anniversary, Love &amp; Romance, and Apology &rarr;
+        </p>
 
         {/* Current filter summary for accessibility & scanability */}
         <div className="mt-4 text-center">

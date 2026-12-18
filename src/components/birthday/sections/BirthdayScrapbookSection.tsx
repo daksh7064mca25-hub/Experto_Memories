@@ -96,7 +96,7 @@ export function BirthdayScrapbookSection({ config, theme }: Props) {
             Awaiting Birthday Memories
           </h3>
           <p className="text-xs text-stone-500 max-w-xs mx-auto">
-            Upload your favorite photos in the editor to showcase sweet moments here!
+            Upload your favourite photos in the editor to showcase sweet moments here!
           </p>
         </div>
       )}

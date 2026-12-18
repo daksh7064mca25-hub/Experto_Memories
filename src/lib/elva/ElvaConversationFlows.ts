@@ -54,7 +54,11 @@ function getLiveOccasionPriceText(ctx: ElvaEngineContext, occasionKey: string): 
   );
   const currency = pricing.currency || CENTRAL_PRICING.currency;
   const months = pricing.hostingDurationMonths || CENTRAL_PRICING.hostingDurationMonths;
-  return `One-time publishing fee: ${formatCurrency(resolved.price, currency)} (${CENTRAL_PRICING.gstNote} · includes ${months} months hosting, renewal ${CENTRAL_PRICING.renewalPriceText} · optional custom domain +${formatCurrency(pricing.customDomainPrice ?? CENTRAL_PRICING.customDomainPrice, currency)}). Free to create, edit & preview.`;
+  const renewalPart =
+    CENTRAL_PRICING.renewalPriceText && !CENTRAL_PRICING.renewalPriceText.includes("[TODO]")
+      ? `, renewal ${CENTRAL_PRICING.renewalPriceText}`
+      : "";
+  return `One-time publishing fee: ${formatCurrency(resolved.price, currency)} (${CENTRAL_PRICING.gstNote} · includes ${months} months hosting${renewalPart} · optional custom domain +${formatCurrency(pricing.customDomainPrice ?? CENTRAL_PRICING.customDomainPrice, currency)}). Free to create, edit & preview.`;
 }
 
 export const ELVA_FLOW_NODES: Record<string, ElvaFlowNode> = {
@@ -933,8 +937,12 @@ export const ELVA_FLOW_NODES: Record<string, ElvaFlowNode> = {
       const domainPrice = snap?.customDomainPrice ?? CENTRAL_PRICING.customDomainPrice;
       const domainLine = `\n• Optional Custom Domain Add-on: +${formatCurrency(domainPrice, currency)} (${CENTRAL_PRICING.gstNote})`;
 
+      const renewalLabel =
+        CENTRAL_PRICING.renewalPriceText && !CENTRAL_PRICING.renewalPriceText.includes("[TODO]")
+          ? ` · Renewal ${CENTRAL_PRICING.renewalPriceText}`
+          : "";
       return {
-        text: `Here is our transparent one-time publishing pricing (${CENTRAL_PRICING.gstNote}; ${months} months hosting included · Renewal ${CENTRAL_PRICING.renewalPriceText}; creating & previewing are free):\n\n${lines.join("\n")}${domainLine}`,
+        text: `Here is our transparent one-time publishing pricing (${CENTRAL_PRICING.gstNote}; ${months} months hosting included${renewalLabel}; creating & previewing are free):\n\n${lines.join("\n")}${domainLine}`,
       };
     },
     getReplies: () => [

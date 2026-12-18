@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { ChevronLeft, Minus, RotateCcw, Sparkles, X } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ChevronLeft, MessageCircle, Minus, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { BUSINESS_IDENTITY, isConfiguredValue } from "@/config/business-identity";
 import { ElvaChatMessage, ElvaQuickReply } from "@/lib/elva/types";
 import { ElvaAvatar } from "./ElvaAvatar";
 import { ElvaMessage } from "./ElvaMessage";
@@ -14,6 +15,7 @@ interface ElvaChatPanelProps {
   replies: ElvaQuickReply[];
   canGoBack: boolean;
   onSelectReply: (reply: ElvaQuickReply) => void;
+  onSendFreeText: (text: string) => void;
   onNavigate: (href: string) => void;
   onBack: () => void;
   onRestart: () => void;
@@ -28,6 +30,7 @@ export function ElvaChatPanel({
   replies,
   canGoBack,
   onSelectReply,
+  onSendFreeText,
   onNavigate,
   onBack,
   onRestart,
@@ -36,6 +39,7 @@ export function ElvaChatPanel({
 }: ElvaChatPanelProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const [draftInput, setDraftInput] = useState("");
 
   // Scroll to bottom smoothly when new messages arrive
   useEffect(() => {
@@ -99,7 +103,7 @@ export function ElvaChatPanel({
                   <span>{contextBadge}</span>
                 </span>
               </div>
-              <p className="text-[11px] text-[#FAF1F0]/90 truncate mt-1">
+              <p className="text-[11px] text-[#FAF1F0]/90 leading-snug mt-1">
                 Your Personal Gifting Companion
               </p>
             </div>
@@ -163,16 +167,58 @@ export function ElvaChatPanel({
           </div>
         </div>
 
-        {/* Footer Attribution */}
-        <footer className="px-4 py-2 bg-white/95 border-t border-[#D9A6B5]/35 flex items-center justify-between text-[10px] text-[#792B49]/85 shrink-0">
-          <span className="font-medium">ELVA &bull; By ExpertoMemories</span>
+        {/* Free-Text Question Input */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!draftInput.trim()) return;
+            onSendFreeText(draftInput);
+            setDraftInput("");
+          }}
+          className="px-3.5 py-2.5 bg-white border-t border-[#D9A6B5]/35 flex items-center gap-2 shrink-0"
+        >
+          <input
+            type="text"
+            value={draftInput}
+            onChange={(e) => setDraftInput(e.target.value)}
+            placeholder="Ask about pricing, weddings, UPI..."
+            aria-label="Ask Elva a question"
+            className="flex-1 min-w-0 px-3 py-2 rounded-full bg-[#FAF1F0] border border-[#D9A6B5]/50 text-xs text-[#211715] placeholder:text-[#792B49]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#792B49]"
+          />
           <button
-            type="button"
-            onClick={onRestart}
-            className="font-semibold text-[#792B49] hover:underline cursor-pointer"
+            type="submit"
+            aria-label="Send message to Elva"
+            className="w-9 h-9 rounded-full bg-[#792B49] hover:bg-[#5E2038] text-[#FAF1F0] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           >
-            Main Menu
+            <Send size={14} aria-hidden="true" />
           </button>
+        </form>
+
+        {/* Footer Attribution & WhatsApp / Concierge Handoff */}
+        <footer className="px-4 py-2 bg-white/95 border-t border-[#D9A6B5]/25 flex items-center justify-between gap-2 text-[10px] text-[#792B49]/85 shrink-0">
+          <span className="font-medium truncate">ELVA &bull; ExpertoMemories</span>
+          <div className="flex items-center gap-3 shrink-0">
+            <a
+              href={
+                isConfiguredValue(BUSINESS_IDENTITY.whatsAppNumberDigits)
+                  ? `https://wa.me/${BUSINESS_IDENTITY.whatsAppNumberDigits}?text=${encodeURIComponent("Hi ExpertoMemories! I have a question about creating a digital gift website.")}`
+                  : `mailto:${BUSINESS_IDENTITY.supportEmail}?subject=${encodeURIComponent("ExpertoMemories Concierge Inquiry")}`
+              }
+              target={isConfiguredValue(BUSINESS_IDENTITY.whatsAppNumberDigits) ? "_blank" : undefined}
+              rel={isConfiguredValue(BUSINESS_IDENTITY.whatsAppNumberDigits) ? "noopener noreferrer" : undefined}
+              className="inline-flex items-center gap-1 font-semibold text-[#792B49] hover:underline"
+            >
+              <MessageCircle size={11} aria-hidden="true" />
+              <span>{isConfiguredValue(BUSINESS_IDENTITY.whatsAppNumberDigits) ? "WhatsApp" : "Email Us"}</span>
+            </a>
+            <button
+              type="button"
+              onClick={onRestart}
+              className="font-semibold text-[#792B49] hover:underline cursor-pointer"
+            >
+              Main Menu
+            </button>
+          </div>
         </footer>
       </section>
     </>

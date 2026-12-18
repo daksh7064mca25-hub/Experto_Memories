@@ -91,7 +91,7 @@ export default async function BirthdayDemoPage({ searchParams }: BirthdayDemoPro
           </div>
 
           {/* Relationship switch pills (scroll-snap safe within mobile viewport) */}
-          <div className="flex items-center gap-1 bg-white/10 p-1 rounded-full border border-white/15 overflow-x-auto scrollbar-none max-w-full">
+          <div className="flex items-center gap-1 bg-white/10 p-1 rounded-full border border-white/15 overflow-x-auto no-scrollbar max-w-full">
             <Link
               href="/demo/birthday"
               className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-serif font-semibold whitespace-nowrap transition shrink-0 ${

@@ -26,7 +26,7 @@ export function AnniversaryEnvelopeOpening({
   const displayRecipient = config?.recipientName || recipientName || "My Love";
   const displaySender = config?.senderName || senderName || "Forever Yours";
   const headline = config?.headline || "A Celebration of Our Love";
-  const teaserText = config?.teaserText || "Every love story is beautiful, but ours is my absolute favorite.";
+  const teaserText = config?.teaserText || "Every love story is beautiful, but ours is my absolute favourite.";
   const buttonText = config?.buttonText || "Open Your Surprise";
   const sealInitial = config?.waxSealInitial || displayRecipient.charAt(0).toUpperCase() || "❤️";
 
@@ -169,7 +169,7 @@ export function AnniversaryEnvelopeOpening({
               >
                 <div>
                   <p className="text-[11px] uppercase font-mono tracking-widest text-[#9E394C] font-semibold">
-                    Personalized For
+                    Personalised For
                   </p>
                   <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#2D181C] tracking-tight mt-1 break-words">
                     {displayRecipient}

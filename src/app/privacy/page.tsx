@@ -45,7 +45,7 @@ export default function PrivacyPolicyPage() {
             1. Our Commitment to Intimate Privacy
           </h2>
           <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
-            At ExpertoMemories, we understand that our customers entrust us with their most vulnerable, heartfelt, and sacred moments: intimate love letters, private anniversary photographs, apology confessions, and wedding guest details. We do not sell your personal data, we do not monetize customer photographs, and we do not serve third-party advertising on your personalized gift websites.
+            At ExpertoMemories, we understand that our customers entrust us with their most vulnerable, heartfelt, and sacred moments: intimate love letters, private anniversary photographs, apology confessions, and wedding guest details. We do not sell your personal data, we do not monetize customer photographs, and we do not serve third-party advertising on your personalised gift websites.
           </p>
         </section>
 

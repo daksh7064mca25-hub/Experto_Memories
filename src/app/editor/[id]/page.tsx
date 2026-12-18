@@ -315,7 +315,7 @@ export default function CustomerVisualEditorPage({ params }: Props) {
           const existingDraft =
             loadGuestDraft() ||
             buildGuestDraftProject({
-              title: "My Personalized Gift",
+              title: "My Personalised Gift",
               occasionType: "love",
               recipientName: "My Love",
               senderName: "Forever Yours",
@@ -1276,7 +1276,7 @@ export default function CustomerVisualEditorPage({ params }: Props) {
                 Recipient &amp; Story Details
               </h3>
               <p className="text-[11px] text-stone-500 mb-3">
-                Configure who this gift is created for and their personalized titles.
+                Configure who this gift is created for and their personalised titles.
               </p>
 
               <div>

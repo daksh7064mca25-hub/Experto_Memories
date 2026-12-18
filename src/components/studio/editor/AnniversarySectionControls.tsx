@@ -295,7 +295,7 @@ export function AnniversarySectionControls({
               rows={2}
               value={config.teaserText || ""}
               onChange={(e) => update({ teaserText: e.target.value })}
-              placeholder="Every love story is beautiful, but ours is my absolute favorite."
+              placeholder="Every love story is beautiful, but ours is my absolute favourite."
               className="w-full px-3 py-2 rounded-xl bg-pink-50/50 border border-pink-200 text-xs text-rose-950"
             />
           </div>
@@ -2105,7 +2105,7 @@ export function AnniversarySectionControls({
               type="text"
               value={config.photoCaption || ""}
               onChange={(e) => update({ photoCaption: e.target.value })}
-              placeholder="The day that became my favorite chapter in our story."
+              placeholder="The day that became my favourite chapter in our story."
               className="w-full px-3 py-2 rounded-xl bg-pink-50/50 border border-pink-200 text-xs text-rose-950"
             />
           </div>

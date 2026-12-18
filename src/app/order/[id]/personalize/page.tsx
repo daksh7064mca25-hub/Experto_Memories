@@ -102,7 +102,7 @@ export default function PersonalizePage({
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`/api/orders/${orderId}/personalize?token=${encodeURIComponent(token)}`);
+        const res = await fetch(`/api/orders/${orderId}/personalise?token=${encodeURIComponent(token)}`);
         const data = await res.json();
 
         if (!res.ok) {
@@ -176,7 +176,7 @@ export default function PersonalizePage({
           },
         };
 
-        const res = await fetch(`/api/orders/${orderId}/personalize`, {
+        const res = await fetch(`/api/orders/${orderId}/personalise`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -404,7 +404,7 @@ export default function PersonalizePage({
         },
       };
 
-      const res = await fetch(`/api/orders/${orderId}/personalize`, {
+      const res = await fetch(`/api/orders/${orderId}/personalise`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -429,7 +429,7 @@ export default function PersonalizePage({
       <div className="min-h-screen bg-rose-50/40 flex items-center justify-center p-6">
         <div className="text-center space-y-4">
           <Loader2 className="w-10 h-10 animate-spin text-rose-500 mx-auto" />
-          <p className="font-serif text-lg text-rose-950">Opening Personalization Portal...</p>
+          <p className="font-serif text-lg text-rose-950">Opening Personalisation Portal...</p>
         </div>
       </div>
     );
@@ -605,7 +605,7 @@ export default function PersonalizePage({
                     <User className="text-rose-500" size={24} /> Who is this special gift for?
                   </h2>
                   <p className="text-xs text-stone-500 mt-1">
-                    These names will be personalized across the wax seal, opening envelope, and custom headline.
+                    These names will be personalised across the wax seal, opening envelope, and custom headline.
                   </p>
                 </div>
 
@@ -875,7 +875,7 @@ export default function PersonalizePage({
                     <UploadCloud className="text-rose-500" size={24} /> Photographs & Music
                   </h2>
                   <p className="text-xs text-stone-500 mt-1">
-                    Upload couple photos, cherished snapshots, or your favorite background song directly to our secure media vault.
+                    Upload couple photos, cherished snapshots, or your favourite background song directly to our secure media vault.
                   </p>
                 </div>
 
@@ -1007,7 +1007,7 @@ export default function PersonalizePage({
               <div className="bg-white rounded-3xl p-6 sm:p-10 border border-rose-100 shadow-sm space-y-6">
                 <div>
                   <h2 className="font-serif text-2xl font-bold text-rose-950 flex items-center gap-2">
-                    <CheckCircle2 className="text-rose-500" size={24} /> Review Your Personalization
+                    <CheckCircle2 className="text-rose-500" size={24} /> Review Your Personalisation
                   </h2>
                   <p className="text-xs text-stone-500 mt-1">
                     Confirm your details below. Once submitted, our studio team will craft and polish your digital gift website.
@@ -1069,7 +1069,7 @@ export default function PersonalizePage({
                       </>
                     ) : (
                       <>
-                        <Send size={16} /> Confirm & Submit Personalization
+                        <Send size={16} /> Confirm & Submit Personalisation
                       </>
                     )}
                   </button>

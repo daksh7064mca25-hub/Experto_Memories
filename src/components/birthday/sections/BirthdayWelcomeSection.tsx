@@ -107,7 +107,7 @@ export function BirthdayWelcomeSection({
         <span>{effectiveDate}</span>
       </div>
 
-      {/* Personalized Welcome Card */}
+      {/* Personalised Welcome Card */}
       <div className="relative w-full max-w-lg mx-auto p-6 sm:p-8 rounded-3xl bg-white/90 backdrop-blur-md border border-amber-200/80 shadow-xl shadow-amber-900/5 mb-8">
         <p className="font-sans text-xs sm:text-sm md:text-base text-stone-700 leading-relaxed mb-6">
           {config.subheadline ||

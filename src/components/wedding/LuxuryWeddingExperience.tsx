@@ -1015,7 +1015,7 @@ export const LuxuryWeddingExperience: React.FC<Props> = ({
                       rows={3}
                       value={rsvpNote}
                       onChange={(e) => setRsvpNote(e.target.value)}
-                      placeholder="Share a private wish, favorite memory, or travel inquiry..."
+                      placeholder="Share a private wish, favourite memory, or travel inquiry..."
                       className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#241C16] border border-[#D4AF37]/30 text-xs sm:text-sm text-[#FAF5ED] placeholder-stone-500 focus:outline-none focus:border-[#D4AF37] font-sans"
                     />
                   </div>

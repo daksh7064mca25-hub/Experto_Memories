@@ -120,7 +120,7 @@ export function LoveBookChapterMemories({
 
               {/* Handwritten Note underneath */}
               <div className="mt-2 text-center">
-                <p className="font-handwriting text-[10px] sm:text-[11px] text-stone-800 font-bold truncate">
+                <p className="font-handwriting text-[10px] sm:text-[11px] text-stone-800 font-bold leading-tight line-clamp-2">
                   {photo.caption}
                 </p>
                 {photo.date && (

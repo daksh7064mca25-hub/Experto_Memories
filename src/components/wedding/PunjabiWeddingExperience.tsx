@@ -1139,7 +1139,7 @@ export const PunjabiWeddingExperience: React.FC<Props> = ({
                       rows={3}
                       value={rsvpNote}
                       onChange={(e) => setRsvpNote(e.target.value)}
-                      placeholder="Share your congratulations, favorite memory, or travel inquiry..."
+                      placeholder="Share your congratulations, favourite memory, or travel inquiry..."
                       className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#2B060F] border border-[#E5A910]/40 text-xs sm:text-sm text-[#FFFDF9] placeholder-stone-400 focus:outline-none focus:border-[#FBBF24] font-sans"
                     />
                   </div>

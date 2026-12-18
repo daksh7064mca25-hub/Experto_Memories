@@ -1129,7 +1129,7 @@ export function LoveSectionControls({
             <label className="block text-xs font-semibold text-rose-950 mb-1">Subtext</label>
             <input
               type="text"
-              value={config.subtext ?? "Tap the velvet gift box to unwrap your personalized date-night coupons & romantic privileges."}
+              value={config.subtext ?? "Tap the velvet gift box to unwrap your personalised date-night coupons & romantic privileges."}
               onChange={(e) => update({ subtext: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-rose-200 text-xs"
             />

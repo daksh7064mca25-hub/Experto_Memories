@@ -139,7 +139,7 @@ export function HowItWorksSection({ minPrice = 299 }: { minPrice?: number }) {
 
             <div>
               <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#211715] group-hover:text-[#541D2B] transition-colors">
-                Personalize Your Experience
+                Personalise Your Experience
               </h3>
               <p className="text-xs sm:text-sm text-[#57534E] mt-2 leading-relaxed font-normal">
                 Add your handwritten letters, polaroid memories, shared songs, and secret surprises in our intuitive editor — completely free to preview.
@@ -155,7 +155,7 @@ export function HowItWorksSection({ minPrice = 299 }: { minPrice?: number }) {
                   <span className="text-[#C5A36A]">✦ Visual Editor</span>
                 </div>
                 <p className="font-serif italic text-xs text-[#211715] leading-snug">
-                  &ldquo;Every day with you is my favorite memory...&rdquo;
+                  &ldquo;Every day with you is my favourite memory...&rdquo;
                 </p>
               </div>
 
@@ -284,7 +284,7 @@ export function HowItWorksSection({ minPrice = 299 }: { minPrice?: number }) {
           />
         </Link>
         <p className="text-xs font-sans text-[#78716C]">
-          100% Free to personalize and preview • Pay only when satisfied and ready to publish
+          100% Free to personalise and preview • Pay only when satisfied and ready to publish
         </p>
       </div>
     </section>

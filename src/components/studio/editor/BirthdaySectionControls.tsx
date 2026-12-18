@@ -938,7 +938,7 @@ function BirthdayGameEditorControls({
             Recipient Relationship
           </label>
           <span className="text-[10px] text-amber-800/70 font-mono">
-            Personalizes idea suggestions
+            Personalises idea suggestions
           </span>
         </div>
         <select
@@ -1396,7 +1396,7 @@ function BirthdayGameEditorControls({
                           onChange={(e) =>
                             handleUpdateCandidate(item.id, { description: e.target.value })
                           }
-                          placeholder="e.g. A 5-course romantic dinner at your favorite restaurant."
+                          placeholder="e.g. A 5-course romantic dinner at your favourite restaurant."
                           className="w-full px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-xs text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-400"
                         />
                       </div>

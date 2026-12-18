@@ -43,7 +43,7 @@ export function AnniversaryScratchSection({
   const coverSubtitle = config.coverSubtitle || "Rub here to uncover our memory";
   const photoUrl = config.photoUrl || config.secretPhotoUrl || DEFAULT_PHOTO;
   const photoCaption =
-    config.photoCaption || "The day that became my favorite chapter in our story.";
+    config.photoCaption || "The day that became my favourite chapter in our story.";
   const secretMessage =
     config.secretMessage || "Every second with you is a memory I treasure forever.";
 

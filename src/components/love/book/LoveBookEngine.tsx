@@ -855,7 +855,7 @@ export function LoveBookEngine({
             type="button"
             onClick={handlePrevPage}
             disabled={turnState?.mode === "animate"}
-            className="hidden md:flex absolute -left-12 lg:-left-16 z-30 w-11 h-11 items-center justify-center rounded-full bg-white/95 hover:bg-white text-stone-800 border border-[#E0CFBD] shadow-xl hover:scale-110 active:scale-95 transition-all duration-200 disabled:opacity-40"
+            className="hidden md:flex absolute left-2 lg:left-3 z-30 w-11 h-11 items-center justify-center rounded-full bg-white/95 hover:bg-white text-stone-800 border border-[#E0CFBD] shadow-xl hover:scale-110 active:scale-95 transition-all duration-200 disabled:opacity-40"
             title="Previous Page (←)"
             aria-label="Previous Page"
           >
@@ -868,7 +868,7 @@ export function LoveBookEngine({
             type="button"
             onClick={handleNextPage}
             disabled={turnState?.mode === "animate"}
-            className="hidden md:flex absolute -right-12 lg:-right-16 z-30 w-11 h-11 items-center justify-center rounded-full bg-white/95 hover:bg-white text-stone-800 border border-[#E0CFBD] shadow-xl hover:scale-110 active:scale-95 transition-all duration-200 disabled:opacity-40"
+            className="hidden md:flex absolute right-2 lg:right-3 z-30 w-11 h-11 items-center justify-center rounded-full bg-white/95 hover:bg-white text-stone-800 border border-[#E0CFBD] shadow-xl hover:scale-110 active:scale-95 transition-all duration-200 disabled:opacity-40"
             title="Next Page (→)"
             aria-label="Next Page"
           >

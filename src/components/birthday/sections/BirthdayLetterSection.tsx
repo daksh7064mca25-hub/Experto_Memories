@@ -15,7 +15,7 @@ interface Props {
 
 export function BirthdayLetterSection({
   config,
-  recipientName = "My Favorite Person",
+  recipientName = "My Favourite Person",
   senderName = "Someone Who Loves You",
   theme,
 }: Props) {

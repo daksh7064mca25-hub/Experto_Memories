@@ -112,7 +112,7 @@ export function BirthdayBalloonsSection({ config, theme }: Props) {
                 <div className="relative group">
                   {/* Balloon Body */}
                   <div
-                    className="w-18 h-24 sm:w-22 sm:h-28 rounded-full shadow-lg relative flex items-center justify-center transition-all"
+                    className="w-[72px] h-24 sm:w-[88px] sm:h-28 rounded-full shadow-lg relative flex items-center justify-center transition-all"
                     style={{
                       backgroundColor: b.color,
                       boxShadow: `0 10px 25px -5px ${b.color}60`,
@@ -133,7 +133,7 @@ export function BirthdayBalloonsSection({ config, theme }: Props) {
                   </div>
                 </div>
               ) : (
-                <div className="w-18 h-24 sm:w-22 sm:h-28 flex flex-col items-center justify-center text-center">
+                <div className="w-[72px] h-24 sm:w-[88px] sm:h-28 flex flex-col items-center justify-center text-center">
                   <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 border border-amber-300 shadow-inner">
                     <Sparkles size={18} />
                   </div>

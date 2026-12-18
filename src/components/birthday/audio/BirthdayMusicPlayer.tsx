@@ -13,6 +13,7 @@ export function BirthdayMusicPlayer({ audioSettings, previewMode = false }: Prop
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
+  const [isExpandedMobile, setIsExpandedMobile] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const audioUrl = audioSettings?.backgroundMusicUrl;
@@ -78,7 +79,30 @@ export function BirthdayMusicPlayer({ audioSettings, previewMode = false }: Prop
   if (!isEnabled) return null;
 
   return (
-    <div className="em-floating-audio max-w-[calc(100vw-2rem)]">
+    <div className="em-floating-audio max-w-[calc(100vw-1.5rem)]">
+      {/* Compact mobile pill so music control never crowds buttons */}
+      {!isExpandedMobile && (
+        <button
+          type="button"
+          onClick={() => {
+            setIsExpandedMobile(true);
+            if (!isPlaying) togglePlay();
+          }}
+          aria-label={isPlaying ? "Show music controls" : "Play birthday soundtrack"}
+          className={`sm:hidden flex items-center justify-center w-11 h-11 rounded-full shadow-lg border backdrop-blur-md transition-all ${
+            isPlaying
+              ? "bg-amber-500/95 text-white border-amber-300"
+              : "bg-white/95 text-amber-700 border-amber-200"
+          }`}
+        >
+          {isPlaying ? (
+            <Music size={16} className="animate-spin [animation-duration:4s]" />
+          ) : (
+            <Play size={15} className="ml-0.5" />
+          )}
+        </button>
+      )}
+
       <div
         onClick={togglePlay}
         role="button"
@@ -89,7 +113,7 @@ export function BirthdayMusicPlayer({ audioSettings, previewMode = false }: Prop
             togglePlay();
           }
         }}
-        className={`group flex items-center gap-2.5 px-3.5 py-2 rounded-full cursor-pointer transition-all duration-300 backdrop-blur-md shadow-lg border select-none ${
+        className={`${isExpandedMobile ? "flex" : "hidden sm:flex"} group items-center gap-2.5 px-3.5 py-2 rounded-full cursor-pointer transition-all duration-300 backdrop-blur-md shadow-lg border select-none ${
           isPlaying
             ? "bg-amber-500/90 text-white border-amber-300 shadow-amber-500/20"
             : "bg-white/90 text-stone-800 border-amber-200 shadow-stone-900/10 hover:bg-white"

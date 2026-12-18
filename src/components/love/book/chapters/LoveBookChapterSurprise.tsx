@@ -52,7 +52,7 @@ export function LoveBookChapterSurprise({
           {
             id: "cp-2",
             title: "Master Chef Home Dinner + Movie 🎬",
-            description: "I cook your favorite comfort meal and let you choose every movie.",
+            description: "I cook your favourite comfort meal and let you choose every movie.",
             tag: "VIP Pass",
           },
           {

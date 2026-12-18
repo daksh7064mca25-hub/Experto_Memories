@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Minus, Sparkles, Heart, HelpCircle, ShieldCheck, Clock, Share2, Globe, Mail, ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { Plus, Minus } from "lucide-react";
+import { CENTRAL_PRICING, formatINR } from "@/config/central-pricing";
+import { BUSINESS_IDENTITY, isConfiguredValue } from "@/config/business-identity";
 
 export interface FaqItem {
   id: string;
@@ -11,30 +12,58 @@ export interface FaqItem {
   a: string;
 }
 
+const UPI_VERIFICATION_NOTE = isConfiguredValue(BUSINESS_IDENTITY.manualUpiVerificationWindow)
+  ? `UPI transfers with a 12-digit UTR reference are typically verified within ${BUSINESS_IDENTITY.manualUpiVerificationWindow}.`
+  : "UPI transfers with a 12-digit UTR reference are verified promptly by our studio team after submission.";
+
 export const FAQ_DATA: FaqItem[] = [
   {
     id: "what-is-expertomemories",
     category: "Getting Started",
     q: "What is ExpertoMemories?",
-    a: "ExpertoMemories is a luxury digital gifting studio where you create personalized, interactive gift websites for your loved ones. Rather than sending a fleeting text or a static card, you build a private, cinematic web experience complete with handwritten love letters, polaroid photo memories, background acoustic music, couple games, and interactive surprises.",
+    a: "ExpertoMemories is a luxury digital gifting studio where you create personalised, interactive gift websites for your loved ones. Rather than sending a fleeting text or a static card, you build a private, cinematic web experience complete with handwritten love letters, polaroid photo memories, background acoustic music, couple games, and interactive surprises.",
   },
   {
-    id: "can-i-customize-myself",
-    category: "Getting Started",
-    q: "Can I customize my gift website myself?",
-    a: "Yes, completely! Our self-service Visual Studio Editor requires no technical knowledge or coding skills. You can write your own personal notes, upload photographs, choose background music, adjust color themes, and reorder sections with simple visual controls.",
+    id: "pricing-overview",
+    category: "Payments & Publishing",
+    q: "How much does it cost to publish a gift website?",
+    a: `All prices are one-time publishing fees inclusive of GST and 12 months of cloud hosting: Anniversary (${formatINR(CENTRAL_PRICING.occasionPrices.anniversary)}), Apology (${formatINR(CENTRAL_PRICING.occasionPrices.apology)}), Birthday (${formatINR(CENTRAL_PRICING.occasionPrices.birthday)}), Love & Romance (${formatINR(CENTRAL_PRICING.occasionPrices.love)}), and Wedding Invitations (${formatINR(CENTRAL_PRICING.occasionPrices.wedding)}). Optional custom domain setup is +${formatINR(CENTRAL_PRICING.customDomainPrice)} (${CENTRAL_PRICING.gstNote}).`,
   },
   {
     id: "is-customization-free",
     category: "Getting Started",
-    q: "Is customization free?",
-    a: "Yes, 100%. You can create an account, start a project, write your letters, upload photos, and preview the entire live experience across mobile and desktop viewports without paying a single rupee.",
+    q: "Is personalisation and live preview really free?",
+    a: "Yes, 100%. You can start as a guest without even creating an account, write your letters, upload photographs, and preview your complete mobile and desktop experience before paying a single rupee.",
   },
   {
-    id: "pay-before-editing",
+    id: "can-i-customize-myself",
     category: "Getting Started",
-    q: "Do I have to pay before editing?",
-    a: "No. You never pay upfront. You only pay when you are completely satisfied with your preview and ready to publish your website live to share with your recipient.",
+    q: "Can I personalise my gift website myself?",
+    a: "Yes, completely! Our self-service Visual Studio Editor requires no technical knowledge or coding skills. You can write your own personal notes, upload photographs, choose background music, adjust colour themes, and reorder sections with simple visual controls.",
+  },
+  {
+    id: "payment-upi-verification",
+    category: "Payments & Publishing",
+    q: "How does payment and UPI verification work?",
+    a: `We currently accept direct UPI payments (Google Pay, PhonePe, Paytm, BHIM, or any UPI app). After scanning the QR or paying the exact order total, submit your 12-digit UTR reference number. ${UPI_VERIFICATION_NOTE}`,
+  },
+  {
+    id: "delivery-time",
+    category: "Payments & Publishing",
+    q: "How quickly is my gift link delivered after payment?",
+    a: "Your live website link (e.g. expertomemories.shop/gift/your-story) and printable QR gift card are unlocked as soon as your UPI payment is verified. You can also continue editing text or photographs anytime from your dashboard.",
+  },
+  {
+    id: "how-long-accessible",
+    category: "Payments & Publishing",
+    q: "How long does hosting last, and what happens on expiry?",
+    a: `Every published website includes 12 full months of cloud hosting on Cloudflare's global edge network. ${CENTRAL_PRICING.expiryPolicyShort} You can renew from your dashboard whenever you wish.`,
+  },
+  {
+    id: "refund-policy",
+    category: "Payments & Publishing",
+    q: "What is your refund and cancellation policy?",
+    a: "Because you can personalise and preview 100% of your website before paying, live published websites are generally non-refundable once delivered. Duplicate payments, technical failures we cannot resolve, or pre-delivery cancellations are eligible for full review under our Refund Policy (/refund).",
   },
   {
     id: "add-photos-and-music",
@@ -46,19 +75,7 @@ export const FAQ_DATA: FaqItem[] = [
     id: "password-protection",
     category: "Customization",
     q: "Can I password-protect my gift?",
-    a: "Yes. In the editor's Access & Security tab, you can enable password protection and set a personal passphrase along with a secret hint. Only someone who enters the correct password will be able to unlock and view your personal letters and memories.",
-  },
-  {
-    id: "what-happens-after-payment",
-    category: "Payments & Publishing",
-    q: "What happens after payment?",
-    a: "Immediately upon payment confirmation, your gift website is published to its permanent, private live link (e.g. expertomemories.shop/gift/your-story). You receive a 1-click WhatsApp sharing link and a high-resolution printable QR gift card to include in physical gift boxes or flowers.",
-  },
-  {
-    id: "how-long-accessible",
-    category: "Payments & Publishing",
-    q: "How long will my gift website remain accessible?",
-    a: "Every published gift website includes 12 full months of high-speed cloud hosting on secure global CDN infrastructure. You can extend or renew your hosting at any time directly from your customer dashboard.",
+    a: "Yes. In the editor's Privacy tab, you can enable password protection and set a personal passphrase along with a secret hint. Only someone who enters the correct password can unlock and view your letters and memories.",
   },
   {
     id: "share-through-whatsapp",
@@ -69,8 +86,8 @@ export const FAQ_DATA: FaqItem[] = [
   {
     id: "custom-domain",
     category: "Sharing & Domains",
-    q: "Can I request a custom domain?",
-    a: "Yes. During checkout or from your customer dashboard, you can connect your own custom domain (e.g. www.elenaandmarcus.love). We provide simple CNAME instructions to connect your custom web address directly to your gift website.",
+    q: "Can I add a custom domain like www.mygift.in?",
+    a: `Yes! You can add the optional Custom Domain add-on (+${formatINR(CENTRAL_PRICING.customDomainPrice)} ${CENTRAL_PRICING.gstNote}) during checkout or from your dashboard, then point your domain's CNAME record to ${CENTRAL_PRICING.cnameTarget}.`,
   },
 ];
 

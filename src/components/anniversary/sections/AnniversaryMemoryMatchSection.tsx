@@ -119,7 +119,7 @@ export function AnniversaryMemoryMatchSection({ config, theme }: Props) {
         </h2>
 
         <p className="font-serif italic text-xs sm:text-sm md:text-base text-[#6B2D38]/85 max-w-md mx-auto mb-6 leading-relaxed">
-          {config.subtext || "Find all matching pairs of our favorite memories!"}
+          {config.subtext || "Find all matching pairs of our favourite memories!"}
         </p>
 
         {/* Moves & Score Tracker */}

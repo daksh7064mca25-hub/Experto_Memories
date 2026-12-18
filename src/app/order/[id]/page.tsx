@@ -197,7 +197,7 @@ export default function OrderStatusPage({ params }: Props) {
                 ? "This order has been refunded in accordance with our refund policy."
                 : isFailed
                 ? (order.manualUpiDetails?.rejectionReason || "Payment could not be verified in our bank account. Please check the UTR or resubmit.")
-                : "Your order has been initiated. Please complete payment to unlock your personalized experience."}
+                : "Your order has been initiated. Please complete payment to unlock your personalised experience."}
             </p>
           </div>
 
